@@ -955,6 +955,15 @@ body.ending #hs .leak,body.ending #hs .selflit{display:none!important}
 .trial .lure{animation:lurep 1.2s ease-in-out infinite}
 @keyframes lurep{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
 .trial .sm{font-size:12px;color:#9a8c76}
+/* 字幕可點、分頁 */
+#sub.on{pointer-events:auto;cursor:pointer}
+#sub .more{display:block;font-size:11px;color:var(--tal);opacity:.8;animation:lurep 1.4s ease-in-out infinite;margin-top:4px}
+/* 台語／文言：點一下看國語 */
+.tw{border-bottom:1px dotted rgba(224,184,106,.75);cursor:pointer}
+.tw.open::after{content:"（" attr(data-zh) "）";display:block;font-size:.82em;color:#c9b48a;margin:2px 0 4px}
+/* 收錄頁犯禁手印 */
+.ent .ph{position:relative}
+.ent .vmark{position:absolute;right:-6%;bottom:-8%;width:55%;opacity:.9;transform:rotate(-14deg);pointer-events:none;z-index:3;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
 
 </style>
 </head>
@@ -1279,8 +1288,12 @@ let subT=0,CU=null;
 /* NPC 頭像：案件設定 npc:{名字:頭像}，台詞裡出現「名字…：／「」就自動帶出頭像 */
 function npcOf(t){const N=CD&&CD.npc;if(!N||!t)return null;let best=null;for(const k in N){const m=t.match(new RegExp(k+'[^「。<！？]{0,14}[「：]'));if(m&&(best===null||m.index<best.i))best={i:m.index,k}}return best&&best.k}
 function npcTag(k){const src=CD.npc[k];return `<span class="npc">${src?`<img src="${src}" alt="">`:''}<b>${k}</b></span>`}
-function say(t,who){if(!who){const k=npcOf(t);if(k)who=npcTag(k)}if(CU){CU.querySelector('.tx').insertAdjacentHTML('beforeend',`<p>${t}</p>`);return}const m=$('#sub');m.innerHTML=(who?`<span class="who">${who}</span>`:'')+`<span class="tx">${t}</span>`;m.classList.add('on');clearTimeout(subT);subT=setTimeout(()=>m.classList.remove('on'),Math.max(3400,t.replace(/<[^>]+>/g,'').length*150))}
-$('#sub').addEventListener('click',()=>$('#sub').classList.remove('on'));
+let SUBP=[],SUBW='';
+function subPages(t){const seg=[];let d=0,last=0;const re=/<\/?span\b[^>]*>|<br\s*\/?>/g;let m;while((m=re.exec(t))){const x=m[0];if(x.startsWith('<span'))d++;else if(x.startsWith('</span'))d--;else if(d===0){seg.push(t.slice(last,m.index));last=m.index+x.length}}seg.push(t.slice(last));const out=[];let cur=[],len=0;for(const x of seg){const n=x.replace(/<[^>]+>/g,'').length;const lines=Math.max(1,Math.ceil(n/22));if(cur.length&&(len+lines>3)){out.push(cur.join('<br>'));cur=[];len=0}cur.push(x);len+=lines}if(cur.length)out.push(cur.join('<br>'));return out}
+function subShow(){const m=$('#sub');const pg=SUBP.shift();m.innerHTML=(SUBW?`<span class="who">${SUBW}</span>`:'')+`<span class="tx">${pg}</span>`+(SUBP.length?'<span class="more">▼</span>':'');m.classList.add('on')}
+function say(t,who){if(!who){const k=npcOf(t);if(k)who=npcTag(k)}if(CU){CU.querySelector('.tx').insertAdjacentHTML('beforeend',`<p>${t}</p>`);return}clearTimeout(subT);SUBW=who||'';SUBP=subPages(t);subShow()}
+$('#sub').addEventListener('click',e=>{const tw=e.target.closest('.tw');if(tw){tw.classList.toggle('open');return}if(SUBP.length)subShow();else $('#sub').classList.remove('on')});
+document.addEventListener('click',e=>{const tw=e.target.closest('.tw');if(tw&&!tw.closest('#sub')){e.stopPropagation();tw.classList.toggle('open')}},true);
 
 /* ======================= OVERLAY ======================= */
 function openOv(html,mount){$('#ovIn').innerHTML=html;$('#ov').classList.add('on');if(mount)mount($('#ovIn'));}
@@ -1483,7 +1496,7 @@ function behindCheck(){if(!behind||MODE!=='pano')return;if(Date.now()-behind.t>2
 let evT=0,wrathT=0;
 function wrathShow(flash){if(!G)return;const w=G.wrath||0;document.querySelectorAll('#wrath i').forEach((e,i)=>e.classList.toggle('on',i<w));const el=$('#wrath');el.classList.toggle('hot',w>=3);if(flash){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}}
 /* soft：沒有違反所長交代的規矩，只有耳語與燈閃，不會讓她現身 */
-function provoke(why){if(!G||fainting)return;if(why==='soft'){if((G.wrath||0)>=1){AU.whisper&&AU.whisper();return}}G.wrath=Math.min(4,(G.wrath||0)+1);wrathT=Date.now();const w=G.wrath;wrathShow(true);persist();
+function provoke(why){if(!G||fainting)return;if(why==='soft'){if((G.wrath||0)>=1){AU.whisper&&AU.whisper();return}}if(why!=='soft'){const f=F();f.viol=(f.viol||0)+1}G.wrath=Math.min(4,(G.wrath||0)+1);wrathT=Date.now();const w=G.wrath;wrathShow(true);persist();
  const first=!F().wrathTold;F().wrathTold=1;
  setTimeout(()=>{if(!G||fainting)return;
   if(w===1){AU.whisper();lightOff=true;$('#dark').classList.add('off');setTimeout(()=>{lightOff=false;$('#dark').classList.remove('off')},700)}
@@ -1591,7 +1604,7 @@ async function win(){const W=CD.win;G.r=3;updateRitual();$('#callBtn').style.dis
  {const gp=CD.ritual.ghostPos;if(gp&&gp.mode==='pano'&&MODE==='pano'&&PANO.ok){unfocus&&unfocus(true);PANO.vu=PANO.vv=0;PANO.tu=gp.p[0]/2000;PANO.tv=Math.max(.27,Math.min(.75,gp.p[1]/1000))}}
  const g=$('#ghost');g.style.transition='transform 7s ease-out,width 7s ease-out';ghostSet(CD.ritual.ghostPos&&CD.ritual.ghostPos.mode==='emerge'?1.15:.75);g.style.transition='transform 7s ease-out,width 7s ease-out';g.style.opacity=1;revealGhost(g);await sleep(1600);AU.stopAmb();AU.calm();
  {const sb=$('#sub');if(sb){sb.classList.remove('on');sb.innerHTML=''}}document.body.classList.add('ending');$('#story').classList.add('overscene');showStory(W.lines,2600,async()=>{$('#story').classList.remove('overscene');document.body.classList.remove('ending');g.style.opacity=0;g.classList.remove('revealing');{const im=g.querySelector('img');if(im){im.style.filter='';im.style.opacity=''}}$('#fade').classList.add('on','white');await sleep(1500);$('#fade').classList.remove('on','white');
-  const cid=G.cid;SAVE.solved[cid]=Date.now();save();store.del(runKey(cid));toHub(true);setTimeout(()=>openNotebook(cid,true),700);setTimeout(()=>{const nx=W.boss;if(nx)bossSay(nx)},6000)})}
+  const cid=G.cid;SAVE.solved[cid]=Date.now();SAVE.viol=SAVE.viol||{};SAVE.viol[cid]=F().viol||0;save();store.del(runKey(cid));toHub(true);setTimeout(()=>openNotebook(cid,true),700);setTimeout(()=>{const nx=W.boss;if(nx)bossSay(nx)},6000)})}
 
 /* ======================= HUB ======================= */
 const HUB_HS=[
@@ -1644,7 +1657,7 @@ function hintText(){return G?CD.hint(F()):'先看看信箱裡的委託信。'}
 function openNotebook(focus,fresh){AU.paper&&AU.paper();const rr=rng(9);const n=Object.keys(SAVE.solved).length;let cur=focus||Object.keys(SAVE.solved)[0]||null;
  const entry=id=>{if(id&&id.startsWith('rec')){const st=STORY[+id.slice(3)-1];return `<div class="ent rec"><h3>會所紀錄（${'一二三四五六七八九十'[st.n-1]}）${st.title}</h3><p class="real">調查員　${esc(SAVE.pname||'')}</p><p>${st.rec}</p>${st.n===2?`<h4>名冊</h4>${LEDGER()}`:''}</div>`}if(!id)return `<div class="ent"><h3>　</h3><p>還沒有收錄任何怪異。<br>第一頁，留給你查到的第一個名字。</p></div>`;const c=CASES.find(x=>x.id===id);
   if(!SAVE.solved[id])return `<div class="ent"><div class="ph"><img class="tp" src="assets/ui_tape.png" alt=""><img class="p" src="assets/case_${c.no}.jpg" alt="" style="filter:grayscale(1) sepia(.5) brightness(.6)"></div><h3>${c.title}</h3><p class="real">${c.place}</p><h4>狀態</h4><p>尚未收錄。卷宗還貼著封條。</p></div>`;const m=c.monster;
-  return `<div class="ent"><div class="ph"><img class="tp" src="assets/ui_tape.png" alt=""><img class="p" src="assets/monster_${id}.jpg" alt=""></div><h3>${m.name}</h3><p class="real">${m.cls}｜${m.where}</p>${fresh?'<img class="stampi" src="assets/ui_stamp.png" alt="已收錄">':''}<h4>坊間流傳</h4><p class="real">${c.legend}</p><h4>目擊的說法</h4><p>${m.feat}</p><h4>所長手記<small>（未經證實）</small></h4><p>${m.why}</p><h4>處理經過</h4><p>${m.how}</p>${CASEDEF[id]&&CASEDEF[id].win.after?`<h4>後記</h4><p>${CASEDEF[id].win.after}</p>`:''}</div>`};
+  return `<div class="ent"><div class="ph"><img class="tp" src="assets/ui_tape.png" alt=""><img class="p" src="assets/monster_${id}.jpg" alt="">${(SAVE.viol&&SAVE.viol[id])?'<img class="vmark" src="assets/ui_handprint.webp" alt="">':''}</div><h3>${m.name}</h3><p class="real">${m.cls}｜${m.where}</p>${fresh?'<img class="stampi" src="assets/ui_stamp.png" alt="已收錄">':''}<h4>坊間流傳</h4><p class="real">${c.legend}</p><h4>目擊的說法</h4><p>${m.feat}</p><h4>所長手記<small>（未經證實）</small></h4><p>${m.why}</p><h4>處理經過</h4><p>${m.how}</p>${violNote(id)}${CASEDEF[id]&&CASEDEF[id].win.after?`<h4>後記</h4><p>${CASEDEF[id].win.after}</p>`:''}</div>`};
  openOv(`<div class="nb2 ${cur&&innerWidth<=700?'r':''}" id="nb"><div class="pg pgL"><h2>調查筆記本</h2><div class="cnt">已收錄 ${n} ／ ${CASES.length}</div><div class="nbg">${CASES.map(c=>{const ok=SAVE.solved[c.id];const r=((rr()-.5)*6).toFixed(1);return `<button class="nbp ${ok?'':'lock'} ${c.id===cur?'on':''}" data-e="${c.id}" style="--r:${r}deg"><img class="tp" src="assets/ui_tape.png" alt=""><div class="im">${ok?`<img src="assets/monster_${c.id}.jpg" alt=""><img class="stp" src="assets/ui_stamp.png" alt="已收錄">`:`<img class="c" src="assets/case_${c.no}.jpg" alt=""><div class="seal2"><img src="assets/ui_seal_open.png" alt="未收錄"></div>`}</div><span class="cap">${ok?c.monster.name:c.no+' '+c.title}</span></button>`}).join('')}${STORY.filter(x=>storyCh()>=x.n).map(x=>`<button class="nbp rec" data-e="rec${x.n}"><div class="im rec"><b>會所紀錄</b><i>${'一二三四五六七八九十'[x.n-1]}</i></div><span class="cap">${x.title}</span></button>`).join('')}</div></div><div class="pg pgR" id="ent">${entry(cur)}</div><div class="nbtabs"><button class="tal small dark" id="tL">目錄</button><button class="tal small dark" id="tR">內容</button></div></div>`,p=>{
   if(fresh)AU.bell();const nb=p.querySelector('#nb');p.querySelector('#tL').onclick=()=>nb.classList.remove('r');p.querySelector('#tR').onclick=()=>nb.classList.add('r');
   p.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{AU.paper&&AU.paper();p.querySelectorAll('.nbp').forEach(x=>x.classList.remove('on'));b.classList.add('on');p.querySelector('#ent').innerHTML=entry(b.dataset.e);nb.classList.add('r')})})}
@@ -1663,16 +1676,17 @@ function trialHold(cfg){const secs=(cfg.secs||5)*1000,lim=(cfg.start||6)*1000;
   const st=p.querySelector('#st'),hb=p.querySelector('#hb'),bar=p.querySelector('.tbar i');let held=0,hs=0,done=0;const t0=performance.now();
   const end=(ok,t)=>{if(done)return;done=1;closeOv();ok?cfg.ok():cfg.fail(t)};
   const down=e=>{e&&e.preventDefault&&e.preventDefault();if(done||held)return;held=1;hs=performance.now();hb.classList.add('on');if(cfg.during)st.innerHTML=cfg.during};
-  const up=()=>{if(done||!held)return;held=0;hb.classList.remove('on');end(false,cfg.early)};
+  let warned=0;const up=()=>{if(done||!held)return;held=0;hb.classList.remove('on');bar.style.width='0%';
+   if(!warned){warned=1;st.innerHTML=(cfg.retry||'一下子不夠。')+'<br><b>手不能放開。</b>';AU.whisper&&AU.whisper();t0r=performance.now();return}end(false,cfg.early)};let t0r=0;
   hb.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(ev=>hb.addEventListener(ev,up));
   TRIAL.pass=()=>{done=1;closeOv();cfg.ok()};
   (cfg.sfx||(()=>{}))();
   const tick=()=>{if(done)return;const now=performance.now();
-   if(!held&&now-t0>lim)return end(false,cfg.late||cfg.early);
+   if(!held&&now-Math.max(t0,t0r)>lim)return end(false,cfg.late||cfg.early);
    if(held){const k=Math.min(1,(now-hs)/secs);bar.style.width=(k*100)+'%';if(k>=1)return end(true)}
    requestAnimationFrame(tick)};requestAnimationFrame(tick)})}
 function trialStill(cfg){const secs=(cfg.secs||6)*1000;
- openOv(`<div class="lockbox trial still">${cfg.npc&&CD.npc&&(cfg.npc in CD.npc)?`<div class="npchd">${npcTag(cfg.npc)}</div>`:''}<h2>${cfg.title}</h2><p id="st">${cfg.desc}</p><div class="tbar"><i></i></div><div class="lures"></div><p class="sm">${cfg.tip||'不要碰任何東西。'}</p></div>`,p=>{
+ openOv(`<div class="lockbox trial still">${cfg.npc&&CD.npc&&(cfg.npc in CD.npc)?`<div class="npchd">${npcTag(cfg.npc)}</div>`:''}<h2>${cfg.title}</h2><p id="st">${cfg.desc}</p><div class="tbar"><i></i></div><div class="lures"></div>${cfg.tip?`<p class="sm">${cfg.tip}</p>`:''}</div>`,p=>{
   const st=p.querySelector('#st'),bar=p.querySelector('.tbar i'),lu=p.querySelector('.lures');let done=0;const t0=performance.now();let li=0;
   const end=(ok,t)=>{if(done)return;done=1;closeOv();ok?cfg.ok():cfg.fail(t)};
   p.addEventListener('pointerdown',e=>{if(e.target.closest('.lure'))return end(false,cfg.fail1)},{capture:true});
@@ -1681,6 +1695,10 @@ function trialStill(cfg){const secs=(cfg.secs||6)*1000;
   const tick=()=>{if(done)return;const now=performance.now(),k=Math.min(1,(now-t0)/secs);bar.style.width=(k*100)+'%';
    const want=Math.floor(k*(lures.length+1));while(li<want&&li<lures.length){const L=lures[li++];if(L.say)st.innerHTML=L.say;if(L.btn){lu.innerHTML=`<button class="tal lure">${L.btn}</button>`}AU.whisper&&AU.whisper()}
    if(k>=1)return end(true);requestAnimationFrame(tick)};requestAnimationFrame(tick)})}
+
+function violNote(id){const v=SAVE.viol?SAVE.viol[id]:undefined;if(v===undefined)return '';
+ const t=v===0?'乾乾淨淨。一條規矩都沒犯。這種調查員，我只遇過兩個。':v===1?'犯了一次。下次手放好，嘴閉好。':v<=3?`犯了 ${v} 次。牠們都記得你了。`:`犯了 ${v} 次。你能活著回來，是你運氣好，不是你做得好。`;
+ return `<h4>所長評語</h4><p class="hand">${t}<br><small>（本案犯禁 ${v} 次）</small></p>`}
 
 /* ---------- 預先下載 ----------
    1. 鏡頭掃到哪個物件，就先下載那個物件會用到的圖（道具、特寫、下一個場景、機關畫面）。
@@ -2792,7 +2810,7 @@ CASEDEF.c10={id:'c10',refill:{c10match:'match'},name:'碟仙',start:'room',ambie
   if(G.r===0)return'選著紙角，去點碟仙紙，把缺口補起來。';
   if(G.r===1)return'選著火柴，把蠟燭點起來。';
   return'請祂回去：碟仙碟仙，問題都問完了，請您回去。'},
- monster:{name:'碟仙',cls:'民俗・扶乩',where:'全台・校園',feat:'七〇、八〇年代起在台灣校園流行的通靈遊戲：在寫滿文字的紙上倒扣一個小碟，數人以手指輕觸碟底，念「碟仙碟仙請出來」後提問，碟子便會移動到字上作答。宗教史學者林富士指出，玩碟仙其實是「扶乩」的一種。民間禁忌包括：手指不可中途離開碟子、不可問碟仙的死因、結束時必須請碟仙歸位，待碟子回到紙中央的「本位」才可一起放手；俗語說「請神容易送神難」。心理學則以「意念動作效應」解釋碟子的移動。',why:'所長手記（未經證實）：那張紙上，祂被請出來過很多次，卻從來沒有人送祂回去。',how:'看碟仙紙；手指放上碟子問「你為什麼還不回去」（紙破了）；講桌取福利社鑰匙；走廊取同學手機；樓梯間撿回紙角（本位）；福利社取漿糊與火柴；補紙、點燭，說「碟仙碟仙，問題都問完了，請您回去」。不可問死因、不可中途放手。'}
+ monster:{name:'碟仙',cls:'民俗・扶乩',where:'全台・校園',feat:'七〇、八〇年代起在台灣校園流行的通靈遊戲：在寫滿文字的紙上倒扣一個小碟，數人以手指輕觸碟底，念「碟仙碟仙請出來」後提問，碟子便會移動到字上作答。宗教史學者林富士指出，玩碟仙其實是「扶乩」的一種。民間禁忌包括：手指不可中途離開碟子、不可問碟仙的死因、結束時必須請碟仙歸位，待碟子回到紙中央的「本位」才可一起放手；俗語說「請神容易送神難」。心理學則以「意念動作效應」解釋碟子的移動。',why:'那張紙上，祂被請出來過很多次，卻從來沒有人送祂回去。',how:'看碟仙紙；手指放上碟子問「你為什麼還不回去」（紙破了）；講桌取福利社鑰匙；走廊取同學手機；樓梯間撿回紙角（本位）；福利社取漿糊與火柴；補紙、點燭，說「碟仙碟仙，問題都問完了，請您回去」。不可問死因、不可中途放手。'}
 };
 }
 CASEDEF.c10.pin='千萬不要：手指中途離開碟子；問祂是怎麼死的；沒請祂回去就放手。';
@@ -3068,7 +3086,7 @@ CASEDEF.c13={id:'c13',refill:{c13water:'water'},name:'半屏山',start:'trail',a
   if(G.r===0)return'先用水滅火。千萬不要拿手電筒照牠。';
   if(G.r===1)return'把構樹葉放在牠面前。';
   return'告訴牠：謝謝你一直叫醒我們。'},
- monster:{name:'麞妖（火神）',cls:'玄怪・靈獸',where:'高雄 左營・楠梓 半屏山',feat:'半屏山由高位珊瑚礁石灰岩構成，清代即為鳳山八景「翠屏夕照」，長年開採作水泥原料，1997 年停採後設為自然公園；舊水泥廠沉砂池改為半屏湖濕地公園。何敬堯記錄半屏山「麞妖」（老山羌）傳說：牠的叫聲如嬰兒啼哭，能引來火災，為人所懼；二次大戰後，當地人卻逐漸尊稱此獸為「火神」，由妖怪轉為神靈。半屏山內另有二戰時日本海軍開鑿的洞窟水庫（1943），2017 年經地方文史團體勘查確認。',why:'所長手記（未經證實）：牠不是放火的那一個。牠只是每一次都比人先看到火。',how:'工寮取手電筒與水桶；聽到哭聲不回應、不學牠叫；解說牌（民國八十六年停採）；工具箱 1997 取閘閥扳手；構樹取葉；不可拿石頭丟牠；洞窟水庫的閘閥逆時針轉兩圈；出水口裝水；上山稜滅火、獻葉，告訴牠「謝謝你一直叫醒我們」。不可拿燈照牠的眼睛。'}
+ monster:{name:'麞妖（火神）',cls:'玄怪・靈獸',where:'高雄 左營・楠梓 半屏山',feat:'半屏山由高位珊瑚礁石灰岩構成，清代即為鳳山八景「翠屏夕照」，長年開採作水泥原料，1997 年停採後設為自然公園；舊水泥廠沉砂池改為半屏湖濕地公園。何敬堯記錄半屏山「麞妖」（老山羌）傳說：牠的叫聲如嬰兒啼哭，能引來火災，為人所懼；二次大戰後，當地人卻逐漸尊稱此獸為「火神」，由妖怪轉為神靈。半屏山內另有二戰時日本海軍開鑿的洞窟水庫（1943），2017 年經地方文史團體勘查確認。',why:'牠不是放火的那一個。牠只是每一次都比人先看到火。',how:'工寮取手電筒與水桶；聽到哭聲不回應、不學牠叫；解說牌（民國八十六年停採）；工具箱 1997 取閘閥扳手；構樹取葉；不可拿石頭丟牠；洞窟水庫的閘閥逆時針轉兩圈；出水口裝水；上山稜滅火、獻葉，告訴牠「謝謝你一直叫醒我們」。不可拿燈照牠的眼睛。'}
 };
 }
 CASEDEF.c13.pin='千萬不要：回應或模仿山上的哭聲；拿石頭丟牠；拿燈照牠的眼睛。';
@@ -3219,7 +3237,7 @@ CASEDEF.c14={id:'c14',refill:{},name:'草嶺古道',start:'trail',ambience:'wind
   if(G.r===0)return'先用棕刷把虎字碑上的苔刷掉。';
   if(G.r===1)return'用芒花筆描虎字，一筆描完，中途不能離手。';
   return'風從虎。告訴它，跟著老虎回山裡去。'},
- monster:{name:'山魔（蠻煙與狂風）',cls:'玄怪・山魔',where:'新北 貢寮—宜蘭 大里 草嶺古道',feat:'草嶺古道為清代淡蘭古道北路僅存最完整的一段，嘉慶年間闢為官道。相傳同治六年（1867）台灣鎮總兵劉明燈北巡，行至山腰大霧瀰漫，聽說此地常起蠻煙瘴霧危害商旅，題「雄鎮蠻煙」以除瘴霧；至埡口遇狂風，取《易經》「風從虎」之意題「虎」字鎮風，一說以芒花為筆。虎字為「一字筆」，豎看如立虎、橫看如奔虎。旁有跌死馬橋，因舊時木橋濕滑、人馬常墜溪而得名。',why:'所長手記（未經證實）：霧和風，在這條路上是兩樣東西。字寫在哪裡，鎮的就是哪一樣。',how:'登山口取宣紙、拓包與木板；霧裡有人叫你過橋時不應不動，再補上三塊橋板；拓下雄鎮蠻煙碑（同治六年）；隘寮木箱 1867 取芒花筆與字條，牆上取棕刷；芒草倒下時蹲低、風停才往上走；拂苔、一筆描虎，告訴它「風從虎，跟著牠回山裡去吧」。不可折芒花。'}
+ monster:{name:'山魔（蠻煙與狂風）',cls:'玄怪・山魔',where:'新北 貢寮—宜蘭 大里 草嶺古道',feat:'草嶺古道為清代淡蘭古道北路僅存最完整的一段，嘉慶年間闢為官道。相傳同治六年（1867）台灣鎮總兵劉明燈北巡，行至山腰大霧瀰漫，聽說此地常起蠻煙瘴霧危害商旅，題「雄鎮蠻煙」以除瘴霧；至埡口遇狂風，取《易經》「風從虎」之意題「虎」字鎮風，一說以芒花為筆。虎字為「一字筆」，豎看如立虎、橫看如奔虎。旁有跌死馬橋，因舊時木橋濕滑、人馬常墜溪而得名。',why:'霧和風，在這條路上是兩樣東西。字寫在哪裡，鎮的就是哪一樣。',how:'登山口取宣紙、拓包與木板；霧裡有人叫你過橋時不應不動，再補上三塊橋板；拓下雄鎮蠻煙碑（同治六年）；隘寮木箱 1867 取芒花筆與字條，牆上取棕刷；芒草倒下時蹲低、風停才往上走；拂苔、一筆描虎，告訴它「風從虎，跟著牠回山裡去吧」。不可折芒花。'}
 };
 }
 CASEDEF.c14.pin='千萬不要：霧裡有人叫你過橋時應聲或過去；風來時站著；折芒花。';
@@ -3321,7 +3339,7 @@ CASEDEF.c15={id:'c15',refill:{c15slip:'slip'},name:'大仁館鬼電梯',start:'l
   if(G.r===0)return'回到電梯，把學生證給他看。';
   if(G.r===1)return'把維修單貼回控制面板：維修樓層 1F。';
   return'學生證學號 70-1127，對照入學名冊。'},
- monster:{name:'大仁館鬼電梯',cls:'校園怪談',where:'台北 陽明山・中國文化大學大仁館',feat:'大仁館是八卦形的系館，傳說位在陰陽交界，原本以八卦格局鎮壓，卻因方位錯置成了「逆八卦」，起霧時人會在裡面走不出來。館內電梯的傳說最多：獨自搭乘時，外面的人卻看見電梯擠滿了人；按的樓層和停的樓層不同；甚至有人搭到不存在的地下樓。校方表示這些都是謠言，是大樓老舊、燈光昏暗造成的錯覺。',why:'所長手記（未經證實）：林志遠、B4、八門，都是會所自己的推想。「依序按 4231 再按 B4」只是網路上流傳的電梯遊戲，不是大仁館真有的事。請不要模仿。',how:'把平面圖上對調的兌、艮改回來；撕開膠帶，依刮痕按 4、2、3、1、B4；B4 從東北的生門進去，研究室抽屜密碼 0045（115－70）；回電梯給他看學生證、貼回維修單（1F），叫出「林志遠」。'}
+ monster:{name:'大仁館鬼電梯',cls:'校園怪談',where:'台北 陽明山・中國文化大學大仁館',feat:'大仁館是八卦形的系館，傳說位在陰陽交界，原本以八卦格局鎮壓，卻因方位錯置成了「逆八卦」，起霧時人會在裡面走不出來。館內電梯的傳說最多：獨自搭乘時，外面的人卻看見電梯擠滿了人；按的樓層和停的樓層不同；甚至有人搭到不存在的地下樓。校方表示這些都是謠言，是大樓老舊、燈光昏暗造成的錯覺。',why:'林志遠、B4、八門，都是會所自己的推想。「依序按 4231 再按 B4」只是網路上流傳的電梯遊戲，不是大仁館真有的事。請不要模仿。',how:'把平面圖上對調的兌、艮改回來；撕開膠帶，依刮痕按 4、2、3、1、B4；B4 從東北的生門進去，研究室抽屜密碼 0045（115－70）；回電梯給他看學生證、貼回維修單（1F），叫出「林志遠」。'}
 };
 
 /* 研究室：學生證與抽屜 */
@@ -3412,7 +3430,7 @@ CASEDEF.c16={id:'c16',refill:{c16lamp:'lamp'},name:'醉月湖',start:'lake',ambi
   if(G.r===0)return'回到湖畔，把《水問》放進還書箱。';
   if(G.r===1)return'在湖邊的水面放水燈。';
   return'所長說：她問你的話，要老實回答。'},
- monster:{name:'醉月湖女子',cls:'校園怪談',where:'台北 台灣大學・醉月湖',feat:'台大醉月湖的湖心亭沒有橋可以抵達。傳說一名穿白衫的女學生與男友相約湖心亭，男友沒有赴約，她投湖身亡；此後夜裡湖邊會傳來簫聲，或有女子詢問「現在幾點了」。1985 年簡媜的散文集《水問》即提及此傳說，是台灣最早有文字紀錄的校園鬼故事之一。湖名則來自 1973 年學生舉辦划船比賽時的命名。',why:'所長手記（未經證實）：那張沒送到的紙條、那本沒還的書、借書紀錄卡上的「座號 27」，都是會所自己的推想。傳說裡的她沒有名字，我們也不替她取。',how:'排出「月落湖心」讓小船過湖；用借書紀錄卡的座號 27 打開鐵盒取得《水問》；看懂上下顛倒的鐘倒影，把座鐘撥到 8:15；把書還進還書箱、放一盞水燈，老實告訴她「他不會來了，但妳該上岸了」。'}
+ monster:{name:'醉月湖女子',cls:'校園怪談',where:'台北 台灣大學・醉月湖',feat:'台大醉月湖的湖心亭沒有橋可以抵達。傳說一名穿白衫的女學生與男友相約湖心亭，男友沒有赴約，她投湖身亡；此後夜裡湖邊會傳來簫聲，或有女子詢問「現在幾點了」。1985 年簡媜的散文集《水問》即提及此傳說，是台灣最早有文字紀錄的校園鬼故事之一。湖名則來自 1973 年學生舉辦划船比賽時的命名。',why:'那張沒送到的紙條、那本沒還的書、借書紀錄卡上的「座號 27」，都是會所自己的推想。傳說裡的她沒有名字，我們也不替她取。',how:'排出「月落湖心」讓小船過湖；用借書紀錄卡的座號 27 打開鐵盒取得《水問》；看懂上下顛倒的鐘倒影，把座鐘撥到 8:15；把書還進還書箱、放一盞水燈，老實告訴她「他不會來了，但妳該上岸了」。'}
 };
 }
 
@@ -3507,7 +3525,7 @@ CASEDEF.c17={id:'c17',refill:{c17fuse:'fuse',c17powder:'powder'},name:'鶯哥石
   if(G.r===0)return'把火藥裝進古砲。';
   if(G.r===1)return'用火繩點火：等牠喉下的肉垂亮起來的那一下。';
   return'碑額的三個字，是石頭本來的名字：鳥，不是地名。'},
- monster:{name:'鶯哥（鸚哥石妖鳥）',cls:'玄怪・精怪',where:'新北 鶯歌・尖山埔',feat:'傳說鶯歌山上的鳥妖會口吐瘴氣，使行軍的士兵迷路失蹤。國姓爺把大砲拖上尖山頂，一砲將牠轟落，屍身化為鶯歌石；兵士拍落的鞋底泥土堆成尖山堆。另一說是以箭射穿喉嚨。1927 年（昭和二年）有人在石旁的洞裡立了一塊碑，刻的是「鸚哥石」——今天的「鶯歌」，就是從「鸚哥」轉來的。2006 年登錄為新北市文化景觀，類別為「神話傳說之場域」。',why:'所長手記（未經證實）：窯道通到山頂、碑額要寫「鸚哥石」，都是會所自己的推想。我只知道，名字被寫對了，牠就不再叫人。',how:'濕布掩口進窯道；開畫著彎喙、喉下垂肉的窯門，跟著兵士的紅土腳印上山；古砲仰角 45 度（高與距相等）、火藥箱 1661；裝藥，等肉垂發光時點火；補上碑文「鸚哥石」。'}
+ monster:{name:'鶯哥（鸚哥石妖鳥）',cls:'玄怪・精怪',where:'新北 鶯歌・尖山埔',feat:'傳說鶯歌山上的鳥妖會口吐瘴氣，使行軍的士兵迷路失蹤。國姓爺把大砲拖上尖山頂，一砲將牠轟落，屍身化為鶯歌石；兵士拍落的鞋底泥土堆成尖山堆。另一說是以箭射穿喉嚨。1927 年（昭和二年）有人在石旁的洞裡立了一塊碑，刻的是「鸚哥石」——今天的「鶯歌」，就是從「鸚哥」轉來的。2006 年登錄為新北市文化景觀，類別為「神話傳說之場域」。',why:'窯道通到山頂、碑額要寫「鸚哥石」，都是會所自己的推想。我只知道，名字被寫對了，牠就不再叫人。',how:'濕布掩口進窯道；開畫著彎喙、喉下垂肉的窯門，跟著兵士的紅土腳印上山；古砲仰角 45 度（高與距相等）、火藥箱 1661；裝藥，等肉垂發光時點火；補上碑文「鸚哥石」。'}
 };
 
 function doorBird(b){if(F().door)return say(b==='鸚哥'?'中間的窯門開著。':'這扇窯門是封死的。');
@@ -3622,7 +3640,7 @@ CASEDEF.c18={id:'c18',refill:{c18incense:'incense'},name:'劍潭',start:'tree',a
   if(G.r===0)return'石台：先來者先歸。荷蘭人的劍比國姓爺的早——先放荷蘭古劍。';
   if(G.r===1)return'把國姓爺的木劍放進「明」的凹槽。';
   return'不要斬牠。告訴牠，兩把劍都回來了。'},
- monster:{name:'劍潭魚精',cls:'玄怪・水妖',where:'台北 劍潭（今劍潭公園一帶）',feat:'清代方志記載：潭岸有大茄苳樹，相傳荷蘭人插劍於樹，樹皮長合，劍藏其中；每逢黑夜風雨，潭上紅光燭天，是為淡水八景「劍潭夜光」。後來流傳鄭成功的版本：大軍行經，潭中魚精（一說蛟龍）興風作浪，國姓爺擲劍入潭鎮之。劍潭古寺 1773 年建於潭邊，1937 年因台灣神社擴建遷至大直。',why:'所長手記（未經證實）：兩個版本的劍，各鎮住了半條魚。少了一把，牠就睡不安穩。「龍身」那塊碑，會所還在查。',how:'取鐵鑿鑿開茄苳樹皮，得荷蘭古劍（劍身 ZWAARD）；柵門鎖 2623；順著紅光走，第三個漩渦停下；上香擲筊，問「借劍去潭底，讓牠睡著」得聖筊，取下延平郡王的木劍；先荷後明，兩劍歸位；告訴牠「兩把劍都回來了，你睡吧」。'}
+ monster:{name:'劍潭魚精',cls:'玄怪・水妖',where:'台北 劍潭（今劍潭公園一帶）',feat:'清代方志記載：潭岸有大茄苳樹，相傳荷蘭人插劍於樹，樹皮長合，劍藏其中；每逢黑夜風雨，潭上紅光燭天，是為淡水八景「劍潭夜光」。後來流傳鄭成功的版本：大軍行經，潭中魚精（一說蛟龍）興風作浪，國姓爺擲劍入潭鎮之。劍潭古寺 1773 年建於潭邊，1937 年因台灣神社擴建遷至大直。',why:'兩個版本的劍，各鎮住了半條魚。少了一把，牠就睡不安穩。「龍身」那塊碑，會所還在查。',how:'取鐵鑿鑿開茄苳樹皮，得荷蘭古劍（劍身 ZWAARD）；柵門鎖 2623；順著紅光走，第三個漩渦停下；上香擲筊，問「借劍去潭底，讓牠睡著」得聖筊，取下延平郡王的木劍；先荷後明，兩劍歸位；告訴牠「兩把劍都回來了，你睡吧」。'}
 };
 }
 CASEDEF.c18.pin='千萬不要：神明的東西不問就拿；在水路裡往暗的那邊走；說要斬牠。';
@@ -3726,7 +3744,7 @@ CASEDEF.c19={id:'c19',refill:{c19incense:'incense'},name:'龜山島',start:'pier
   if(G.r===0)return'先上香，面向對岸的觀音。';
   if(G.r===1)return'把龜卵石還給海。';
   return'別叫牠妖怪。告訴牠，卵回來了。'},
- monster:{name:'龜山島龜精',cls:'玄怪・精怪',where:'宜蘭 頭城外海 龜山島',feat:'日治時期的著作裡流傳：外海有龜怪興風作浪，國姓爺開砲收服，屍身化為龜山島（國姓爺生前並未到過宜蘭）。宜蘭多地震，龜山島是活火山，地震時常噴出硫氣，先民視為龜怪作祟。另有龜將軍與龍王公主相戀、被化成島與平原隔海相望的說法；也流傳島旁曾有一座小「龜卵」島，後來沉沒。1977 年居民遷居頭城，島成為軍事管制區；2000 年 8 月 1 日開放觀光。',why:'所長手記（未經證實）：牠沒有被國姓爺轟死。牠只是一直在找那顆沉下去的卵。坑道裡那顆石頭是怎麼來的，會所還在查。',how:'漁船竹簍取舊照片（背面：龜卵在坑道鐵櫃，鑰匙號碼跟廟一樣）；百葉箱取溫度計；廟裡取線香；坑道鐵門 0801；趁滴水聲前進；鐵櫃 0282 取龜卵石；量四個泉眼溫度，由熱入冷走下龜首；上香、歸卵，告訴牠「卵回來了，你可以睡了」。'}
+ monster:{name:'龜山島龜精',cls:'玄怪・精怪',where:'宜蘭 頭城外海 龜山島',feat:'日治時期的著作裡流傳：外海有龜怪興風作浪，國姓爺開砲收服，屍身化為龜山島（國姓爺生前並未到過宜蘭）。宜蘭多地震，龜山島是活火山，地震時常噴出硫氣，先民視為龜怪作祟。另有龜將軍與龍王公主相戀、被化成島與平原隔海相望的說法；也流傳島旁曾有一座小「龜卵」島，後來沉沒。1977 年居民遷居頭城，島成為軍事管制區；2000 年 8 月 1 日開放觀光。',why:'牠沒有被國姓爺轟死。牠只是一直在找那顆沉下去的卵。坑道裡那顆石頭是怎麼來的，會所還在查。',how:'漁船竹簍取舊照片（背面：龜卵在坑道鐵櫃，鑰匙號碼跟廟一樣）；百葉箱取溫度計；廟裡取線香；坑道鐵門 0801；趁滴水聲前進；鐵櫃 0282 取龜卵石；量四個泉眼溫度，由熱入冷走下龜首；上香、歸卵，告訴牠「卵回來了，你可以睡了」。'}
 };
 }
 CASEDEF.c19.pin='千萬不要：在坑道裡出聲；沒量溫度就碰冒煙的地方；叫牠妖怪。';
@@ -3847,7 +3865,7 @@ CASEDEF.c20={id:'c20',refill:{c20lamp:'lamp'},name:'蟾蜍山',start:'alley',amb
   if(G.r===0)return'先把古錢串掛在牠的嘴前面，讓牠咬住錢，不再吐霧。';
   if(G.r===1)return'把煤油燈點在牠的頭頂上。';
   return'告訴牠，天晴了，回去當山吧。'},
- monster:{name:'蟾蜍精',cls:'玄怪・精怪',where:'台北 公館 蟾蜍山',feat:'公館東南隅的小山，清代稱「拳山」「拳頭母山」，戰後文獻才出現「蟇頭山」之名。傳說蟾蜍精噴毒危害莊稼牲畜、吞食人類，八仙之一呂洞賓立於景美的山頭隔空鬥法，留下腳印（今仙跡岩），蟾蜍精被收服化為此山；另有劉海仙翁收服之說，也有附會鄭成功的版本。山腳有日治時期農業試驗所、戰後空軍眷村煥民新村與自力營造聚落，2016 年登錄為台北市文化景觀，2026 年 8 月 14 日煥民新村全村開放。',why:'所長手記（未經證實）：牠一直都在。以前每年起霧那天，山下有人上山替牠點燈；村子空了，燈就沒了。',how:'曬衣繩取毛巾，水龍頭打濕；鵝卵石牆刻字得 1016 開張伯伯家；取日誌、古錢串、煤油燈、指北針；以濕毛巾掩口鼻，趁大眼閉上時爬上階梯；氣壓計只能往右推到「晴」；以指北針找出朝南（朝仙跡岩）的頭；懸錢、點燈，告訴牠「天晴了，回去當山吧」。'}
+ monster:{name:'蟾蜍精',cls:'玄怪・精怪',where:'台北 公館 蟾蜍山',feat:'公館東南隅的小山，清代稱「拳山」「拳頭母山」，戰後文獻才出現「蟇頭山」之名。傳說蟾蜍精噴毒危害莊稼牲畜、吞食人類，八仙之一呂洞賓立於景美的山頭隔空鬥法，留下腳印（今仙跡岩），蟾蜍精被收服化為此山；另有劉海仙翁收服之說，也有附會鄭成功的版本。山腳有日治時期農業試驗所、戰後空軍眷村煥民新村與自力營造聚落，2016 年登錄為台北市文化景觀，2026 年 8 月 14 日煥民新村全村開放。',why:'牠一直都在。以前每年起霧那天，山下有人上山替牠點燈；村子空了，燈就沒了。',how:'曬衣繩取毛巾，水龍頭打濕；鵝卵石牆刻字得 1016 開張伯伯家；取日誌、古錢串、煤油燈、指北針；以濕毛巾掩口鼻，趁大眼閉上時爬上階梯；氣壓計只能往右推到「晴」；以指北針找出朝南（朝仙跡岩）的頭；懸錢、點燈，告訴牠「天晴了，回去當山吧」。'}
 };
 }
 CASEDEF.c20.pin='千萬不要：在霧裡用嘴巴吸氣；在牠睜眼的時候動；撒鹽。';
@@ -3978,7 +3996,7 @@ CASEDEF.c21={id:'c21',name:'鯉魚山',start:'gate',ambience:'wind',clock:'04:',
   if(G.r===0)return'把兩顆玻璃浮球放進平台地上的兩個凹槽——她的眼睛。';
   if(G.r===1)return'點起蠟燭，放進浮球裡。';
   return'告訴她：天快亮了，看海，他在對面等妳。'},
- monster:{name:'鯉魚精與山貓精',cls:'玄怪・精怪',where:'台東 台東市 鯉魚山・貓山',feat:'台東市區的鯉魚山，形似臥鯉，阿美族舊稱 kinafaragaw，後又有「鰲魚山」之名。民間流傳太平洋的一公一母兩條鯉魚精夜裡上岸擾人，台東平原的山貓精一見就追；妖精見到太陽便化為石頭。一日天將亮，公鯉魚先逃回海中，母鯉魚與山貓精一同被陽光照成石頭，一艘外國船（一說西班牙、一說荷蘭）經過，挖走山上兩顆發亮的寶石——正是母鯉魚的眼睛，鐵道旁的兩個大山洞即其遺跡。母鯉魚從此動不了，成了鯉魚山；山貓看獵物不動也不動，成了北側的貓山；公鯉魚回頭時被太陽照到，一說化為綠島。另有台東平原少年與頭目之女的悲戀版本。',why:'所長手記（未經證實）：她不是想作怪。她只是想再看他一眼。阿公在的時候，每年都替她點眼睛。',how:'舊鐵道左洞取阿凱的手機、右洞取「點魚眼」的蠟燭；海邊倉庫字條：綠島的燈閃幾下撥幾號，數得 2143，取兩顆玻璃浮球；以小魚乾引開貓山的視線上山；不拉阿凱、不站在貓與魚之間；在鯉眼平台的兩個凹槽放入浮球、點燭，告訴她「天快亮了，看海——他在對面等妳」。'}
+ monster:{name:'鯉魚精與山貓精',cls:'玄怪・精怪',where:'台東 台東市 鯉魚山・貓山',feat:'台東市區的鯉魚山，形似臥鯉，阿美族舊稱 kinafaragaw，後又有「鰲魚山」之名。民間流傳太平洋的一公一母兩條鯉魚精夜裡上岸擾人，台東平原的山貓精一見就追；妖精見到太陽便化為石頭。一日天將亮，公鯉魚先逃回海中，母鯉魚與山貓精一同被陽光照成石頭，一艘外國船（一說西班牙、一說荷蘭）經過，挖走山上兩顆發亮的寶石——正是母鯉魚的眼睛，鐵道旁的兩個大山洞即其遺跡。母鯉魚從此動不了，成了鯉魚山；山貓看獵物不動也不動，成了北側的貓山；公鯉魚回頭時被太陽照到，一說化為綠島。另有台東平原少年與頭目之女的悲戀版本。',why:'她不是想作怪。她只是想再看他一眼。阿公在的時候，每年都替她點眼睛。',how:'舊鐵道左洞取阿凱的手機、右洞取「點魚眼」的蠟燭；海邊倉庫字條：綠島的燈閃幾下撥幾號，數得 2143，取兩顆玻璃浮球；以小魚乾引開貓山的視線上山；不拉阿凱、不站在貓與魚之間；在鯉眼平台的兩個凹槽放入浮球、點燭，告訴她「天快亮了，看海——他在對面等妳」。'}
 };
 }
 CASEDEF.c21.pin='千萬不要：天亮前在貓看的時候跑；站在貓跟魚的中間；天亮前硬拉人下山。';
@@ -4050,7 +4068,7 @@ CASEDEF.c22={id:'c22',name:'鬼母穴',start:'market',ambience:'night',clock:'03
   {id:'bed',p:[0,250,281,525],f:[0,0,1,1],name:'舊眠床',act(){say('一張掛著破蚊帳的舊眠床，床板上的草蓆爛了一半。<br>床頭的木板上，用指甲刻著一排很小的記號——像在數日子。<br>數到一半，就停了。')}},
   {id:'oldshoes',p:[94,787,94,69],f:[0,0,1,1],name:'床邊的布鞋',act(){say('床腳擺著一雙爛掉的舊布鞋，繡線都脫光了，看不出原來繡的是什麼。<br>擺得很整齊，像有人每天晚上都會把它們擺好。')}},
   {id:'window',p:[281,275,94,188],f:[0,0,1,1],name:'窗',act(){say('木窗外是竹林。<br>風一吹，竹子互相碰撞，喀喀喀地響。<br>響聲裡，好像夾著一點點小孩子的哭聲，很遠。')}},
-  {id:'tablet',p:[1025,250,262,238],f:[0,0,1,1],name:'神龕',act(){say('神龕裡擺著一排祖先牌位，灰塵很厚。<br>最角落有一塊很小的牌位，前面沒有香爐，也沒有杯子——只寫著「張氏」兩個字。<br>她嫁進來，卻好像從來沒有被算進這個家。<br>建宏說：「我阿公講，墳挖開那天，她<b>一隻腳的鞋還沒穿上</b>。還有人問她尪：『要子，抑是要母？』伊講：『要子。』……我阿公每次講到這裡，就不講了。」')}},
+  {id:'tablet',p:[1025,250,262,238],f:[0,0,1,1],name:'神龕',act(){say('神龕裡擺著一排祖先牌位，灰塵很厚。<br>最角落有一塊很小的牌位，前面沒有香爐，也沒有杯子——只寫著「張氏」兩個字。<br>她嫁進來，卻好像從來沒有被算進這個家。<br>建宏說：「我阿公講，墳挖開那天，她<b>一隻腳的鞋還沒穿上</b>。<span class="tw" data-zh="還有人問她丈夫：要孩子，還是要母親？他說：要孩子。">還有人問她尪：『要子，抑是要母？』伊講：『要子。』</span>……我阿公每次講到這裡，就不講了。」')}},
   {id:'table',p:[925,500,475,250],f:[0,0,1,1],name:'供桌',act(){say('供桌上的香爐裡，插著三根燒完的香腳。<br>兩邊的花瓶裡，花早就枯成黑色。<br>有人來拜過——很久以前。')}},
   {id:'card',p:[1325,294,181,156],f:[0,0,1,1],name:'牆上的紅帖',act(){if(!F().card){F().card=1;give('c22card');say('牆上框著一張紅色的婚帖，紙已經褪成粉紅色。<br>你把框子取下來，抽出那張紅帖。')}else say('牆上只剩一塊比較乾淨的方形痕跡。')}},
   {id:'chest',p:[1687,512,313,300],f:[0,0,1,1],name:'紅漆木箱',act(){if(F().chest){if(!F().shoe)return shoes22();return say('嫁妝箱裡，剩下三隻單的繡花鞋。')}
@@ -4074,7 +4092,7 @@ CASEDEF.c22={id:'c22',name:'鬼母穴',start:'market',ambience:'night',clock:'03
   {id:'stele',p:[912,362,200,212],f:[0,0,1,1],name:'墓碑',act(){say('一塊風化發黑的花崗岩墓碑，字都被青苔吃掉了。<br>你把耳朵靠近——<br>墓碑後面，土裡面，有嬰兒在哭。')}},
   {id:'dig',p:[375,400,275,300],f:[0,0,1,1],name:'挖過的新土和鋤頭',act(){
    if(F().dug)return say('鋤頭倒在泥巴裡。建宏蹲在旁邊，一直看著那塊新土。');
-   trialHold({npc:'建宏',title:'墓邊的新土',desc:'墳的左邊，有一塊被翻過又填回去的新土，插著一把生鏽的鋤頭。<br>建宏一把抓起鋤頭，眼睛發紅：「裡面有小孩在哭——我要把它挖開！」',btn:'按住・拉住他的手',secs:4,during:'你死命拉住建宏的手腕。他力氣好大，鋤頭一直往下壓——<br>土裡的哭聲越來越近……',
+   trialHold({npc:'建宏',title:'墓邊的新土',desc:'墳的左邊，有一塊被翻過又填回去的新土，插著一把生鏽的鋤頭。<br>建宏一把抓起鋤頭，眼睛發紅：「裡面有小孩在哭——我要把它挖開！」',btn:'拉住他的手',retry:'你一放手，建宏又把鋤頭舉起來了。',secs:4,during:'你死命拉住建宏的手腕。他力氣好大，鋤頭一直往下壓——<br>土裡的哭聲越來越近……',
     ok(){F().dug=1;persist();say('建宏的手終於鬆了。鋤頭倒在泥巴裡。<br>「兩百年前，就是有人挖了。」你說。<br>建宏愣了很久，點點頭。')},
     fail(){bad22('你一鬆手，建宏一鋤頭就下去了——<br>哭聲停了。<br>土裡傳出一個女人的聲音，很冷、很慢：「……時辰……未到……」<br>一陣冷風從墓裡噴出來，蠟燭全滅，你們兩個跌坐在泥巴裡。<br>所長說過：她說「時辰未到」，就不要動她的墳。')}})}},
   {id:'pouch',p:[1687,375,62,100],f:[0,0,1,1],name:'樹根上的香火袋',act(){say('老榕樹的氣根上，綁著一個褪色的紅色香火袋。<br>袋子裡塞著一張折得很小的紅紙，上面用毛筆寫著四個字：<br><b>「母子平安」</b>')}},
@@ -4110,7 +4128,7 @@ CASEDEF.c22={id:'c22',name:'鬼母穴',start:'market',ambience:'night',clock:'03
   if(G.r===0)return'把半斤肉供在墓前的石供桌上。';
   if(G.r===1)return'把繡蓮花的鞋，給她光著的左腳。';
   return'不要替她選。母子，兩個都要。'},
- monster:{name:'鬼母',cls:'靈異・鬼母',where:'台中 后里 貓仔坑・鬼母穴',feat:'后里貓仔坑山邊有一座清代古墓，地方稱「鬼母穴」，《后里鄉志》（1989）記其事，約在清代中葉。相傳一名懷孕過世的媳婦，每日到街上的肉攤賒買豬肉，囑肉販向夫家收帳；肉販往夫家討帳，方知媳婦已死數月。眾人隨她至墓前，聽她說「時辰未到」，仍開墳查看，只見她面貌如生，身旁多了一個新生的孩子，但母子終究都沒能活轉。各地流傳的細節不一：有說開墳時她一隻鞋還沒穿上；有說旁人問丈夫「要子還是要母」，丈夫答「要子」；也有說孩子是在路上掉落的。古墓如今仍在，已成為地方景點。',why:'所長手記（未經證實）：她買的不是肉，是坐月子的那一碗湯。她不是來討債的，是這個家欠了她兩百年的帳。',how:'取攤上的賒帳簿；用桿秤找出剛好八兩（半斤）的那塊五花，綁上鹹草；不收錢抽屜裡的冥紙；循腳印到貓仔坑古厝，取牆上婚帖（嘉慶十二年＝1807）開嫁妝箱，拿繡蓮花的那隻鞋；竹林岔路沿腳印走右邊土坡；不挖墳；在石供桌供上半斤肉、替她穿上鞋，告訴她「母子我都要——一個都不能少」。'}
+ monster:{name:'鬼母',cls:'靈異・鬼母',where:'台中 后里 貓仔坑・鬼母穴',feat:'后里貓仔坑山邊有一座清代古墓，地方稱「鬼母穴」，《后里鄉志》（1989）記其事，約在清代中葉。相傳一名懷孕過世的媳婦，每日到街上的肉攤賒買豬肉，囑肉販向夫家收帳；肉販往夫家討帳，方知媳婦已死數月。眾人隨她至墓前，聽她說「時辰未到」，仍開墳查看，只見她面貌如生，身旁多了一個新生的孩子，但母子終究都沒能活轉。各地流傳的細節不一：有說開墳時她一隻鞋還沒穿上；有說旁人問丈夫「要子還是要母」，丈夫答「要子」；也有說孩子是在路上掉落的。古墓如今仍在，已成為地方景點。',why:'她買的不是肉，是坐月子的那一碗湯。她不是來討債的，是這個家欠了她兩百年的帳。',how:'取攤上的賒帳簿；用桿秤找出剛好八兩（半斤）的那塊五花，綁上鹹草；不收錢抽屜裡的冥紙；循腳印到貓仔坑古厝，取牆上婚帖（嘉慶十二年＝1807）開嫁妝箱，拿繡蓮花的那隻鞋；竹林岔路沿腳印走右邊土坡；不挖墳；在石供桌供上半斤肉、替她穿上鞋，告訴她「母子我都要——一個都不能少」。'}
 };
 }
 CASEDEF.c22.pin='千萬不要：她說時辰未到時動她的墳；收她付的錢；在她墓前只要孩子或只要大人。';
@@ -4177,7 +4195,7 @@ CASEDEF.c23={id:'c23',name:'虎姑婆',start:'room',ambience:'night',clock:'02:'
  scenes:{
  room:{name:'護龍廂房',pano:'assets/pano_c23_room.jpg',start:[.55,.5],shadow:[1560,380,20,60],hs:[
   {id:'door',p:[950,250,250,438],f:[0,0,1,1],name:'通往庭院的房門',act(){if(!F().photo){AU.creak&&AU.creak();return say('叩、叩、叩。<br>門外有人在敲門，很輕、很有耐心。<br>先別出聲——你還不知道真正的姑婆是什麼樣子。房間裡找找看。')}door23()}},
-  {id:'bed',p:[262,200,512,650],f:[0,0,1,1],name:'紅眠床',act(){say('紅眠床上的花棉被還是亂的，雅婷說她就是從這裡滾到床底下的。<br>床板底下的灰塵，被抓出一道一道的痕。<br>枕頭邊壓著阿嬤的歌仔簿，翻開的那頁是《虎姑婆》，阿嬤用鉛筆寫著：<br>「藉口<b>放尿</b>，<b>繩仔</b>綁別項。爬上<b>大樹</b>，騙伊燒<b>熱油</b>，<b>吊</b>上樹頂，叫伊<b>嘴開開</b>。」')}},
+  {id:'bed',p:[262,200,512,650],f:[0,0,1,1],name:'紅眠床',act(){say('紅眠床上的花棉被還是亂的，雅婷說她就是從這裡滾到床底下的。<br>床板底下的灰塵，被抓出一道一道的痕。<br>枕頭邊壓著阿嬤的歌仔簿，翻開的那頁是《虎姑婆》，阿嬤用鉛筆寫著：<br><span class="tw" data-zh="藉口去小便，把繩子綁在別的東西上；爬上大樹，騙她燒一鍋熱油，吊到樹上，叫她把嘴張開。">「藉口<b>放尿</b>，<b>繩仔</b>綁別項。爬上<b>大樹</b>，騙伊燒<b>熱油</b>，<b>吊</b>上樹頂，叫伊<b>嘴開開</b>。」</span>')}},
   {id:'window',p:[1287,250,400,275],f:[0,0,1,1],name:'木條窗',act(){say('窗外是三合院的庭院，正中間一棵好大的龍眼樹，枝葉黑壓壓地遮住半邊天。'+(F().knock?'<br>樹下的土被什麼東西刨過。':'<br>房門外，有一個佝僂的影子貼在牆邊。影子後面，好像拖著一條長長的東西。'))}},
   {id:'photo',p:[1750,462,62,88],f:[0,0,1,1],name:'梳妝桌上的老相框',act(){if(!F().photo){F().photo=1;give('c23photo');say('梳妝桌上的老相框，是一張泛黃的黑白照片。<br>你把照片抽出來，翻到背面——有字。')}else say('相框空了。')}},
   {id:'match',p:[1815,525,70,45],f:[0,0,1,1],name:'火柴盒',act(){if(!F().match){F().match=1;give('c23match');say('梳妝桌上的老火柴盒，搖一搖，還剩半盒。<br>你把它收進口袋。')}else say('桌上只剩一圈火柴盒壓出來的印子。')}},
@@ -4225,7 +4243,7 @@ CASEDEF.c23={id:'c23',name:'虎姑婆',start:'room',ambience:'night',clock:'02:'
   {id:'longan',p:[750,212,112,100],f:[0,0,1,1],name:'一串龍眼',act(){if(!F().longan){F().longan=1;give('c23longan');say('你伸長手，摘下頭頂上一串沉甸甸的龍眼。<br>殼摸起來溫溫的，像剛被誰握過。')}else say('龍眼還很多，可是你一隻手要抱著樹幹。')}},
   {id:'down',p:[1025,700,312,175],f:[0,0,1,1],name:'往下爬',act(){
    if(F().clung)return say('樹下的聲音還在等。你抱著樹幹，不往下看。');
-   trialHold({title:'往下看',desc:'樹下傳來一個又甜又啞的聲音：<br>「囝仔，下來啦。樹上冷，姑婆揹你回去睏。」<br>樹枝開始搖——她在搖樹。',btn:'按住・抱緊樹幹',secs:5,during:'你把臉貼在樹皮上，雙手死命抱住。<br>樹一下一下地晃，越晃越大……',
+   trialHold({title:'往下看',desc:'樹下傳來一個又甜又啞的聲音：<br>「囝仔，下來啦。樹上冷，姑婆揹你回去睏。」<br>樹枝開始搖——她在搖樹。',btn:'抱緊樹幹',retry:'你的手一鬆，整個人往下滑了一截。',secs:5,during:'你把臉貼在樹皮上，雙手死命抱住。<br>樹一下一下地晃，越晃越大……',
     ok(){F().clung=1;persist();say('樹不晃了。<br>樹下的聲音等了一會兒，咯咯笑了：「沒關係，姑婆等你。天還沒亮。」')},
     fail(){bad23('你的手一滑，腳往下踩空——<br>樹下的影子往上一撲，爪子擦過你的鞋底，把整片樹皮刮了下來。<br>你死命爬回原位，心臟快從嘴裡跳出來。<br>所長說過：她叫你下樹，不要下來。')}})}},
   {id:'barn',p:[337,400,238,225],f:[0,0,1,1],name:'穀倉的屋頂',act(){say('從樹上看下去，穀倉的屋頂破了一個洞。<br>月光照進去，穀堆上躺著一個裹著草蓆的人。草蓆起伏著。<br>志豪還活著。')}},
@@ -4260,7 +4278,7 @@ CASEDEF.c23={id:'c23',name:'虎姑婆',start:'room',ambience:'night',clock:'02:'
   if(G.r===0)return'用水桶和井繩，把樹根邊那鍋熱油吊上來。';
   if(G.r===1)return'摘一串龍眼，拿在她頭頂上晃，讓她仰起頭。';
   return'不要下樹。叫她把嘴張開。'},
- monster:{name:'虎姑婆',cls:'玄怪・虎精',where:'全台（閩台共通的民間故事）',feat:'台灣流傳最廣的民間故事之一：山上的老虎精化成老婆婆，夜裡敲門，自稱孩子們的姑婆；與孩子同睡，半夜傳出咀嚼聲，說是在吃土豆（花生）。姊姊藉口要去放尿，被她用繩子綁住手，姊姊把繩子改綁在別處，逃到屋外的大樹上，騙她燒熱油、說要炸麻雀，油吊上樹後叫她張嘴，倒下熱油，老虎精逃回山中。清代黃之雋《虎媼傳》已有相近情節（外婆臉上有七顆痣、自稱羊皮襖等）；日治時期西川滿、池田敏雄都有日文記錄；王詩琅《臺灣民間故事》亦收錄。民俗學常將它與〈小紅帽〉、〈狼與七隻小羊〉並論，視為「不要隨便替陌生人開門」的警世故事。',why:'所長手記（未經證實）：她要的是有人從裡面替她打開門。門一開，就不是她闖進來，是你請她進來的。',how:'看老照片背面「面有七粒痣」；隔門問痣、叫她伸手，確認不是姑婆，頂緊門閂不出聲；她遞來的東西不吃，說「我要去放尿」；到灶腳把手腕上的繩子改綁在水缸上；火柴生火，竹筷試油溫，等筷子四周起密泡才端鍋；井邊取水桶與井繩，爬上龍眼樹；不下樹；吊油上樹、拿龍眼讓她仰頭，叫她「嘴張開」，倒下熱油。'}
+ monster:{name:'虎姑婆',cls:'玄怪・虎精',where:'全台（閩台共通的民間故事）',feat:'台灣流傳最廣的民間故事之一：山上的老虎精化成老婆婆，夜裡敲門，自稱孩子們的姑婆；與孩子同睡，半夜傳出咀嚼聲，說是在吃土豆（花生）。姊姊藉口要去放尿，被她用繩子綁住手，姊姊把繩子改綁在別處，逃到屋外的大樹上，騙她燒熱油、說要炸麻雀，油吊上樹後叫她張嘴，倒下熱油，老虎精逃回山中。清代黃之雋《虎媼傳》已有相近情節（外婆臉上有七顆痣、自稱羊皮襖等）；日治時期西川滿、池田敏雄都有日文記錄；王詩琅《臺灣民間故事》亦收錄。民俗學常將它與〈小紅帽〉、〈狼與七隻小羊〉並論，視為「不要隨便替陌生人開門」的警世故事。',why:'她要的是有人從裡面替她打開門。門一開，就不是她闖進來，是你請她進來的。',how:'看老照片背面「面有七粒痣」；隔門問痣、叫她伸手，確認不是姑婆，頂緊門閂不出聲；她遞來的東西不吃，說「我要去放尿」；到灶腳把手腕上的繩子改綁在水缸上；火柴生火，竹筷試油溫，等筷子四周起密泡才端鍋；井邊取水桶與井繩，爬上龍眼樹；不下樹；吊油上樹、拿龍眼讓她仰頭，叫她「嘴張開」，倒下熱油。'}
 };
 }
 CASEDEF.c23.pin='千萬不要：替自稱姑婆的人開門；吃她給你的東西；她叫你下樹時下去。';
@@ -4304,7 +4322,7 @@ CASEDEF.c24={id:'c24',name:'魔神仔',start:'path',ambience:'night',clock:'19:'
   {id:'bell',p:[431,337,62,212],f:[0,0,1,1],name:'竹竿上的銅鈴',act(){if(!F().bell){F().bell=1;give('c24bell');AU.bell&&AU.bell();say('竹竿上掛著一串驅鳥用的銅鈴，風一吹就叮叮噹噹。<br>你先對土地公廟拜了一下，才把它解下來。')}else say('竹竿上空空的，只剩一截綁鈴的鐵線。')}},
   {id:'shrine',p:[437,562,175,188],f:[0,0,1,1],name:'土地公廟',act(){say('半個人高的石頭小廟，香爐裡插著三根燒到一半的香——<br>是阿財伯每天上山前拜的。<br>香，在他沒回來的那天就熄了。')}},
   {id:'coat',p:[1187,312,100,150],f:[0,0,1,1],name:'樹枝上的夾克',act(){if(!F().coat){F().coat=1;give('c24coat');say('相思樹的低枝上，掛著一件深藍色夾克，扣子一顆一顆扣得好好的。<br>建銘在山下喊：「那是我阿爸的！」<br>夾克被脫下來，還有人替他扣好扣子、掛得整整齊齊。')}else say('樹枝上空了。')}},
-  {id:'taxi',p:[69,525,75,50],f:[0,0,1,1],name:'山下的計程車',act(){say('建銘的黃色計程車停在產業道路邊，車燈一直開著。<br>他把車窗搖下來，對你喊：<br>建銘說：「山下老茶農講的，我記起來：魔神仔驚<b>鑼聲</b>、驚鈴仔；伊會共人討<b>衫</b>穿；找人愛叫<b>全名</b>，叫到伊應——毋通叫小名，小名伊學會去。」')}},
+  {id:'taxi',p:[69,525,75,50],f:[0,0,1,1],name:'山下的計程車',act(){say('建銘的黃色計程車停在產業道路邊，車燈一直開著。<br>他把車窗搖下來，對你喊：<br>建銘說：<span class="tw" data-zh="山下老茶農說的：魔神仔怕鑼聲、怕鈴鐺；牠會跟人討衣服穿；找人要叫全名，叫到他回應——不要叫小名，小名牠學得去。">「山下老茶農講的，我記起來：魔神仔驚<b>鑼聲</b>、驚鈴仔；伊會共人討<b>衫</b>穿；找人愛叫<b>全名</b>，叫到伊應——毋通叫小名，小名伊學會去。」</span>')}},
   {id:'hut',p:[1731,375,119,262],f:[0,0,1,1],name:'茶園工寮',nav:'hut'},
   {id:'trail',p:[912,412,125,212],f:[0,0,1,1],name:'往山上的小徑',act(){const f=F();
    if(!f.bell)return say('小徑一進相思林，就被霧吞掉了。<br>山下的老茶農說過：「上山要帶會響的東西。」');
@@ -4337,7 +4355,7 @@ CASEDEF.c24={id:'c24',name:'魔神仔',start:'path',ambience:'night',clock:'19:'
   {id:'back',p:[250,525,175,150],f:[0,0,1,1],name:'回霧中小徑',act(){say('身後的小路又被霧吞掉了。<br>你來不及回頭了，阿財伯就在樹上。')}}
  ]}}, enter(id){
   if(id==='forest'&&!F().fsIn){F().fsIn=1;setTimeout(()=>{AU.whisper&&AU.whisper();
-   trialStill({title:'霧裡有人在叫',desc:'霧從四面八方湧上來。<br>背後的樹林裡，有人在喊你。',secs:7,tip:'不要回答。什麼都不要碰。',
+   trialStill({title:'霧裡有人在叫',desc:'霧從四面八方湧上來。<br>背後的樹林裡，有人在喊你。',secs:7,
     lures:[{say:'「喂——！所長派來的那個！我在這裡！」<br>是建銘的聲音。可是建銘說過，他會在車上等。',btn:'「我在這裡！」'},{say:'「你聽到就應一聲啦！我驚一个人！」<br>聲音越來越近，就在你背後。',btn:'「建銘？」'},{say:'「……應……一……聲……」<br>最後這一聲，像極了你自己。',btn:'「你是誰？」'}],
     ok(){say('你咬住嘴唇，什麼都沒說。<br>喊聲停了。<br>霧裡，三條小路並排在你面前。')},
     fail(){bad24('你一開口，霧裡的聲音就停了。<br>過了一下，那個聲音用<b>你的</b>聲音，一字一字學回來。<br>接著是一陣細細的笑聲，繞著你轉了一圈。<br>所長說過：山裡有人叫你，不要應。')}})},900)}
@@ -4365,7 +4383,7 @@ CASEDEF.c24={id:'c24',name:'魔神仔',start:'path',ambience:'night',clock:'19:'
   if(G.r===0)return'先敲鑼，把洞口那個影子嚇開。';
   if(G.r===1)return'把夾克還給他，讓他想起自己。';
   return'建銘說阿爸是重陽節生日。名冊上九月九日生的那一個，才是他。喊全名。'},
- monster:{name:'魔神仔',cls:'玄怪・山精',where:'全台山區（新店、柴山等地多有紀錄）',feat:'台灣民間的山精水怪，個子矮小，會變化、會捉弄人，把人帶進山裡，讓人吃下牛糞、草蜢、蚯蚓，卻以為是山珍海味；被帶走的人常在樹上、山洞或刺竹叢裡被找到。中研院林美容在《魔神仔的人類學想像》中整理大量田野口述，並把紅衣小女孩、黃衣小飛俠都歸為魔神仔一類；她在新店採集故事時，當地人多不願談，反而是計程車司機講得最多。民間找人的方法是敲鑼、放鞭炮、請神明，並大聲呼喊失蹤者的名字；也有魔神仔會跟人討衣服穿的說法。林美容認為，呼喚名字是把人從「無名」叫回「有名」——從與動物無異的狀態，叫回有語言、有社會的人。',why:'所長手記（未經證實）：牠不是要人死，是要人忘了自己是誰。所以要叫全名，不能叫小名——小名人人都能學。',how:'入口取銅鈴、樹上取夾克；工寮名冊找出九月九日生的「王進財」、取銅鑼；桌上飯菜不吃；進相思林時有人叫你不應；三個霧中岔路先搖鈴，走鈴聲清脆的那條；到老茄苳下敲鑼、遞夾克，喊全名「王進財——轉來喔！」（不可喊小名）。'}
+ monster:{name:'魔神仔',cls:'玄怪・山精',where:'全台山區（新店、柴山等地多有紀錄）',feat:'台灣民間的山精水怪，個子矮小，會變化、會捉弄人，把人帶進山裡，讓人吃下牛糞、草蜢、蚯蚓，卻以為是山珍海味；被帶走的人常在樹上、山洞或刺竹叢裡被找到。中研院林美容在《魔神仔的人類學想像》中整理大量田野口述，並把紅衣小女孩、黃衣小飛俠都歸為魔神仔一類；她在新店採集故事時，當地人多不願談，反而是計程車司機講得最多。民間找人的方法是敲鑼、放鞭炮、請神明，並大聲呼喊失蹤者的名字；也有魔神仔會跟人討衣服穿的說法。林美容認為，呼喚名字是把人從「無名」叫回「有名」——從與動物無異的狀態，叫回有語言、有社會的人。',why:'牠不是要人死，是要人忘了自己是誰。所以要叫全名，不能叫小名——小名人人都能學。',how:'入口取銅鈴、樹上取夾克；工寮名冊找出九月九日生的「王進財」、取銅鑼；桌上飯菜不吃；進相思林時有人叫你不應；三個霧中岔路先搖鈴，走鈴聲清脆的那條；到老茄苳下敲鑼、遞夾克，喊全名「王進財——轉來喔！」（不可喊小名）。'}
 };
 }
 CASEDEF.c24.pin='千萬不要：山裡有人叫你時回應；吃工寮桌上的飯菜；在山裡喊他的小名。';
@@ -4555,7 +4573,7 @@ CASEDEF.c26={id:'c26',name:'樹王公',start:'office',ambience:'night',clock:'18
  night:{name:'夜裡的榕王公',pano:'assets/pano_c26_night.jpg',start:[.5,.45],shadow:[1950,470,18,55],hs:[
   {id:'trunk',p:[850,150,275,325],f:[0,0,1,1],name:'樹頭',direct:true,act(){if(ritOn())return ritualUse();say('樹頭的紅布在風裡飄。')}},
   {id:'figure',p:[1225,350,125,300],f:[0,0,1,1],name:'氣根間的紅影',act(){if(F().bowed)return say('紅衫的人影站在氣根中間，一動也不動。');
-   trialHold({title:'氣根間的紅影',desc:'氣根像簾子一樣垂下來，簾子後面，站著一個比人還高的影子，穿著褪了色的紅衫。<br>祂慢慢朝你轉過來。你的手，不知道該放哪裡。',btn:'按住・雙手合十低頭',secs:5,during:'你雙手合十，低著頭。<br>氣根一根一根從你肩膀上滑過去……不要抬手，不要指。',
+   trialHold({title:'氣根間的紅影',desc:'氣根像簾子一樣垂下來，簾子後面，站著一個比人還高的影子，穿著褪了色的紅衫。<br>祂慢慢朝你轉過來。你的手，不知道該放哪裡。',btn:'雙手合十低頭',retry:'你的手才放下來，氣根就又垂了過來。',secs:5,during:'你雙手合十，低著頭。<br>氣根一根一根從你肩膀上滑過去……不要抬手，不要指。',
     ok(){F().bowed=1;persist();say('氣根的簾子輕輕晃了一下。<br>那個紅影沒有走，可是也沒有再往前。')},
     fail(){bad26('你的手才離開胸前——<br>所有的氣根同時往你身上掃過來，纏住你的手腕，又冷又濕。<br>耳邊有一個很老、很老的聲音：「……指我？」<br>淑芬說過：晚上在樹下，不要用手指著祂。')}})}},
   {id:'branch',p:[312,312,325,188],f:[0,0,1,1],name:'低枝上的絭',direct:true,act(){if(ritOn())return ritualUse();say('低枝上的六個絭在風裡轉。')}},
@@ -4589,7 +4607,7 @@ CASEDEF.c26={id:'c26',name:'樹王公',start:'office',ambience:'night',clock:'18
   if(G.r===1&&!f.hung)return'把新穿好的絭，掛回樹頭。';
   if(G.r===1)return'讓祂看見同意書，然後撕掉。';
   return'契書上寫著，樹王公給他取了一個契名。祂只認那一個。'},
- monster:{name:'樹王公',cls:'神靈・樹神',where:'全台各地老樹（高雄大樹公多為榕樹）',feat:'台灣鄉間的老樹常和小廟共存，有土地公廟、伯公廟，也有神格化的茄苳王公廟、榕王公廟；有的只在樹頭圍一圈紅布。以前醫藥缺乏，父母會請老樹公收孩子做「契子」，戴上「絭」，每年中秋或樹神生日回去拜拜、換絭；客家庄則在年節替樹神戴金花。民間另有清嘉慶君遊台時被茄苳樹神化身的紅衣武士所救的傳說。蘇瑞展的碩士論文《高雄縣「大樹公」信仰之研究》在高雄縣實地找到一百三十六處大樹公，多半是榕樹，並記錄了契子習俗。',why:'所長手記（未經證實）：認契父，是一輩子的事。樹不會忘，人會忘。',how:'里辦公處取麻布袋；里長家神明桌抽屜取阿母筆記簿（生日八月十五、最後一次換香火（絭）是七十八年）；回辦公處以 0815 開抽屜，取同意書與契書（契名「榕生」）；榕王公低枝選「榕生・七十八年」的舊絭，在供桌用新紅絲線重新穿好；麻布袋泡黃泥漿做成泥布；不撿氣根、不在樹下講「鋸」、夜裡不指祂；天黑後依序包傷、掛新絭、撕同意書，以契名稟告：「契爸在上，契子榕生，轉來換絭矣。」'}
+ monster:{name:'樹王公',cls:'神靈・樹神',where:'全台各地老樹（高雄大樹公多為榕樹）',feat:'台灣鄉間的老樹常和小廟共存，有土地公廟、伯公廟，也有神格化的茄苳王公廟、榕王公廟；有的只在樹頭圍一圈紅布。以前醫藥缺乏，父母會請老樹公收孩子做「契子」，戴上「絭」，每年中秋或樹神生日回去拜拜、換絭；客家庄則在年節替樹神戴金花。民間另有清嘉慶君遊台時被茄苳樹神化身的紅衣武士所救的傳說。蘇瑞展的碩士論文《高雄縣「大樹公」信仰之研究》在高雄縣實地找到一百三十六處大樹公，多半是榕樹，並記錄了契子習俗。',why:'認契父，是一輩子的事。樹不會忘，人會忘。',how:'里辦公處取麻布袋；里長家神明桌抽屜取阿母筆記簿（生日八月十五、最後一次換香火（絭）是七十八年）；回辦公處以 0815 開抽屜，取同意書與契書（契名「榕生」）；榕王公低枝選「榕生・七十八年」的舊絭，在供桌用新紅絲線重新穿好；麻布袋泡黃泥漿做成泥布；不撿氣根、不在樹下講「鋸」、夜裡不指祂；天黑後依序包傷、掛新絭、撕同意書，以契名稟告：「契爸在上，契子榕生，轉來換絭矣。」'}
 };
 }
 CASEDEF.c26.pin='千萬不要：撿樹王公掉下的枝葉氣根；在樹下講「鋸」；夜裡用手指著祂。';
@@ -4598,18 +4616,18 @@ CASEDEF.c26.pin='千萬不要：撿樹王公掉下的枝葉氣根；在樹下講
 {
 const bad27=t=>{fear(18);provoke('quiet');AU.sting();say(t)};
 /* 輦轎寫字：沙盤上一筆一筆出現的字，玩家自己當桌頭 */
-const LIAN27=[{c:'蓆',o:['席','蓆','度','庶']},{c:'酒',o:['洒','酉','酒','茜']},{c:'硃',o:['珠','朱','殊','硃']},{c:'心',o:['心','必','志','忍']}];
+const LIAN27=[{c:'蓆',o:['席','蓆','度','庶']},{c:'酒',o:['洒','酒','酉','湎']},{c:'硃',o:['珠','硃','誅','殊']},{c:'心',o:['必','心','沁','芯']}];
 function lian27(){const f=F();let k=f.lian||0;
  if(k>=4)return say('輦轎靜靜停在沙盤上。四個字，你都讀出來了：<br>「蓆」「酒」「硃」「心」。');
  openOv(`<div class="lockbox lian27"><h2>輦轎寫字</h2><div class="tv"><img src="assets/ui_c27_tray.jpg" alt=""><canvas width="600" height="450"></canvas></div><p id="st">你點上香。供桌上的小輦轎，忽然自己動了起來——轎槓的一頭，在沙盤上一筆一筆地劃。</p><div class="chopts" id="op"></div></div>`,p=>{
   const cv=p.querySelector('canvas'),g=cv.getContext('2d'),st=p.querySelector('#st'),op=p.querySelector('#op');
   const write=()=>{const L=LIAN27[k];op.innerHTML='';g.clearRect(0,0,600,450);
-   const o=document.createElement('canvas');o.width=600;o.height=450;const x=o.getContext('2d');x.fillStyle='#000';x.font='bold 270px "Noto Serif TC","Noto Sans TC",serif';x.textAlign='center';x.textBaseline='middle';x.fillText(L.c,300,235);
-   const d=x.getImageData(0,0,600,450).data,pts=[];for(let yy=0;yy<450;yy+=5)for(let xx=0;xx<600;xx+=5)if(d[(yy*600+xx)*4+3]>128)pts.push([xx,yy]);
+   const o=document.createElement('canvas');o.width=600;o.height=450;const x=o.getContext('2d');x.fillStyle='#000';x.font='bold 270px "Noto Serif TC","Noto Sans TC",serif';x.textAlign='center';x.textBaseline='middle';x.translate(300,235);x.rotate((Math.random()-.5)*.35);x.transform(1,0,-.28+Math.random()*.1,1,0,0);x.fillText(L.c,0,0);
+   const d=x.getImageData(0,0,600,450).data,pts=[];const ph=Math.random()*6;let gap=0;for(let yy=0;yy<450;yy+=5)for(let xx=0;xx<600;xx+=5)if(d[(yy*600+xx)*4+3]>128){if(gap>0){gap--;continue}if(Math.random()<.012){gap=6+Math.floor(Math.random()*10);continue}pts.push([xx+9*Math.sin(yy/27+ph),yy+6*Math.sin(xx/33+ph)])}
    pts.sort((a,b)=>(Math.floor(a[1]/45)-Math.floor(b[1]/45))||(a[0]-b[0]));
    let i=0;AU.creak&&AU.creak();
-   const step=()=>{if(!document.body.contains(cv))return;const n=Math.ceil(pts.length/150);for(let j=0;j<n&&i<pts.length;j++,i++){const [a,b]=pts[i];g.fillStyle='rgba(40,26,14,.55)';g.beginPath();g.arc(a+Math.random()*2-1,b+Math.random()*2-1,5.5,0,7);g.fill();g.fillStyle='rgba(255,238,205,.18)';g.beginPath();g.arc(a+2,b-2,2,0,7);g.fill()}
-    if(i<pts.length)requestAnimationFrame(step);else setTimeout(()=>{if(!document.body.contains(cv))return;let a=1;st.innerHTML='轎槓停住了。沙盤上，留著一個字。';setTimeout(()=>{const fade=()=>{a-=.04;cv.style.opacity=Math.max(0,a);if(a>0)requestAnimationFrame(fade);else{cv.style.opacity=1;g.clearRect(0,0,600,450);ask()}};fade()},1800)},300)};
+   const step=()=>{if(!document.body.contains(cv))return;const n=Math.ceil(pts.length/95);for(let j=0;j<n&&i<pts.length;j++,i++){const [a,b]=pts[i];g.fillStyle='rgba(40,26,14,.55)';g.beginPath();g.arc(a+Math.random()*2-1,b+Math.random()*2-1,5.5,0,7);g.fill();g.fillStyle='rgba(255,238,205,.18)';g.beginPath();g.arc(a+2,b-2,2,0,7);g.fill()}
+    if(i<pts.length)requestAnimationFrame(step);else setTimeout(()=>{if(!document.body.contains(cv))return;let a=1;st.innerHTML='轎槓停住了。';setTimeout(()=>{const fade=()=>{a-=.04;cv.style.opacity=Math.max(0,a);if(a>0)requestAnimationFrame(fade);else{cv.style.opacity=1;g.clearRect(0,0,600,450);ask()}};fade()},700)},200)};
    cv.style.opacity=1;requestAnimationFrame(step)};
   const ask=()=>{const L=LIAN27[k];st.innerHTML=`沙盤被抹平了。<br>剛剛轎槓寫的，是哪一個字？`;
    op.innerHTML=L.o.map(c=>`<button class="tal" data-c="${c}">${c}</button>`).join('');
@@ -4621,13 +4639,13 @@ function lian27(){const f=F();let k=f.lian||0;
 const T27={hold:null};window.T27=T27;
 /* 低頭：腳步聲走過去之前，不可以抬頭 */
 function bow27(after){
- openOv(`<div class="lockbox bow27"><div class="dk"><i class="ey"></i><i class="ey"></i></div><p id="st">巷子的另一頭，有腳步聲。<br>一步、一步，很慢，膝蓋好像不會彎。</p><button class="tal" id="hb">按住・低頭</button></div>`,p=>{
+ openOv(`<div class="lockbox bow27"><div class="dk"><i class="ey"></i><i class="ey"></i></div><p id="st">巷子的另一頭，有腳步聲。<br>一步、一步，很慢，膝蓋好像不會彎。</p><button class="tal" id="hb">低頭</button></div>`,p=>{
   const st=p.querySelector('#st'),hb=p.querySelector('#hb'),ey=p.querySelector('.dk');let held=0,t0=performance.now(),done=0,hs=0;
   AU.steps&&AU.steps(6);
   const fail=t=>{if(done)return;done=1;closeOv();F().bowFail=(F().bowFail||0)+1;persist();bad27(t)};
   const ok=()=>{if(done)return;done=1;closeOv();after()};
   const down=e=>{e&&e.preventDefault&&e.preventDefault();if(done)return;held=1;hs=performance.now();hb.classList.add('on');st.innerHTML='你把頭壓得低低的，只看得到自己的鞋尖。<br>腳步聲越來越近……';};
-  const up=()=>{if(done||!held)return;held=0;hb.classList.remove('on');if(performance.now()-hs<4500)fail('你忍不住抬起頭——<br>一張沒有血色的臉，就在三步外。牠的眼睛跟你對上了。<br>牠整個人撲過來，指甲刮過你的背。你連滾帶爬躲進魚網堆裡。<br>所長說過：聽到腳步聲就低頭，千萬不要跟牠對看。')};
+  let warned=0;const up=()=>{if(done||!held)return;held=0;hb.classList.remove('on');if(performance.now()-hs<4500&&!warned){warned=1;t0=performance.now()-1000;st.innerHTML='你一抬頭，腳步聲就停了一下——<br>又繼續往前。<b>頭要一直低著。</b>';return}if(performance.now()-hs<4500)fail('你忍不住抬起頭——<br>一張沒有血色的臉，就在三步外。牠的眼睛跟你對上了。<br>牠整個人撲過來，指甲刮過你的背。你連滾帶爬躲進魚網堆裡。<br>所長說過：聽到腳步聲就低頭，千萬不要跟牠對看。')};
   hb.addEventListener('pointerdown',down);hb.addEventListener('pointerup',up);hb.addEventListener('pointerleave',up);hb.addEventListener('pointercancel',up);
   T27.hold=()=>{down();setTimeout(()=>{hs-=5000;ok()},300)};
   const tick=()=>{if(done)return;const t=performance.now()-t0;ey.style.opacity=Math.min(1,t/2000);ey.style.transform=`scale(${.6+Math.min(1,t/5000)*.8})`;
@@ -4661,12 +4679,12 @@ CASEDEF.c27={id:'c27',name:'三王山殭屍',start:'temple',ambience:'night',clo
     {t:'跨過轎槓，直接走過去',fn(){closeOv();bad27('你一腳跨過去——<br>神轎「喀啦」一聲，整頂往你這邊傾過來，轎頂的彩球掉在你腳邊。<br>廟裡所有的燭火同時往下一壓。<br>所長說過：神轎的轎槓，不要從上面跨過去。')}},
     {t:'繞到神轎後面再過去',fn(){closeOv();f.poleOk=1;persist();say('你繞了一大圈，從神轎後面走到供桌前。<br>經過的時候，你聽見轎子裡的王爺神像輕輕晃了一下。')}}]});
    if(f.cinna)return say('抽屜裡還有一疊黃符紙和幾支毛筆。');
-   digitLock({title:'供桌抽屜',desc:'供桌下的抽屜上了一個四位數號碼鎖。<br>雅雯在電話裡說：「阿公的抽屜密碼是王爺生，他怕忘記。」',answer:'0618',fail:t=>t>1?'王爺生——王爺的聖誕。廟裡應該寫在什麼地方。':'鎖沒有開。',
+   digitLock({title:'供桌抽屜',desc:'供桌下的抽屜上了一個四位數號碼鎖。<br>雅雯在電話裡說：「阿公的抽屜密碼是王爺生，他怕忘記。」',answer:'0618',fail:t=>t>1?'紅榜上有三位王爺。阿公天天服侍、坐這頂神轎出巡的，是哪一位？':'鎖沒有開。',
     ok(){f.cinna=1;persist();give('c27cinna');say('抽屜裡是阿公畫符的東西：黃符紙、毛筆，還有一個小木盒。<br>打開木盒，是一整盒朱紅色的硃砂。')}})}},
-  {id:'plaque',p:[0,231,269,325],f:[0,0,1,1],name:'牆上的紅榜',act(){say('牆上貼著一張紅紙大榜，毛筆寫的：<br>「鎮海宮　池府千歲　聖誕　<b>農曆六月十八日</b>　闔港平安」<br>底下密密麻麻是捐獻的名字。<br>紅榜旁邊掛著一塊黑底金字的廟誌，最後幾行寫著：<br>「……光緒年間，山屍為患……王爺降駕，命備<b>草蓆</b>、<b>黑狗血</b>、<b>米酒</b>，扛輦上山……屍<b>噬蓆</b>，潑之即止，以<b>轎槓</b>貫其心，焚之。」')}},
+  {id:'plaque',p:[0,231,269,325],f:[0,0,1,1],name:'牆上的紅榜',act(){say('牆上貼著一張紅紙大榜，毛筆寫的：<br>「鎮海宮　三府千歲　聖誕」<br>「李府千歲　農曆<b>四月廿六日</b>」<br>「池府千歲　農曆<b>六月十八日</b>」<br>「吳府千歲　農曆<b>九月十五日</b>」<br>底下密密麻麻是捐獻的名字。<br>紅榜旁邊掛著一塊黑底金字的廟誌，最後幾行寫著：<br><span class="tw" data-zh="光緒年間山上的屍怪作亂。王爺降駕，要村民準備草蓆、黑狗血、米酒，扛神轎上山。屍怪咬住草蓆，潑上去就不動了，再用轎槓刺穿牠的心口，把屍身燒掉。">「……光緒年間，山屍為患……王爺降駕，命備<b>草蓆</b>、<b>黑狗血</b>、<b>米酒</b>，扛輦上山……屍<b>噬蓆</b>，潑之即止，以<b>轎槓</b>貫其心，焚之。」</span>')}},
   {id:'sedan',p:[1300,331,231,350],f:[0,0,1,1],name:'神轎',act(){const f=F();
    if(f.pole)return say('神轎少了一支轎槓，靠在牆邊。');
-   if((f.lian||0)<4)return say('王爺的神轎，紅漆金邊，轎頂插著令旗。<br>兩支硬木轎槓，磨得發亮。<br>傳說裡，最後是用轎槓刺進牠的心口。可是沒有王爺的話，你不敢動祂的轎。');
+   if((f.lian||0)<4)return say('王爺的神轎，紅漆金邊。轎頂插著一支三角令旗，黑底金字，只有一個字：「<b>池</b>」。<br>兩支硬木轎槓，磨得發亮。<br>傳說裡，最後是用轎槓刺進牠的心口。可是沒有王爺的話，你不敢動祂的轎。');
    f.pole=1;persist();give('c27pole');say('你對神轎拜了三拜：「王爺，借轎槓。」<br>轎槓的卡榫一推就鬆開了，好像本來就在等人來拿。')}},
   {id:'gong',p:[1869,362,100,119],f:[0,0,1,1],name:'廟前的大鑼',act(){if(F().gongSeen)return say('大鑼掛在廟門邊，鑼槌靜靜吊著。');
    choiceBox({title:'廟前的大鑼',desc:'廟門邊掛著一面大銅鑼，鑼槌就吊在旁邊。<br>傳說裡，村人一看到牠，就是敲鑼趕牠。',opts:[
@@ -4719,7 +4737,7 @@ CASEDEF.c27={id:'c27',name:'三王山殭屍',start:'temple',ambience:'night',clo
  hint(f){
   if((f.lian||0)<4)return'供桌上的小輦轎和沙盤。點香，看轎槓寫什麼字——阿公不在，你就是桌頭。';
   if(!f.wine)return'供桌上有拜王爺的米酒。';
-  if(!f.cinna)return'硃砂在供桌抽屜裡，密碼是「王爺生」。牆上的紅榜寫著王爺的聖誕。';
+  if(!f.cinna)return'硃砂在供桌抽屜裡，密碼是「王爺生」。紅榜上有三位王爺——看看神轎的令旗，這頂轎是哪一位的。';
   if(!f.red)return'選著硃砂，點供桌上的米酒，把兩樣調在一起。';
   if(!f.pole)return'王爺准了，就去神轎借一支轎槓。';
   if(!f.mat)return'村子曬魚架旁有一捆草蓆。';
@@ -4727,7 +4745,7 @@ CASEDEF.c27={id:'c27',name:'三王山殭屍',start:'temple',ambience:'night',clo
   if(G.r===0)return'牠撲過來時，先用草蓆讓牠咬住。';
   if(G.r===1)return'牠咬住草蓆了，潑硃砂酒，讓牠定住。';
   return'沙盤上的最後一個字是「心」。酒乾之前落槓。'},
- monster:{name:'三王山殭屍',cls:'靈異・殭屍',where:'南台灣某漁村（網路流傳，地點未具名）',feat:'方格子作者轉述地方耆老的說法（文中提到臺邑界文史觀測站、灣裡文史工作室）：清末，南台灣某漁村旁的三座山被視為風水寶地，墳越葬越多，地方稱「三王山」。後來村人接連在夜裡失蹤，找到時背上有抓痕、頸上兩個洞、滿臉發黑，不久死去。牠遠看像普通人，走路僵直、臉無血色，與人對上眼就撲上去；曙光一出便退回山上。村人敲鑼、持刀槍守夜無效，道士、和尚也收不了。最後王爺降駕，要村人準備草蓆、黑狗血、米酒，扛神轎上山：牠咬住草蓆，潑上血與酒便僵住，再以轎槓刺心口，屍身火化。王爺說禍根在三王山的風水，破了風水才不再有殭屍。另有一說，這故事是走私者編來讓人夜裡不敢靠近海邊。',why:'所長手記（未經證實）：牠不認人，只認看牠的那雙眼睛。王爺這次不要狗血，要硃砂——這是阿公說的。',how:'王爺廟：點香讀輦轎在沙盤寫的四個字「蓆、酒、硃、心」；繞過轎槓（跨過＝違規）、不敲大鑼；紅榜「池府千歲聖誕六月十八」→ 0618 開抽屜取硃砂；硃砂調米酒；向神轎借轎槓。漁村：聽到腳步聲按住低頭直到走遠（抬頭對看＝違規）；曬魚架取草蓆。山腳取遷葬公告，上山頂：草蓆讓牠咬住 → 潑硃砂酒定住 → 酒乾前用轎槓刺心口。'}
+ monster:{name:'三王山殭屍',cls:'靈異・殭屍',where:'南台灣某漁村（網路流傳，地點未具名）',feat:'方格子作者轉述地方耆老的說法（文中提到臺邑界文史觀測站、灣裡文史工作室）：清末，南台灣某漁村旁的三座山被視為風水寶地，墳越葬越多，地方稱「三王山」。後來村人接連在夜裡失蹤，找到時背上有抓痕、頸上兩個洞、滿臉發黑，不久死去。牠遠看像普通人，走路僵直、臉無血色，與人對上眼就撲上去；曙光一出便退回山上。村人敲鑼、持刀槍守夜無效，道士、和尚也收不了。最後王爺降駕，要村人準備草蓆、黑狗血、米酒，扛神轎上山：牠咬住草蓆，潑上血與酒便僵住，再以轎槓刺心口，屍身火化。王爺說禍根在三王山的風水，破了風水才不再有殭屍。另有一說，這故事是走私者編來讓人夜裡不敢靠近海邊。',why:'牠不認人，只認看牠的那雙眼睛。王爺這次不要狗血，要硃砂——這是阿公說的。',how:'王爺廟：點香讀輦轎在沙盤寫的四個字「蓆、酒、硃、心」；繞過轎槓（跨過＝違規）、不敲大鑼；紅榜三位王爺聖誕＋神轎令旗「池」→ 池府千歲六月十八 → 0618 開抽屜取硃砂；硃砂調米酒；向神轎借轎槓。漁村：聽到腳步聲按住低頭直到走遠（抬頭對看＝違規）；曬魚架取草蓆。山腳取遷葬公告，上山頂：草蓆讓牠咬住 → 潑硃砂酒定住 → 酒乾前用轎槓刺心口。'}
 };
 }
 CASEDEF.c27.pin='千萬不要：聽到腳步聲時抬頭跟牠對看；敲廟前的大鑼；從神轎的轎槓上跨過去。';
@@ -4739,12 +4757,12 @@ const bad28=t=>{fear(18);provoke('quiet');AU.sting();say(t)};
 const P0_28=68;
 function bite28(){const f=F();
  if(f.bite)return say('船已經停在金順發的罾位上。燈塔正正咬住雙峰中間的凹口。');
- openOv(`<div class="lockbox bite28"><h2>咬山</h2><div class="tv"><img class="far" src="assets/ui_c28_far.jpg" alt=""><img class="near" src="assets/ui_c28_light.webp" alt=""><div class="mist"></div></div><input type="range" min="0" max="100" value="20" id="rd" aria-label="舵"><div class="row"><span>◀ 左舵</span><span>右舵 ▶</span></div><p id="st">船長把舵交給你：「我看袂清楚。你看燈塔——伊愛『咬』著後壁彼兩粒山的凹口，咬著，就是金順發的罾位。」</p><button class="tal" id="ok">就這裡，下錨</button></div>`,p=>{
+ openOv(`<div class="lockbox bite28"><h2>咬山</h2><div class="tv"><img class="far" src="assets/ui_c28_far.jpg" alt=""><img class="near" src="assets/ui_c28_light.webp" alt=""><div class="mist"></div></div><input type="range" min="0" max="100" value="20" id="rd" aria-label="舵"><div class="row"><span>◀ 左舵</span><span>右舵 ▶</span></div><p id="st">船長把舵交給你。浪一直把船推來推去：<br><span class="tw" data-zh="我看不清楚。你看燈塔——它要咬住後面那兩座山的凹口，咬住了，就是金順發的漁場。">「我看袂清楚。你看燈塔——伊愛『咬』著後壁彼兩粒山的凹口，咬著，就是金順發的罾位。」</span></p><button class="tal" id="ok">就這裡，下錨</button></div>`,p=>{
   const rd=p.querySelector('#rd'),far=p.querySelector('.far'),near=p.querySelector('.near'),st=p.querySelector('#st');
-  const upd=()=>{const v=+rd.value,d=v-P0_28;far.style.transform=`translateX(${(-d*.25).toFixed(2)}%)`;near.style.left=`${(50-d*1.9).toFixed(2)}%`};
-  rd.oninput=()=>{upd();AU.tick&&AU.tick()};upd();
-  window.T28={set:v=>{rd.value=v;upd()}};
-  p.querySelector('#ok').onclick=()=>{const d=Math.abs(+rd.value-P0_28);
+  let calm=0,dr=0;const t0=performance.now();const upd=()=>{dr=calm?0:(6*Math.sin((performance.now()-t0)/900)+3*Math.sin((performance.now()-t0)/370));const v=+rd.value+dr,d=v-P0_28;far.style.transform=`translateX(${(-d*.25).toFixed(2)}%)`;near.style.left=`${(50-d*1.9).toFixed(2)}%`};
+  rd.oninput=()=>{upd();AU.tick&&AU.tick()};upd();const loop=()=>{if(!document.body.contains(rd))return;upd();requestAnimationFrame(loop)};requestAnimationFrame(loop);
+  window.T28={set:v=>{calm=1;rd.value=v;upd()}};
+  p.querySelector('#ok').onclick=()=>{const d=Math.abs(+rd.value+dr-P0_28);
    if(d<=2){closeOv();f.bite=1;persist();AU.bell&&AU.bell();say('燈塔的光，正正卡進雙峰中間的凹口。<br>船長把引擎一關：「著矣。就是這。」<br>前面的黑暗裡，有一點很小、很暗的燈，一上一下。是金順發。');setTimeout(()=>go('sea'),1800);return}
    fearSoft(3);AU.creak&&AU.creak();st.innerHTML=d<10?'差一點點。燈塔還沒有完全咬住凹口。':'燈塔離那個凹口還很遠。<br>船長說：「燈塔愛佇凹口的正中央。」'}})}
 
@@ -4766,11 +4784,11 @@ CASEDEF.c28={id:'c28',name:'海棘獸',start:'harbor',ambience:'night',clock:'20
  harbor:{name:'北海漁港',pano:'assets/pano_c28_harbor.jpg',start:[.5,.5],shadow:[350,480,18,55],hs:[
   {id:'box',p:[1750,494,250,244],f:[0,0,1,1],name:'碼頭上的漁具箱',act(){const f=F();
    if(f.box)return say('漁具箱裡剩下浮標和一捆尼龍繩。');
-   digitLock({title:'許船長的漁具箱',desc:'碼頭邊一個鐵皮漁具箱，掛著四位數號碼鎖。<br>許船長在船上喊：「密碼是我阿公看彼張剪報的時間啦！伊講彼隻大物攏是彼个時辰出來。」',answer:'2000',
-    fail:t=>t>1?'剪報上寫的是「午後八時」。換成二十四小時制。':'鎖沒有開。',
+   digitLock({title:'許船長的漁具箱',desc:'碼頭邊一個鐵皮漁具箱，掛著四位數號碼鎖。<br>許船長在船上喊：<span class="tw" data-zh="密碼是阿公說的——那個大東西出來的時辰。">「密碼是阿公講的——大物出來的<b>時辰</b>。」</span>',answer:'2000',
+    fail:t=>t>1?'阿公講的是「時辰」。剪報上的數字，不只一個。':'鎖沒有開。',
     ok(){f.box=1;persist();give('c28lamp');say('箱子裡有一盞紙糊的蓮花水燈，中間插著一根紅蠟燭。<br>許船長說：「中元放水燈用的。我阿公講，大物看著光，就會綴光去。」')}})}},
   {id:'temple',p:[0,437,237,300],f:[0,0,1,1],name:'碼頭邊的小媽祖宮',act(){if(!F().match){F().match=1;give('c28match');say('一間只有半個人高的媽祖宮，香爐裡插滿香腳。<br>你拜了三拜，拿走香案上的一盒火柴。<br>神龕前貼著一張紅紙：「出海平安」。')}else say('小媽祖宮的燭火在風裡晃。')}},
-  {id:'oldman',p:[1462,550,288,212],f:[0,0,1,1],name:'補網的老漁民',act(){say('碼頭邊一個老漁民在補網，頭也沒抬：<br>「大物喔……阮細漢就聽人講。伊對<b>黑水溝</b>彼爿來的，彼爿海上深。」<br>「欲予伊轉去，就愛予伊轉去伊來的所在。」')}},
+  {id:'oldman',p:[1462,550,288,212],f:[0,0,1,1],name:'補網的老漁民',act(){say('碼頭邊一個老漁民在補網，頭也沒抬：<br><span class="tw" data-zh="那個大東西喔……我小時候就聽人說。牠是從黑水溝那邊來的，那邊的海很深。要讓牠回去，就要讓牠回到牠來的地方。">「大物喔……阮細漢就聽人講。伊對<b>黑水溝</b>彼爿來的，彼爿海上深。」<br>「欲予伊轉去，就愛予伊轉去伊來的所在。」</span>')}},
   {id:'hull',p:[637,375,475,337],f:[0,0,1,1],name:'許船長的火船',act(){say('一艘藍白色的小火船，船頭一整排燈泡，船身寫著漁船編號。<br>許船長站在船上：「東西準備好，就上來。」')}},
   {id:'board',p:[1125,475,250,150],f:[0,0,1,1],name:'上船',act(){go('deck')}}
  ]},
@@ -4791,7 +4809,7 @@ CASEDEF.c28={id:'c28',name:'海棘獸',start:'harbor',ambience:'night',clock:'20
  cabin:{name:'駕駛艙',pano:'assets/pano_c28_cabin.jpg',start:[.5,.5],shadow:[1780,420,18,55],hs:[
   {id:'clip',p:[569,381,106,112],f:[0,0,1,1],name:'貼在窗邊的剪報',act(){if(!F().clip){F().clip=1;give('c28clip');say('駕駛艙窗邊用膠帶貼著一張發黃的紙，是許船長阿公留下來的剪報翻譯。<br>你把它撕下來看。')}else say('窗邊只剩一圈膠帶的痕跡。')}},
   {id:'radio',p:[1350,369,188,106],f:[0,0,1,1],name:'無線電',act(){AU.whisper&&AU.whisper();say('許船長拿起話筒：「金順發、金順發，聽著請回答。」<br>沙沙沙……<br>雜訊裡，有一個很遠、很低的聲音，像海浪在一個很大的洞裡來回撞。<br>沒有人回答。')}},
-  {id:'wheel',p:[725,550,275,300],f:[0,0,1,1],name:'舵',act(){if(!F().talk)return say('許船長還握著舵。');if(!F().box||!F().match)return say('許船長：「欲出去進前，水燈佮火柴攏愛紮好。」');bite28()}},
+  {id:'wheel',p:[725,550,275,300],f:[0,0,1,1],name:'舵',act(){if(!F().talk)return say('許船長還握著舵。');if(!F().box||!F().match)return say('許船長：<span class="tw" data-zh="出海之前，水燈和火柴都要帶好。">「欲出去進前，水燈佮火柴攏愛紮好。」</span>');bite28()}},
   {id:'switch',p:[1356,512,144,112],f:[0,0,1,1],name:'燈光開關',act(){say('一整排黑色的開關，控制船頭的集魚燈和探照燈。<br>許船長說：「火船的燈，是欲予魚看的。」')}},
   {id:'out',p:[1650,262,300,638],f:[0,0,1,1],name:'回甲板',nav:'deck'}
  ]},
@@ -4799,7 +4817,7 @@ CASEDEF.c28={id:'c28',name:'海棘獸',start:'harbor',ambience:'night',clock:'20
   {id:'jsf',p:[1437,375,312,162],f:[0,0,1,1],name:'漂流的金順發',act(){say('不遠的海面上，金順發歪歪地漂著，船頭的燈一閃一閃，像快沒電。<br>甲板上沒有人。<br>魚艙的蓋子，從裡面被頂開了一條縫。')}},
   {id:'spines',p:[750,462,688,88],f:[0,0,1,1],name:'海面上的一排刺',direct:true,act(){if(ritOn())return ritualUse();say('兩艘船中間的海面，慢慢浮起一排黑色的刺，一根比一根高。<br>牠繞著金順發的燈光，一圈、一圈地游。')}},
   {id:'search',p:[375,162,100,100],f:[0,0,1,1],name:'探照燈',act(){const f=F();if(f.sw)return say('探照燈關著。');
-   trialHold({title:'探照燈',desc:'船頂的探照燈還開著，握把在你手上。<br>船一晃，光圈就往那排刺滑過去——',btn:'按住・握穩探照燈',secs:5,during:'你雙手死命扣住握把，跟著船身的搖晃往反方向扳。<br>光圈在那排刺旁邊一點點的地方晃……',
+   trialHold({title:'探照燈',desc:'船頂的探照燈還開著，握把在你手上。<br>船一晃，光圈就往那排刺滑過去——',btn:'握穩探照燈',retry:'你一鬆手，光圈就往那排刺滑過去一點——',secs:5,during:'你雙手死命扣住握把，跟著船身的搖晃往反方向扳。<br>光圈在那排刺旁邊一點點的地方晃……',
     ok(){f.sw=1;persist();say('浪過去了。你趁船身一平，把探照燈的開關一扳——<br>四周一下子黑了，只剩船頭那一排集魚燈。<br>那排刺停了一下，然後慢慢朝你們這邊轉過來。')},
     fail(){bad28('你的手一鬆，光圈整個掃過去，照在那排刺上——<br>整片海突然鼓了起來。<br>一個比船還大的背脊破水而出，水牆整面倒在甲板上，你被沖到船尾。<br>許船長說過：看到牠的背，燈不可照過去。')}})}},
   {id:'lamps',p:[112,275,637,175],f:[0,0,1,1],name:'船頭的集魚燈',direct:true,act(){if(ritOn())return ritualUse();say('船頭一排集魚燈亮得刺眼。')}},
@@ -4822,7 +4840,7 @@ CASEDEF.c28={id:'c28',name:'海棘獸',start:'harbor',ambience:'night',clock:'20
   boss:[{f:'b',t:'一百多年前，英國船長只畫下了牠的背。'},{f:'b',t:'沒有人看過牠的臉。也許，牠也不想讓人看。'}]},
  hint(f){
   if(!f.match)return'碼頭邊的小媽祖宮，香案上有火柴。';
-  if(!f.box)return'漁具箱的密碼是「阿公看剪報的時間」。剪報在船上的駕駛艙；剪報寫的是「午後八時」。';
+  if(!f.box)return'漁具箱的密碼是「大物出來的時辰」。剪報在船上的駕駛艙，上面有日期，也有時辰。';
   if(!f.clip)return'駕駛艙窗邊貼著一張剪報。';
   if(!f.talk)return'跟許船長說說話。小心用字。';
   if(!f.bite)return'到駕駛艙握舵「咬山」：讓近處的燈塔對準遠處雙峰中間的凹口。';
@@ -4830,7 +4848,7 @@ CASEDEF.c28={id:'c28',name:'海棘獸',start:'harbor',ambience:'night',clock:'20
   if(G.r===0)return'牠追的是光。先把船上的燈全部熄掉（點海面上的刺或集魚燈）。';
   if(G.r===1)return'點亮水燈，放進海裡。';
   return'補網的老漁民說：牠從黑水溝那邊來。要讓牠回去牠來的地方。'},
- monster:{name:'海棘獸',cls:'玄怪・海獸',where:'台灣近海（1909 年英國汽船目擊）',feat:'何敬堯《妖怪臺灣》收錄的海中異獸。明治四十二年（1909）三月五日《東京朝日新聞》報導：英國汽船「蘇丹號」自新加坡經香港北上，三月三日晚上八點左右行經台灣近海，船上眾人目睹海面上有一巨獸，高約十五呎、長約二百呎，背上一排棘刺，眾人從未見過；船長並親手繪下牠的模樣。報導沒有寫出確切海域，也沒有記載牠的頭部與顏色。',why:'所長手記（未經證實）：牠不攻擊船，牠只是一直往光的地方游。火船的燈，對牠來說，可能就像月亮。',how:'碼頭小媽祖宮取火柴；船上駕駛艙取剪報（午後八時）→ 漁具箱 2000 取水燈；吃魚不翻面、不講「翻」；握舵「咬山」讓燈塔咬住雙峰凹口找到金順發；不用探照燈照牠，關掉；熄掉全船的燈 → 點亮水燈放進海裡 → 推往黑水溝深海。'}
+ monster:{name:'海棘獸',cls:'玄怪・海獸',where:'台灣近海（1909 年英國汽船目擊）',feat:'何敬堯《妖怪臺灣》收錄的海中異獸。明治四十二年（1909）三月五日《東京朝日新聞》報導：英國汽船「蘇丹號」自新加坡經香港北上，三月三日晚上八點左右行經台灣近海，船上眾人目睹海面上有一巨獸，高約十五呎、長約二百呎，背上一排棘刺，眾人從未見過；船長並親手繪下牠的模樣。報導沒有寫出確切海域，也沒有記載牠的頭部與顏色。',why:'牠不攻擊船，牠只是一直往光的地方游。火船的燈，對牠來說，可能就像月亮。',how:'碼頭小媽祖宮取火柴；船上駕駛艙取剪報（午後八時）→ 漁具箱 2000 取水燈；吃魚不翻面、不講「翻」；握舵「咬山」讓燈塔咬住雙峰凹口找到金順發；不用探照燈照牠，關掉；熄掉全船的燈 → 點亮水燈放進海裡 → 推往黑水溝深海。'}
 };
 }
 CASEDEF.c28.pin='千萬不要：船上吃魚翻面；在船上講「翻」；用燈去照牠的背。';
@@ -4886,7 +4904,7 @@ tryImg('assets/title_bg.jpg').then(ok=>{if(ok)$('#titleArt').style.backgroundIma
 tryImg('assets/ui_talisman.png').then(ok=>{if(ok){document.documentElement.style.setProperty('--talimg','url(assets/ui_talisman.png)');document.querySelectorAll('.tal').forEach(b=>b.classList.add('img'));new MutationObserver(()=>document.querySelectorAll('.tal:not(.img)').forEach(b=>b.classList.add('img'))).observe(document.body,{childList:true,subtree:true})}});
 tryImg('assets/ui_paper.jpg').then(ok=>{if(ok)document.documentElement.style.setProperty('--paperimg','url(assets/ui_paper.jpg)')});
 tryImg('assets/ui_incense.png').then(ok=>{if(ok){document.documentElement.style.setProperty('--incimg','url(assets/ui_incense.png)');$('#rod').classList.add('img')}});
-window.__T={get G(){return G},get CD(){return CD},get SCENES(){return SCENES},F,give,go,startCase,toHub,openNotebook,openBoard,openDossier,CASES,openPhone,ritualUse,win,PANO,renderScene,hit,inspectItem,acceptFlow,closeOv,unfocus,focusOn,renderInv,inspectItem,closePhone,setLight,fear,say,bossSay,phoneHome,CASEDEF};
+window.__T={get G(){return G},get SAVE(){return SAVE},get CD(){return CD},get SCENES(){return SCENES},F,give,go,startCase,toHub,openNotebook,openBoard,openDossier,CASES,openPhone,ritualUse,win,PANO,renderScene,hit,inspectItem,acceptFlow,closeOv,unfocus,focusOn,renderInv,inspectItem,closePhone,setLight,fear,say,bossSay,phoneHome,CASEDEF};
 
 }
 </script>
