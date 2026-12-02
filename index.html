@@ -996,6 +996,18 @@ body.ending #hs .leak,body.ending #hs .selflit{display:none!important}
 .sb .bat.chg .bb i{background:#34c759}
 .sb .bat .bb em svg{width:6px;height:9px;fill:currentColor;margin-right:1px}
 .qr button:first-child{margin-left:auto}
+/* 各尺寸：手機橫放、矮螢幕 */
+.logo img{width:auto;max-width:min(86vw,760px);max-height:46vh}
+@media (max-height:520px) and (orientation:landscape){
+ #phoneLayer .dev{width:min(420px,70vw);height:94vh;aspect-ratio:auto;filter:drop-shadow(0 10px 30px rgba(0,0,0,.9))}
+ #phoneLayer .dev:after{display:none}
+ #phoneLayer .dev .scrn{inset:0;border-radius:16px}
+ #phoneLayer .sb{padding:0 14px}
+}
+/* 疊層內容比螢幕高時（手機橫放），可以捲動，不會把上緣切掉 */
+.ov{overflow-y:auto;align-items:flex-start}
+#ovIn{margin:auto 0}
+@media (max-width:400px){.dossier h2{font-size:clamp(16px,5vw,28px);letter-spacing:.02em;white-space:nowrap}}
 
 </style>
 </head>
@@ -1665,7 +1677,7 @@ let HP=0;function hubLayout(){const W=innerWidth,H=innerHeight,s=Math.max(W/1600
 {let hd=null;const sh=$('#screen-hub');sh.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')hd={x:e.clientX,m:0}});sh.addEventListener('pointermove',e=>{if(!hd)return;const dx=e.clientX-hd.x;hd.x=e.clientX;hd.m+=Math.abs(dx);if(hd.m>8){HP+=dx;hubLayout()}});sh.addEventListener('pointerup',()=>{if(hd&&hd.m>8){const k=e=>{e.stopPropagation();e.preventDefault()};sh.addEventListener('click',k,{capture:true,once:true})}hd=null})}
 function toHub(quiet){G=null;CHATC=null;CD=null;setTimeout(plHub,800);closeOv();closePhone();show('screen-hub');fill($('#hubImg'),hubImgSrc(),ART.hub());hubLayout();AU.stopAmb();AU.ambience('rain');$('#phoneBtn').classList.add('on');$('#inv').innerHTML='';$('#ritual').style.display='none';$('#callBtn').style.display='none';
  $('#hubWrap').classList.add('hub-hint');setTimeout(()=>$('#hubWrap').classList.remove('hub-hint'),2600);
- if(!SAVE.met&&!quiet){SAVE.met=1;save();setTimeout(()=>bossSay(CHAT_SCRIPTS.intro),1400)}}
+ if(!SAVE.met){SAVE.met=1;save();setTimeout(()=>bossSay(CHAT_SCRIPTS.intro),quiet?2400:1400)}}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
 addEventListener('resize',()=>{if($('#screen-hub').classList.contains('on'))hubLayout();if($('#screen-case').classList.contains('on'))layout()});
 $('#bStart').onclick=()=>{AU.init();try{AU.ctx&&AU.ctx.resume()}catch(e){}$('#fade').classList.add('on');setTimeout(()=>{toHub();$('#fade').classList.remove('on')},900)};
@@ -1673,7 +1685,7 @@ $('#bStart').onclick=()=>{AU.init();try{AU.ctx&&AU.ctx.resume()}catch(e){}$('#fa
 function openBoard(){AU.paper&&AU.paper();const rr=rng(5);
  openOv(`<div class="board"><div class="head"><img class="tp" src="assets/ui_tape.png" alt=""><h2>案　件　板</h2><div class="note">這些都是坊間流傳的說法。我們查到的，不一定是真的。——柯</div></div><div class="files">${CASES.map(c=>{const st=SAVE.solved[c.id]?'<div class="st"><img src="assets/ui_stamp.png" alt="已收錄"></div>':c.playable?'<div class="st go">受理中</div>':'<div class="st tape"><img src="assets/ui_tape.png" alt=""><b>待查</b></div>';return `<button class="file" data-c="${c.id}" style="--r:${((rr()-.5)*6).toFixed(1)}deg"><img class="pin" src="assets/ui_pin.png" alt=""><div class="ph" style="background-image:url(assets/case_${c.no}.jpg)"></div><div class="no">CASE ${c.no}</div><div class="tt">${c.title}</div><div class="pl">${c.place}</div>${st}</button>`}).join('')}</div></div>`,p=>{
   p.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>openDossier(CASES.find(c=>c.id===b.dataset.c)))})}
-function openDossier(c){AU.paper&&AU.paper();if(c.playable)setTimeout(()=>plCase(c.id),50);const run=c.playable?store.get(runKey(c.id),null):null;const d=CASEDEF[c.id];
+function openDossier(c){AU.paper&&AU.paper();if(c.playable&&!SAVE.solved[c.id])LASTDOS=c.id;if(c.playable)setTimeout(()=>plCase(c.id),50);const run=c.playable?store.get(runKey(c.id),null):null;const d=CASEDEF[c.id];
  openOv(`<div class="dossier"><img class="clipi" src="assets/ui_clip.png" alt=""><div class="photo"><img class="tp" src="assets/ui_tape.png" alt=""><img class="p" src="assets/case_${c.no}.jpg" alt=""></div><h2>${c.title}</h2><div class="sub">CASE ${c.no}${c.sub?'　──'+c.sub:''}</div><dl><dt>地點</dt><dd>${c.place}</dd><dt>類型</dt><dd>${c.type}</dd><dt>危險度</dt><dd style="color:#9c1f16">${'●'.repeat(c.threat)}${'○'.repeat(5-c.threat)}</dd></dl><h3>坊間流傳</h3><p>${c.legend}</p>
  ${c.playable?`<h3>所長批註</h3><p class="hand">${SAVE.solved[c.id]?'結案了。想再走一次，就再打開委託信。——柯':d.memo||'委託信在信箱裡。看完再決定要不要接。——柯'}</p><div class="acts">${run?'<button class="tal" id="cont">繼續調查</button>':''}<button class="tal" id="mail">${SAVE.solved[c.id]?'重新調查':'打開委託信'}</button></div>`:`<h3>所長批註</h3><p class="hand">資料還在整理，先別碰。——柯</p>`}</div>`,p=>{
   const m=p.querySelector('#mail');if(m)m.onclick=()=>{if(SAVE.solved[c.id]){store.del(runKey(c.id));chatReset(c.id,d.accept);return startCase(c.id,false)}closeOv();MAILFOCUS=c.id;openPhone('mail')};const k=p.querySelector('#cont');if(k)k.onclick=()=>startCase(c.id,true)})}
@@ -1844,9 +1856,9 @@ const FILLERS=[
  {id:'f13',from:'中華郵政',time:'三週前',subj:'掛號郵件招領通知（逾期）',body:'收件人：鄭秀▒（字跡模糊）\n收件地址：大稻埕迪化街老街屋二樓\n交寄日期：1999/09/20\n\n本郵件已逾招領期限 9,935 天，將依規定退回寄件人。\n寄件人欄空白。'},
  {id:'f14',from:'勞保局',time:'上個月',subj:'投保資料異動通知',body:'貴單位以下人員的投保資料無法辨識，請協助更正：\n\n陳▒宇、黃▒玲、張▒華、劉▒君、蘇▒妤\n\n以上人員姓名欄均無法正常顯示，退保日期亦為空白。'}];
 function fillersFor(cid){let h=0;for(const c of String(cid||'hub'))h=(h*31+c.charCodeAt(0))%9973;const out=[],n=3+(h%2);for(let i=0;out.length<n&&i<40;i++){const f=FILLERS[(h+i*7)%FILLERS.length];if(!out.includes(f))out.push(f)}return out.map(f=>({...f,filler:true}))}
-let MAILFOCUS=null;
+let MAILFOCUS=null,LASTDOS=null;
 /* 收件匣只放「目前這個案子」的委託信：從案件板點進某個案子、再打開手機，才看得到那一案的委託；其他案子的委託不出現 */
-function mailCid(){return MAILFOCUS||(G&&G.cid&&document.querySelector('#screen-case.on')?G.cid:null)}
+function mailCid(){return MAILFOCUS||(G&&G.cid&&document.querySelector('#screen-case.on')?G.cid:null)||(!G?LASTDOS:null)}
 function inboxList(){const all=MAILS(),cid=mailCid();const f=cid&&all.find(m=>m.cid===cid);const story=all.filter(m=>m.story);const fl=fillersFor(cid);
  return f?[f,...fl,...story]:[...story,...fl]}
 
