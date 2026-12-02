@@ -941,6 +941,20 @@ body.ending #hs .leak,body.ending #hs .selflit{display:none!important}
 .bite28 .mist{position:absolute;inset:0;background:linear-gradient(transparent 60%,rgba(5,8,14,.55));pointer-events:none}
 .bite28 input[type=range]{width:100%;margin:14px 0 2px;accent-color:#c9a86a}
 .bite28 .row{display:flex;justify-content:space-between;font-size:12px;color:#9a8c76}
+/* NPC 頭像 */
+#sub .who .npc,.npchd .npc{display:inline-flex;align-items:center;gap:8px;letter-spacing:.2em}
+#sub .who .npc img,.npchd .npc img{width:34px;height:34px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px #6b5a43,0 2px 8px #000}
+.npchd{display:flex;justify-content:center;margin-bottom:6px;font:600 13px var(--serif);color:var(--tal)}
+.npchd .npc img{width:52px;height:52px}
+/* 操作型考驗 */
+.trial .tbar{height:6px;background:#2a221a;border-radius:3px;overflow:hidden;margin:14px 0}
+.trial .tbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7a5a2a,#e0b86a)}
+.trial #hb{user-select:none;-webkit-user-select:none;touch-action:none;padding:16px 30px;font-size:18px}
+.trial #hb.on{background:#3a1410;box-shadow:inset 0 0 0 2px #a33}
+.trial .lures{min-height:60px;display:flex;justify-content:center;align-items:center}
+.trial .lure{animation:lurep 1.2s ease-in-out infinite}
+@keyframes lurep{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+.trial .sm{font-size:12px;color:#9a8c76}
 
 </style>
 </head>
@@ -1262,7 +1276,10 @@ async function jumpscare(src){const j=$('#jump');src=src||CD.jump;const ji=await
 
 /* ======================= SUBTITLE ======================= */
 let subT=0,CU=null;
-function say(t,who){if(CU){CU.querySelector('.tx').insertAdjacentHTML('beforeend',`<p>${t}</p>`);return}const m=$('#sub');m.innerHTML=(who?`<span class="who">${who}</span>`:'')+`<span class="tx">${t}</span>`;m.classList.add('on');clearTimeout(subT);subT=setTimeout(()=>m.classList.remove('on'),Math.max(3400,t.replace(/<[^>]+>/g,'').length*150))}
+/* NPC 頭像：案件設定 npc:{名字:頭像}，台詞裡出現「名字…：／「」就自動帶出頭像 */
+function npcOf(t){const N=CD&&CD.npc;if(!N||!t)return null;let best=null;for(const k in N){const m=t.match(new RegExp(k+'[^「。<！？]{0,14}[「：]'));if(m&&(best===null||m.index<best.i))best={i:m.index,k}}return best&&best.k}
+function npcTag(k){const src=CD.npc[k];return `<span class="npc">${src?`<img src="${src}" alt="">`:''}<b>${k}</b></span>`}
+function say(t,who){if(!who){const k=npcOf(t);if(k)who=npcTag(k)}if(CU){CU.querySelector('.tx').insertAdjacentHTML('beforeend',`<p>${t}</p>`);return}const m=$('#sub');m.innerHTML=(who?`<span class="who">${who}</span>`:'')+`<span class="tx">${t}</span>`;m.classList.add('on');clearTimeout(subT);subT=setTimeout(()=>m.classList.remove('on'),Math.max(3400,t.replace(/<[^>]+>/g,'').length*150))}
 $('#sub').addEventListener('click',()=>$('#sub').classList.remove('on'));
 
 /* ======================= OVERLAY ======================= */
@@ -1530,7 +1547,7 @@ function tileLock(cfg){const chars=cfg.chars,n=cfg.answer.length;let pick=[];
    p.querySelectorAll('#tl button').forEach(b=>b.onclick=()=>{AU.tick&&AU.tick();pick.push(+b.dataset.i);draw();if(pick.length===n){const w=pick.map(i=>chars[i-1]).join('');if(w===cfg.answer||(cfg.alts||[]).includes(w)){closeOv();AU.creak();cfg.ok()}else{fearSoft(4);AU.steps(4);provoke('soft');setTimeout(()=>{pick=[];draw();lh(p,cfg.fail||'鎖沒有開。')},300)}}})};
   draw();p.querySelector('#tclr').onclick=()=>{pick=[];draw()}})}
 /* 抉擇：cfg={title,desc,html,opts:[{t,fn}]} */
-function choiceBox(cfg){AU.paper&&AU.paper();openOv(`<div class="lockbox choice"><h2>${cfg.title}</h2>${cfg.desc?`<p>${cfg.desc}</p>`:''}${cfg.html||''}<div class="chopts">${cfg.opts.map((o,i)=>`<button class="tal ${o.dark?'dark':''}" data-o="${i}">${o.t}</button>`).join('')}</div><div class="hintline" id="lh"></div></div>`,p=>{p.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>cfg.opts[+b.dataset.o].fn(p))})}
+function choiceBox(cfg){AU.paper&&AU.paper();const nk=npcOf(cfg.desc);openOv(`<div class="lockbox choice">${nk?`<div class="npchd">${npcTag(nk)}</div>`:''}<h2>${cfg.title}</h2>${cfg.desc?`<p>${cfg.desc}</p>`:''}${cfg.html||''}<div class="chopts">${cfg.opts.map((o,i)=>`<button class="tal ${o.dark?'dark':''}" data-o="${i}">${o.t}</button>`).join('')}</div><div class="hintline" id="lh"></div></div>`,p=>{p.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>cfg.opts[+b.dataset.o].fn(p))})}
 
 /* ---------- ritual（每案三步，第三步喊名） ---------- */
 /* 儀式只在「準備齊了」才會開始：線索沒收完，走到那裡也只是普通的地方 */
@@ -1638,6 +1655,32 @@ function editDown(e){const o=hitAt(e.clientX,e.clientY);if(!o)return;drag={h:o.h
 function editMove(e){const k=drag.pano?PANO.pxPerDeg()*.18:flatImg.s,dx=(e.clientX-drag.sx)/k,dy=(e.clientY-drag.sy)/k,h=drag.h,a=drag.pano?h.p:h.f;if(drag.rz){a[2]=Math.max(20,drag.o[2]+dx);a[3]=Math.max(20,drag.o[3]+dy)}else{a[0]=drag.o[0]+dx;a[1]=drag.o[1]+dy}}
 function editUp(){const h=drag.h;const a=drag.pano?h.p:h.f;HSO[G.cid+'.'+G.scene+'.'+h.id+(drag.pano?'':'.f')]=a.map(Math.round);store.set('tulib_hs2',HSO);drag=null}
 if(EDIT){document.body.classList.add('edit');$('#bExport').onclick=()=>openOv(`<div class="lockbox"><h2>熱點座標</h2><p>拖曳移動、Shift+拖曳改大小。座標已存在這台裝置。</p><textarea style="width:100%;height:240px;background:#000;color:#9f9;font-family:monospace">${esc(JSON.stringify(HSO))}</textarea></div>`);$('#bReset').onclick=()=>{store.del('tulib_hs2');location.reload()}}
+
+/* 操作型考驗：按住不放（hold）／什麼都不要碰（still） */
+window.TRIAL={pass:null};
+function trialHold(cfg){const secs=(cfg.secs||5)*1000,lim=(cfg.start||6)*1000;
+ openOv(`<div class="lockbox trial">${cfg.npc&&CD.npc&&(cfg.npc in CD.npc)?`<div class="npchd">${npcTag(cfg.npc)}</div>`:''}<h2>${cfg.title}</h2><p id="st">${cfg.desc}</p><div class="tbar"><i></i></div><button class="tal" id="hb">${cfg.btn}</button></div>`,p=>{
+  const st=p.querySelector('#st'),hb=p.querySelector('#hb'),bar=p.querySelector('.tbar i');let held=0,hs=0,done=0;const t0=performance.now();
+  const end=(ok,t)=>{if(done)return;done=1;closeOv();ok?cfg.ok():cfg.fail(t)};
+  const down=e=>{e&&e.preventDefault&&e.preventDefault();if(done||held)return;held=1;hs=performance.now();hb.classList.add('on');if(cfg.during)st.innerHTML=cfg.during};
+  const up=()=>{if(done||!held)return;held=0;hb.classList.remove('on');end(false,cfg.early)};
+  hb.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(ev=>hb.addEventListener(ev,up));
+  TRIAL.pass=()=>{done=1;closeOv();cfg.ok()};
+  (cfg.sfx||(()=>{}))();
+  const tick=()=>{if(done)return;const now=performance.now();
+   if(!held&&now-t0>lim)return end(false,cfg.late||cfg.early);
+   if(held){const k=Math.min(1,(now-hs)/secs);bar.style.width=(k*100)+'%';if(k>=1)return end(true)}
+   requestAnimationFrame(tick)};requestAnimationFrame(tick)})}
+function trialStill(cfg){const secs=(cfg.secs||6)*1000;
+ openOv(`<div class="lockbox trial still">${cfg.npc&&CD.npc&&(cfg.npc in CD.npc)?`<div class="npchd">${npcTag(cfg.npc)}</div>`:''}<h2>${cfg.title}</h2><p id="st">${cfg.desc}</p><div class="tbar"><i></i></div><div class="lures"></div><p class="sm">${cfg.tip||'不要碰任何東西。'}</p></div>`,p=>{
+  const st=p.querySelector('#st'),bar=p.querySelector('.tbar i'),lu=p.querySelector('.lures');let done=0;const t0=performance.now();let li=0;
+  const end=(ok,t)=>{if(done)return;done=1;closeOv();ok?cfg.ok():cfg.fail(t)};
+  p.addEventListener('pointerdown',e=>{if(e.target.closest('.lure'))return end(false,cfg.fail1)},{capture:true});
+  TRIAL.pass=()=>{done=1;closeOv();cfg.ok()};
+  const lures=cfg.lures||[];
+  const tick=()=>{if(done)return;const now=performance.now(),k=Math.min(1,(now-t0)/secs);bar.style.width=(k*100)+'%';
+   const want=Math.floor(k*(lures.length+1));while(li<want&&li<lures.length){const L=lures[li++];if(L.say)st.innerHTML=L.say;if(L.btn){lu.innerHTML=`<button class="tal lure">${L.btn}</button>`}AU.whisper&&AU.whisper()}
+   if(k>=1)return end(true);requestAnimationFrame(tick)};requestAnimationFrame(tick)})}
 
 /* ---------- 預先下載 ----------
    1. 鏡頭掃到哪個物件，就先下載那個物件會用到的圖（道具、特寫、下一個場景、機關畫面）。
@@ -3974,10 +4017,11 @@ function shoes22(){const NM=['牡丹','蓮花','梅花','蝴蝶'];
 
 CASEDEF.c22={id:'c22',name:'鬼母穴',start:'market',ambience:'night',clock:'03:',jump:'assets/jumpscare_c22.jpg',behindFlag:'gvIn',
  voices:['……時辰未到……','……記我夫家的帳……','……半斤就好……','……噓，莫哭……'],
+ npc:{'建宏':'assets/av_c22.jpg'},
  memo:'她買的不是肉。是坐月子的那一碗湯。——柯',
  mail:{id:'m22',order:23,from:'陳建宏',av:'assets/av_c22.jpg',time:'03:40',subj:'每天凌晨三點，有個女人來買半斤豬肉',
   body:'所長您好：\n\n我叫陳建宏，在台中后里的市場賣豬肉，我是第三代。\n\n這七天，每天凌晨三點我剛把肉掛上去，就有一個女人來買肉。每次都只要半斤，要用鹹草綁。她穿得很舊式，一身紅，右腳穿著一隻繡蓮花的紅布鞋，左腳是光的。\n\n她從來不帶錢。每次都說：「記我夫家的帳。」\n\n昨天凌晨她第一次付錢，把錢放進我的錢抽屜。天亮我一打開，那疊錢變成了一疊冥紙。我不敢碰，抽屜到現在都沒關。\n\n今天我跟在她後面，她往貓仔坑那邊的山走。我在竹林裡聽到小孩子在哭。\n\n我阿公生前講過一個故事，我以前都當笑話聽。\n\n附件是攤位監視器的截圖。\n\n陳建宏',att:'assets/case_22.jpg',attName:'0300_攤位.jpg'},
- accept:[{f:'b',t:'后里，貓仔坑。山邊有一座清代的古墓，地方上叫它「鬼母穴」。'},{f:'b',t:'鄉志裡記著一個故事：一百多年前，有個女人每天到街上的肉攤買豬肉，都說錢記在夫家帳上。肉販去她夫家收帳，夫家的人臉都白了——那個媳婦，懷著身孕，幾個月前就過世了。'},{f:'b',t:'肉販跟著她走到墓前，聽見她說：「時辰未到。」大家還是把墳挖開——她的樣子還像活著，身邊多了一個剛出生的孩子。可是母子兩個，一個都沒能活過來。'},{f:'b',t:'也有人說，墳挖開的時候，她一隻鞋還沒來得及穿上。'},{f:'b',t:'還有一種說法：當時有人問她丈夫，「要子，還是要母？」他回答：「要子。」'},{f:'b',t:'有幾件事，千萬不要做：'},{f:'b',t:'一、她說「時辰未到」，就不要動她的墳。'},{f:'b',t:'二、她付的錢，不要收。'},{f:'b',t:'三、在她墓前，不可以只要孩子，也不可以只要大人。'},{r:['出發']}],
+ accept:[{f:'b',t:'后里，貓仔坑。山邊有一座清代的古墓，地方上叫它「鬼母穴」。'},{f:'b',t:'鄉志裡記著一個故事：一百多年前，有個女人每天到街上的肉攤買豬肉，都說錢記在夫家帳上。肉販去她夫家收帳，夫家的人臉都白了——那個媳婦，懷著身孕，幾個月前就過世了。'},{f:'b',t:'肉販跟著她走到墓前，聽見她說：「時辰未到。」大家還是把墳挖開——她的樣子還像活著，身邊多了一個剛出生的孩子。可是母子兩個，一個都沒能活過來。'},{f:'b',t:'有幾件事，千萬不要做：'},{f:'b',t:'一、她說「時辰未到」，就不要動她的墳。'},{f:'b',t:'二、她付的錢，不要收。'},{f:'b',t:'三、到了她面前，話要想清楚再說。'},{r:['出發']}],
  intro:['台中后里，市場，凌晨三點。','整排鐵捲門都還拉著，只有一攤亮著燈。','燈下的砧板邊，站著一個穿圍裙的男人，一直往市場另一頭的黑暗裡看。'],
  items:{c22book:'肉攤的賒帳簿',c22pork:'半斤五花肉',c22card:'紅色婚帖',c22shoe:'一隻繡蓮花的紅鞋'},
  idesc:{c22book:'陳家肉攤記賒帳的本子，翻得軟軟的，最後幾頁都是同一筆帳。',c22pork:'剛好八兩，用鹹草綁成十字，留了一個提繩的結。',c22card:'古厝牆上框起來的紅色婚帖，紙都褪成粉紅色了。',c22shoe:'紅色緞面的繡花鞋，鞋面繡著一朵蓮花。只有一隻。鞋底的泥還是濕的。'},
@@ -4006,7 +4050,7 @@ CASEDEF.c22={id:'c22',name:'鬼母穴',start:'market',ambience:'night',clock:'03
   {id:'bed',p:[0,250,281,525],f:[0,0,1,1],name:'舊眠床',act(){say('一張掛著破蚊帳的舊眠床，床板上的草蓆爛了一半。<br>床頭的木板上，用指甲刻著一排很小的記號——像在數日子。<br>數到一半，就停了。')}},
   {id:'oldshoes',p:[94,787,94,69],f:[0,0,1,1],name:'床邊的布鞋',act(){say('床腳擺著一雙爛掉的舊布鞋，繡線都脫光了，看不出原來繡的是什麼。<br>擺得很整齊，像有人每天晚上都會把它們擺好。')}},
   {id:'window',p:[281,275,94,188],f:[0,0,1,1],name:'窗',act(){say('木窗外是竹林。<br>風一吹，竹子互相碰撞，喀喀喀地響。<br>響聲裡，好像夾著一點點小孩子的哭聲，很遠。')}},
-  {id:'tablet',p:[1025,250,262,238],f:[0,0,1,1],name:'神龕',act(){say('神龕裡擺著一排祖先牌位，灰塵很厚。<br>最角落有一塊很小的牌位，前面沒有香爐，也沒有杯子——只寫著「張氏」兩個字。<br>她嫁進來，卻好像從來沒有被算進這個家。')}},
+  {id:'tablet',p:[1025,250,262,238],f:[0,0,1,1],name:'神龕',act(){say('神龕裡擺著一排祖先牌位，灰塵很厚。<br>最角落有一塊很小的牌位，前面沒有香爐，也沒有杯子——只寫著「張氏」兩個字。<br>她嫁進來，卻好像從來沒有被算進這個家。<br>建宏說：「我阿公講，墳挖開那天，她<b>一隻腳的鞋還沒穿上</b>。還有人問她尪：『要子，抑是要母？』伊講：『要子。』……我阿公每次講到這裡，就不講了。」')}},
   {id:'table',p:[925,500,475,250],f:[0,0,1,1],name:'供桌',act(){say('供桌上的香爐裡，插著三根燒完的香腳。<br>兩邊的花瓶裡，花早就枯成黑色。<br>有人來拜過——很久以前。')}},
   {id:'card',p:[1325,294,181,156],f:[0,0,1,1],name:'牆上的紅帖',act(){if(!F().card){F().card=1;give('c22card');say('牆上框著一張紅色的婚帖，紙已經褪成粉紅色。<br>你把框子取下來，抽出那張紅帖。')}else say('牆上只剩一塊比較乾淨的方形痕跡。')}},
   {id:'chest',p:[1687,512,313,300],f:[0,0,1,1],name:'紅漆木箱',act(){if(F().chest){if(!F().shoe)return shoes22();return say('嫁妝箱裡，剩下三隻單的繡花鞋。')}
@@ -4029,9 +4073,10 @@ CASEDEF.c22={id:'c22',name:'鬼母穴',start:'market',ambience:'night',clock:'03
    say('墓前一塊平平的石供桌，空空的。<br>旁邊一截燒剩的紅蠟燭，一個破了口的碗。<br>碗裡什麼都沒有。')}},
   {id:'stele',p:[912,362,200,212],f:[0,0,1,1],name:'墓碑',act(){say('一塊風化發黑的花崗岩墓碑，字都被青苔吃掉了。<br>你把耳朵靠近——<br>墓碑後面，土裡面，有嬰兒在哭。')}},
   {id:'dig',p:[375,400,275,300],f:[0,0,1,1],name:'挖過的新土和鋤頭',act(){
-   choiceBox({title:'墓邊的新土',desc:'墳的左邊，有一塊被翻過又填回去的新土，插著一把生鏽的鋤頭。<br>建宏抓住鋤頭，臉色發白：「裡面有小孩在哭——我們要不要把它挖開？」',opts:[
-    {t:'把墳挖開',fn(){closeOv();bad22('你接過鋤頭，往墳上一鋤下去——<br>哭聲停了。<br>土裡傳出一個女人的聲音，很冷、很慢：「……時辰……未到……」<br>一陣冷風從墓裡噴出來，蠟燭全滅，你整個人跌坐在泥巴裡。<br>所長說過：她說「時辰未到」，就不要動她的墳。')}},
-    {t:'把鋤頭放下',fn(){closeOv();say('你把鋤頭從建宏手裡拿過來，輕輕放倒在地上。<br>「兩百年前，就是有人挖了。」你說。<br>建宏愣了很久，點點頭。')}}]})}},
+   if(F().dug)return say('鋤頭倒在泥巴裡。建宏蹲在旁邊，一直看著那塊新土。');
+   trialHold({npc:'建宏',title:'墓邊的新土',desc:'墳的左邊，有一塊被翻過又填回去的新土，插著一把生鏽的鋤頭。<br>建宏一把抓起鋤頭，眼睛發紅：「裡面有小孩在哭——我要把它挖開！」',btn:'按住・拉住他的手',secs:4,during:'你死命拉住建宏的手腕。他力氣好大，鋤頭一直往下壓——<br>土裡的哭聲越來越近……',
+    ok(){F().dug=1;persist();say('建宏的手終於鬆了。鋤頭倒在泥巴裡。<br>「兩百年前，就是有人挖了。」你說。<br>建宏愣了很久，點點頭。')},
+    fail(){bad22('你一鬆手，建宏一鋤頭就下去了——<br>哭聲停了。<br>土裡傳出一個女人的聲音，很冷、很慢：「……時辰……未到……」<br>一陣冷風從墓裡噴出來，蠟燭全滅，你們兩個跌坐在泥巴裡。<br>所長說過：她說「時辰未到」，就不要動她的墳。')}})}},
   {id:'pouch',p:[1687,375,62,100],f:[0,0,1,1],name:'樹根上的香火袋',act(){say('老榕樹的氣根上，綁著一個褪色的紅色香火袋。<br>袋子裡塞著一張折得很小的紅紙，上面用毛筆寫著四個字：<br><b>「母子平安」</b>')}},
   {id:'prints',p:[925,775,100,200],f:[0,0,1,1],name:'走到墓前的腳印',act(){say('一隻繡花鞋印、一隻光腳印，一路走到石供桌前面——<br>就沒有了。')}},
   {id:'banyan',p:[1500,100,375,500],f:[0,0,1,1],name:'老榕樹',act(){say('一棵很老很老的榕樹，氣根垂下來，像一片簾子，把墳的一邊遮住了。<br>樹下的落葉被掃得很乾淨。有人一直在照顧這裡。')}},
@@ -4117,10 +4162,11 @@ function offer23(){const f=F();
 
 CASEDEF.c23={id:'c23',name:'虎姑婆',start:'room',ambience:'night',clock:'02:',jump:'assets/jumpscare_c23.jpg',behindFlag:'knock',
  voices:['……阿婷，開門……','……姑婆好冷……','……咔滋……咔滋……','……下來啦，姑婆揹你……'],
+ npc:{'雅婷':'assets/av_c23.jpg'},
  memo:'老故事裡，她怕的從來不是刀。是一個不肯開門、不肯下樹的人。——柯',
  mail:{id:'m23',order:24,from:'林雅婷',av:'assets/av_c23.jpg',time:'05:12',subj:'有人半夜敲門說是我們的姑婆',
   body:'所長您好：\n\n我叫林雅婷。阿嬤上個月過世，我跟弟弟志豪回苗栗山腳的老三合院，整理她的東西。\n\n昨天半夜兩點，有人敲我們廂房的門，一個老太太的聲音說：「阿婷，開門，是姑婆啦。」\n\n我們的姑婆，十幾年前就過世了。\n\n我叫志豪不要開，他說可能是隔壁的阿婆走錯，就把門閂拉開了。燈一下子熄掉。我躲進床底，聽了一整晚咔滋咔滋的聲音。\n\n天亮以後，志豪不見了。龍眼樹下只剩他一隻拖鞋，房門下面全是爪痕。\n\n警察說他可能自己上山了。可是我知道不是。\n\n她說今天晚上還會再來。\n\n附上門的照片。\n\n林雅婷',att:'assets/case_23.jpg',attName:'廂房門.jpg'},
- accept:[{f:'b',t:'虎姑婆。台灣人小時候幾乎都聽過。'},{f:'b',t:'山上的老虎精，化成老婆婆，半夜敲門，說自己是孩子們的姑婆。進了門，跟孩子睡在一起，半夜傳出咔滋咔滋的聲音——她說是在吃土豆。'},{f:'b',t:'姊姊說要去放尿，她就用繩子綁住姊姊的手。姊姊把繩子綁在別的東西上，偷偷爬上屋外的大樹，騙她燒一鍋熱油，說要炸麻雀給她吃；油吊上樹，再叫她把嘴張開——一鍋熱油倒下去，她才逃回山裡。'},{f:'b',t:'清代黃之雋的《虎媼傳》就有幾乎一樣的故事；日治時期，西川滿、池田敏雄也都記錄過台灣的版本。'},{f:'b',t:'有幾件事，千萬不要做：'},{f:'b',t:'一、自稱姑婆的人敲門，不要開門。'},{f:'b',t:'二、她給你吃的東西，不要吃。'},{f:'b',t:'三、她叫你下樹，不要下來。'},{r:['出發']}],
+ accept:[{f:'b',t:'虎姑婆。台灣人小時候幾乎都聽過。'},{f:'b',t:'山上的老虎精，化成老婆婆，半夜敲門，說自己是孩子們的姑婆。進了門，跟孩子睡在一起，半夜傳出咔滋咔滋的聲音——她說是在吃土豆。'},{f:'b',t:'姊姊想了一個辦法，騙過了她，天亮前把她趕回了山裡。'},{f:'b',t:'清代黃之雋的《虎媼傳》就有幾乎一樣的故事；日治時期，西川滿、池田敏雄也都記錄過台灣的版本。'},{f:'b',t:'有幾件事，千萬不要做：'},{f:'b',t:'一、自稱姑婆的人敲門，不要開門。'},{f:'b',t:'二、她給你吃的東西，不要吃。'},{f:'b',t:'三、她叫你下樹，不要下來。'},{r:['出發']}],
  intro:['苗栗，山腳的一座老三合院，凌晨兩點。','雅婷把你送到廂房門口，就被你叫回車上等。','你關上門，放下門閂。屋子裡只剩窗外的月光。'],
  items:{c23photo:'姑婆的老照片',c23match:'一盒火柴',c23oil:'一鍋滾燙的油',c23bucket:'水桶與井繩',c23longan:'一串龍眼'},
  idesc:{c23photo:'梳妝桌上的老相框，相片已經泛黃。背面有字。',c23match:'梳妝桌上的老火柴盒，還剩半盒。',c23oil:'一鍋滾燙的花生油，鍋耳包著抹布。',c23bucket:'井邊的木水桶，綁著一長條井繩。',c23longan:'樹上剛摘下的一串龍眼，殼還是溫的。'},
@@ -4131,7 +4177,7 @@ CASEDEF.c23={id:'c23',name:'虎姑婆',start:'room',ambience:'night',clock:'02:'
  scenes:{
  room:{name:'護龍廂房',pano:'assets/pano_c23_room.jpg',start:[.55,.5],shadow:[1560,380,20,60],hs:[
   {id:'door',p:[950,250,250,438],f:[0,0,1,1],name:'通往庭院的房門',act(){if(!F().photo){AU.creak&&AU.creak();return say('叩、叩、叩。<br>門外有人在敲門，很輕、很有耐心。<br>先別出聲——你還不知道真正的姑婆是什麼樣子。房間裡找找看。')}door23()}},
-  {id:'bed',p:[262,200,512,650],f:[0,0,1,1],name:'紅眠床',act(){say('紅眠床上的花棉被還是亂的，雅婷說她就是從這裡滾到床底下的。<br>床板底下的灰塵，被抓出一道一道的痕。')}},
+  {id:'bed',p:[262,200,512,650],f:[0,0,1,1],name:'紅眠床',act(){say('紅眠床上的花棉被還是亂的，雅婷說她就是從這裡滾到床底下的。<br>床板底下的灰塵，被抓出一道一道的痕。<br>枕頭邊壓著阿嬤的歌仔簿，翻開的那頁是《虎姑婆》，阿嬤用鉛筆寫著：<br>「藉口<b>放尿</b>，<b>繩仔</b>綁別項。爬上<b>大樹</b>，騙伊燒<b>熱油</b>，<b>吊</b>上樹頂，叫伊<b>嘴開開</b>。」')}},
   {id:'window',p:[1287,250,400,275],f:[0,0,1,1],name:'木條窗',act(){say('窗外是三合院的庭院，正中間一棵好大的龍眼樹，枝葉黑壓壓地遮住半邊天。'+(F().knock?'<br>樹下的土被什麼東西刨過。':'<br>房門外，有一個佝僂的影子貼在牆邊。影子後面，好像拖著一條長長的東西。'))}},
   {id:'photo',p:[1750,462,62,88],f:[0,0,1,1],name:'梳妝桌上的老相框',act(){if(!F().photo){F().photo=1;give('c23photo');say('梳妝桌上的老相框，是一張泛黃的黑白照片。<br>你把照片抽出來，翻到背面——有字。')}else say('相框空了。')}},
   {id:'match',p:[1815,525,70,45],f:[0,0,1,1],name:'火柴盒',act(){if(!F().match){F().match=1;give('c23match');say('梳妝桌上的老火柴盒，搖一搖，還剩半盒。<br>你把它收進口袋。')}else say('桌上只剩一圈火柴盒壓出來的印子。')}},
@@ -4178,9 +4224,10 @@ CASEDEF.c23={id:'c23',name:'虎姑婆',start:'room',ambience:'night',clock:'02:'
   {id:'pot',p:[850,687,138,112],f:[0,0,1,1],name:'樹根邊的熱油',direct:true,act(){if(ritOn())return ritualUse();say('樹根邊那鍋熱油還在冒煙。<br>離你有四公尺高。')}},
   {id:'longan',p:[750,212,112,100],f:[0,0,1,1],name:'一串龍眼',act(){if(!F().longan){F().longan=1;give('c23longan');say('你伸長手，摘下頭頂上一串沉甸甸的龍眼。<br>殼摸起來溫溫的，像剛被誰握過。')}else say('龍眼還很多，可是你一隻手要抱著樹幹。')}},
   {id:'down',p:[1025,700,312,175],f:[0,0,1,1],name:'往下爬',act(){
-   choiceBox({title:'往下看',desc:'樹下傳來一個又甜又啞的聲音：<br>「囝仔，下來啦。樹上冷，姑婆揹你回去睏。」',opts:[
-    {t:'往下爬',fn(){closeOv();bad23('你的腳才踩到下一根枝椏，樹下的影子就往上一撲——<br>爪子擦過你的鞋底，把整片樹皮刮了下來。<br>你死命爬回原位，心臟快從嘴裡跳出來。<br>所長說過：她叫你下樹，不要下來。')}},
-    {t:'抱緊樹幹，不出聲',fn(){closeOv();say('你把臉貼在樹皮上，一動也不動。<br>樹下的聲音等了一會兒，咯咯笑了：「沒關係，姑婆等你。天還沒亮。」')}}]})}},
+   if(F().clung)return say('樹下的聲音還在等。你抱著樹幹，不往下看。');
+   trialHold({title:'往下看',desc:'樹下傳來一個又甜又啞的聲音：<br>「囝仔，下來啦。樹上冷，姑婆揹你回去睏。」<br>樹枝開始搖——她在搖樹。',btn:'按住・抱緊樹幹',secs:5,during:'你把臉貼在樹皮上，雙手死命抱住。<br>樹一下一下地晃，越晃越大……',
+    ok(){F().clung=1;persist();say('樹不晃了。<br>樹下的聲音等了一會兒，咯咯笑了：「沒關係，姑婆等你。天還沒亮。」')},
+    fail(){bad23('你的手一滑，腳往下踩空——<br>樹下的影子往上一撲，爪子擦過你的鞋底，把整片樹皮刮了下來。<br>你死命爬回原位，心臟快從嘴裡跳出來。<br>所長說過：她叫你下樹，不要下來。')}})}},
   {id:'barn',p:[337,400,238,225],f:[0,0,1,1],name:'穀倉的屋頂',act(){say('從樹上看下去，穀倉的屋頂破了一個洞。<br>月光照進去，穀堆上躺著一個裹著草蓆的人。草蓆起伏著。<br>志豪還活著。')}},
   {id:'moon',p:[462,212,62,50],f:[0,0,1,1],name:'月亮',act(){say('月亮已經偏西了。<br>東邊山稜的天色，好像淡了一點點。再撐一下。')}}
  ]}}, enter(id){
@@ -4240,10 +4287,11 @@ function fork24(d){const f=F(),k=f.fork||0;
 
 CASEDEF.c24={id:'c24',name:'魔神仔',start:'path',ambience:'night',clock:'19:',jump:'assets/jumpscare_c24.jpg',behindFlag:'fsIn',
  voices:['……過來這邊……','……喂——你在哪……','……呷飯喔……','……阿財仔……'],
+ npc:{'建銘':'assets/av_c24.jpg'},
  memo:'叫名字，是把一個人從「什麼都不是」叫回「他自己」。——柯',
  mail:{id:'m24',order:25,from:'王建銘',av:'assets/av_c24.jpg',time:'21:40',subj:'我阿爸上山採茶，兩天沒有回來',
   body:'所長您好：\n\n我叫王建銘，在新店開計程車。我阿爸王進財，在屈尺山上顧了一輩子茶園，大家都叫他阿財伯。\n\n前天是他七十歲生日，重陽節。他說要上山看一下茶，傍晚就回來吃豬腳麵線。到現在都沒有回來。\n\n搜救隊找了兩天，只在茶園工寮找到他的斗笠，桌上擺了一整桌飯菜，可是阿爸從來不在工寮煮東西。\n\n山下的老茶農跟我說：「那是魔神仔牽去了。要叫名字，叫全名，叫到他應。」\n\n今天傍晚我在山路上聽到有人叫我的名字，聲音跟我阿爸一模一樣。我差點就回答了。\n\n附件是搜救隊在樹林裡拍到的照片。\n\n王建銘',att:'assets/case_24.jpg',attName:'搜救隊_樹林.jpg'},
- accept:[{f:'b',t:'魔神仔。山精水怪，矮矮小小的，會變化、會捉弄人。'},{f:'b',t:'被牠「牽」走的人，常常在樹頂或山洞裡被找到，嘴裡塞滿牛糞、草蜢，卻以為自己吃的是山珍海味。中研院林美容的研究，把紅衣小女孩、黃衣小飛俠，都歸在這一類。'},{f:'b',t:'老一輩的說法：找人的時候，要大聲叫他的名字，叫到他應；鈴聲、鑼聲、鞭炮聲，牠都怕。也有人說，魔神仔會跟人討衣服穿。'},{f:'b',t:'有幾件事，千萬不要做：'},{f:'b',t:'一、山裡有人叫你的名字，不要應。'},{f:'b',t:'二、工寮桌上的飯菜，不要吃。'},{f:'b',t:'三、不要在山裡喊他的小名。要叫，就叫全名。'},{r:['出發']}],
+ accept:[{f:'b',t:'魔神仔。山精水怪，矮矮小小的，會變化、會捉弄人。'},{f:'b',t:'被牠「牽」走的人，常常在樹頂或山洞裡被找到，嘴裡塞滿牛糞、草蜢，卻以為自己吃的是山珍海味。中研院林美容的研究，把紅衣小女孩、黃衣小飛俠，都歸在這一類。'},{f:'b',t:'有幾件事，千萬不要做：'},{f:'b',t:'一、山裡有人叫你的名字，不要應。'},{f:'b',t:'二、工寮桌上的飯菜，不要吃。'},{f:'b',t:'三、不要在山裡喊他的小名。要叫，就叫全名。'},{r:['出發']}],
  intro:['新北，新店屈尺，山坡上的茶園。','建銘把計程車停在產業道路上，車燈一直沒關。','「我在這裡等，」他說，「我不敢再上去了。」'],
  items:{c24roster:'茶葉產銷班名冊',c24bell:'一串銅鈴',c24gong:'一面銅鑼',c24coat:'阿財伯的夾克'},
  idesc:{c24roster:'工寮牆上釘著的班員名冊，紙都黃了。',c24bell:'茶園入口驅鳥用的銅鈴，一搖就叮叮噹噹。',c24gong:'工寮裡趕猴子用的小銅鑼，附一支木槌。',c24coat:'深藍色的舊夾克，扣子一顆一顆扣得好好的，口袋裡有一包沒拆的香菸。'},
@@ -4256,7 +4304,7 @@ CASEDEF.c24={id:'c24',name:'魔神仔',start:'path',ambience:'night',clock:'19:'
   {id:'bell',p:[431,337,62,212],f:[0,0,1,1],name:'竹竿上的銅鈴',act(){if(!F().bell){F().bell=1;give('c24bell');AU.bell&&AU.bell();say('竹竿上掛著一串驅鳥用的銅鈴，風一吹就叮叮噹噹。<br>你先對土地公廟拜了一下，才把它解下來。')}else say('竹竿上空空的，只剩一截綁鈴的鐵線。')}},
   {id:'shrine',p:[437,562,175,188],f:[0,0,1,1],name:'土地公廟',act(){say('半個人高的石頭小廟，香爐裡插著三根燒到一半的香——<br>是阿財伯每天上山前拜的。<br>香，在他沒回來的那天就熄了。')}},
   {id:'coat',p:[1187,312,100,150],f:[0,0,1,1],name:'樹枝上的夾克',act(){if(!F().coat){F().coat=1;give('c24coat');say('相思樹的低枝上，掛著一件深藍色夾克，扣子一顆一顆扣得好好的。<br>建銘在山下喊：「那是我阿爸的！」<br>夾克被脫下來，還有人替他扣好扣子、掛得整整齊齊。')}else say('樹枝上空了。')}},
-  {id:'taxi',p:[69,525,75,50],f:[0,0,1,1],name:'山下的計程車',act(){say('建銘的黃色計程車停在產業道路邊，車燈一直開著。<br>他把車窗搖下來，對你揮了揮手，沒有下車。')}},
+  {id:'taxi',p:[69,525,75,50],f:[0,0,1,1],name:'山下的計程車',act(){say('建銘的黃色計程車停在產業道路邊，車燈一直開著。<br>他把車窗搖下來，對你喊：<br>建銘說：「山下老茶農講的，我記起來：魔神仔驚<b>鑼聲</b>、驚鈴仔；伊會共人討<b>衫</b>穿；找人愛叫<b>全名</b>，叫到伊應——毋通叫小名，小名伊學會去。」')}},
   {id:'hut',p:[1731,375,119,262],f:[0,0,1,1],name:'茶園工寮',nav:'hut'},
   {id:'trail',p:[912,412,125,212],f:[0,0,1,1],name:'往山上的小徑',act(){const f=F();
    if(!f.bell)return say('小徑一進相思林，就被霧吞掉了。<br>山下的老茶農說過：「上山要帶會響的東西。」');
@@ -4289,9 +4337,10 @@ CASEDEF.c24={id:'c24',name:'魔神仔',start:'path',ambience:'night',clock:'19:'
   {id:'back',p:[250,525,175,150],f:[0,0,1,1],name:'回霧中小徑',act(){say('身後的小路又被霧吞掉了。<br>你來不及回頭了，阿財伯就在樹上。')}}
  ]}}, enter(id){
   if(id==='forest'&&!F().fsIn){F().fsIn=1;setTimeout(()=>{AU.whisper&&AU.whisper();
-   choiceBox({title:'霧裡有人在叫',desc:'霧從四面八方湧上來。<br>背後的樹林裡，有人在喊——是建銘的聲音：<br>「喂——！所長派來的那個！我在這裡！你聽到就應一聲！」<br>可是建銘說過，他會在車上等。',opts:[
-    {t:'「我在這裡！」',fn(){closeOv();bad24('你一開口，霧裡的聲音就停了。<br>過了一下，那個聲音用<b>你的</b>聲音，一字一字學回來：「我、在、這、裡。」<br>接著是一陣細細的笑聲，繞著你轉了一圈。<br>所長說過：山裡有人叫你，不要應。')}},
-    {t:'閉上嘴，一動也不動',fn(){closeOv();say('你咬住嘴唇，什麼都沒說。<br>喊聲又叫了兩次，越來越像建銘，最後一次，像極了你自己。<br>然後就停了。<br>霧裡，三條小路並排在你面前。')}}]})},900)}
+   trialStill({title:'霧裡有人在叫',desc:'霧從四面八方湧上來。<br>背後的樹林裡，有人在喊你。',secs:7,tip:'不要回答。什麼都不要碰。',
+    lures:[{say:'「喂——！所長派來的那個！我在這裡！」<br>是建銘的聲音。可是建銘說過，他會在車上等。',btn:'「我在這裡！」'},{say:'「你聽到就應一聲啦！我驚一个人！」<br>聲音越來越近，就在你背後。',btn:'「建銘？」'},{say:'「……應……一……聲……」<br>最後這一聲，像極了你自己。',btn:'「你是誰？」'}],
+    ok(){say('你咬住嘴唇，什麼都沒說。<br>喊聲停了。<br>霧裡，三條小路並排在你面前。')},
+    fail(){bad24('你一開口，霧裡的聲音就停了。<br>過了一下，那個聲音用<b>你的</b>聲音，一字一字學回來。<br>接著是一陣細細的笑聲，繞著你轉了一圈。<br>所長說過：山裡有人叫你，不要應。')}})},900)}
   if(id==='tree'&&!F().trIn){F().trIn=1;setTimeout(()=>{say('老茄苳的樹梢上，阿財伯縮在兩根枝椏中間，只穿著一件汗衫。<br>他的嘴一直在動，像在吃什麼很好吃的東西。<br>樹根的洞口，有個矮矮小小的影子，背對著你，蹲在那裡。')},800)}},
  ritual:{scene:'tree',ready:()=>F().gong&&F().coat&&F().roster,notReady:'樹梢上的阿財伯看不見你。<br>老茶農說過：要嚇走牠、要讓他想起自己是誰——你還缺東西。',steps:['壹・敲鑼','貳・還衣','參・喊名'],call:'喊他',ghost:'assets/ghost_c24.webp',ghostPos:{mode:'pano',p:[1070,600],hdeg:14,ar:.574},
   use(){
@@ -4354,7 +4403,7 @@ CASEDEF.c25={id:'c25',refill:{c25watch:'watch'},name:'竹篙鬼',start:'bridge',
  memo:'竹子彎下來，就停下來。這是唯一的規矩。——柯',
  mail:{id:'m25',order:4,from:'張婷',av:'assets/av_c25.jpg',time:'01:20',subj:'男友夜騎失聯，最後一張照片是一片竹林',
   body:'所長您好：\n\n我男朋友阿傑（王俊傑）昨晚十一點多在新店溪河濱騎腳踏車，騎到中正橋下就失聯了。手機定位停在橋墩旁邊，一直沒有再動。\n\n他傳給我的最後一張照片，是一片很密的竹林，配了一句：「這裡什麼時候有竹林？」\n\n可是中正橋下根本沒有竹林。我今天白天去看過，只有草地和自行車道。\n\n照片附在信裡。我放大看了好幾遍，竹子最上面，好像掛著一件衣服。\n\n拜託您。\n\n張婷',att:'assets/case_25.jpg',attName:'阿傑最後傳的照片.jpg'},
- accept:[{f:'b',t:'中正橋，日治時代叫川端橋。'},{f:'b',t:'1944 年的《民俗台灣》記過一筆：川端橋旁的竹林裡，有「竹篙鬼」。'},{f:'b',t:'人要穿過竹林，竹子會彎下來擋路。硬要跨過去，竹子就會突然彈起來，把人吊到半空中。'},{f:'b',t:'有幾件事，千萬不要做：'},{f:'b',t:'一、竹子彎下來，就停下來。等它自己立起來，不管你多急。'},{f:'b',t:'二、不要拿刀砍竹子。'},{f:'b',t:'三、到了井邊，先停步，再還東西，最後喊名。'},{f:'b',t:'竹梢上掛著的那些衣服……都是不聽話的人留下的。'},{r:['出發']}],
+ accept:[{f:'b',t:'中正橋，日治時代叫川端橋。'},{f:'b',t:'1944 年的《民俗台灣》記過一筆：川端橋旁的竹林裡，有「竹篙鬼」。'},{f:'b',t:'人要穿過竹林，竹子會彎下來擋路。硬要跨過去，竹子就會突然彈起來，把人吊到半空中。'},{f:'b',t:'有幾件事，千萬不要做：'},{f:'b',t:'一、竹子彎下來，就停下來。等它自己立起來，不管你多急。'},{f:'b',t:'二、不要拿刀砍竹子。'},{f:'b',t:'三、到了井邊，不要急。'},{f:'b',t:'竹梢上掛著的那些衣服……都是不聽話的人留下的。'},{r:['出發']}],
  intro:['台北・中正橋下，晚上十一點二十分。','河濱的路燈，一盞一盞熄掉。','霧散開的時候，橋頭多了一排你沒見過的木造店面——還有一片竹林。'],
  items:{c25ticket:'質札（當票）',c25watch:'懷錶',c25sickle:'柴刀'},
  idesc:{c25ticket:'一張發黃的當票。',c25watch:'銀殼懷錶，玻璃碎了，指針鬆脫。錶蓋內側刻著「母贈」。',c25sickle:'樹墩上的柴刀，刀口很鈍，刀柄纏著舊布條。'},
@@ -4454,6 +4503,7 @@ function altar26(){const f=F();
 
 CASEDEF.c26={id:'c26',name:'樹王公',start:'office',ambience:'night',clock:'18:',jump:'assets/jumpscare_c26.jpg',behindFlag:'ngIn',
  voices:['……榕生……','……換絭……','……三十四冬矣……','……莫鋸……'],
+ npc:{'淑芬':'assets/av_c26.jpg','阿雄':''},
  memo:'契子不是寫在紙上的。是每年中秋，走回樹下那一趟。——柯',
  mail:{id:'m26',order:26,from:'林淑芬',av:'assets/av_c26.jpg',time:'22:05',subj:'里長簽了移樹同意書以後，就一直發燒',
   body:'所長您好：\n\n我是高雄大樹一個小里的里幹事，林淑芬。\n\n我們里口有一棵三百年的老榕樹，大家叫它「榕王公」，樹頭有一間小廟。市府要拓寬道路，里長陳明德上個月簽了移樹同意書。\n\n上禮拜工班第一次下鋸，鋸到一半，電鋸的鏈條斷了。第二次，換了一台新的，又斷。第三次，工人說看到樹上站著一個穿紅衫的人，從此沒有人敢再去。\n\n里長從那天起就一直發燒，躺在家裡講夢話，一直叫「契爸」。他阿母已經過世三十幾年了，我們都不知道他在叫誰。\n\n工班說明天晚上八點要再來，這次要整棵連根挖起來。\n\n附件是工人那天用手機拍的。\n\n林淑芬',att:'assets/case_26.jpg',attName:'工班_第三次.jpg'},
@@ -4505,9 +4555,9 @@ CASEDEF.c26={id:'c26',name:'樹王公',start:'office',ambience:'night',clock:'18
  night:{name:'夜裡的榕王公',pano:'assets/pano_c26_night.jpg',start:[.5,.45],shadow:[1950,470,18,55],hs:[
   {id:'trunk',p:[850,150,275,325],f:[0,0,1,1],name:'樹頭',direct:true,act(){if(ritOn())return ritualUse();say('樹頭的紅布在風裡飄。')}},
   {id:'figure',p:[1225,350,125,300],f:[0,0,1,1],name:'氣根間的紅影',act(){if(F().bowed)return say('紅衫的人影站在氣根中間，一動也不動。');
-   choiceBox({title:'氣根間的紅影',desc:'氣根像簾子一樣垂下來，簾子後面，站著一個比人還高的影子，穿著褪了色的紅衫。<br>你看不清楚祂的臉。',opts:[
-    {t:'指著祂問：「你是誰？」',fn(){closeOv();bad26('你的手指才剛舉起來——<br>所有的氣根同時往你身上掃過來，纏住你的手腕，又冷又濕。<br>耳邊有一個很老、很老的聲音：「……指我？」<br>淑芬說過：晚上在樹下，不要用手指著祂。')}},
-    {t:'雙手合十，低頭',fn(){closeOv();F().bowed=1;persist();say('你雙手合十，低下頭。<br>氣根的簾子輕輕晃了一下。<br>那個紅影沒有走，可是也沒有再往前。')}}]})}},
+   trialHold({title:'氣根間的紅影',desc:'氣根像簾子一樣垂下來，簾子後面，站著一個比人還高的影子，穿著褪了色的紅衫。<br>祂慢慢朝你轉過來。你的手，不知道該放哪裡。',btn:'按住・雙手合十低頭',secs:5,during:'你雙手合十，低著頭。<br>氣根一根一根從你肩膀上滑過去……不要抬手，不要指。',
+    ok(){F().bowed=1;persist();say('氣根的簾子輕輕晃了一下。<br>那個紅影沒有走，可是也沒有再往前。')},
+    fail(){bad26('你的手才離開胸前——<br>所有的氣根同時往你身上掃過來，纏住你的手腕，又冷又濕。<br>耳邊有一個很老、很老的聲音：「……指我？」<br>淑芬說過：晚上在樹下，不要用手指著祂。')}})}},
   {id:'branch',p:[312,312,325,188],f:[0,0,1,1],name:'低枝上的絭',direct:true,act(){if(ritOn())return ritualUse();say('低枝上的六個絭在風裡轉。')}},
   {id:'root',p:[312,650,125,175],f:[0,0,1,1],name:'流著白汁的樹根',direct:true,act(){if(ritOn())return ritualUse();say('鋸口的白汁，在夜裡看起來像牛奶，也像眼淚。')}},
   {id:'back',p:[125,537,125,88],f:[0,0,1,1],name:'回頭',act(){say('身後的小路暗暗的，堤防上的路燈一盞一盞熄掉了。<br>現在不能走。')}}
@@ -4587,10 +4637,11 @@ function bow27(after){
 
 CASEDEF.c27={id:'c27',name:'三王山殭屍',start:'temple',ambience:'night',clock:'02:',jump:'assets/jumpscare_c27.jpg',behindFlag:'topIn',
  voices:['……喀……喀……','……風水好……','……莫看……','……天光矣……'],
+ npc:{'雅雯':'assets/av_c27.jpg'},
  memo:'牠不認人。牠只認「看牠的那雙眼睛」。——柯',
  mail:{id:'m27',order:27,from:'郭雅雯',av:'assets/av_c27.jpg',time:'02:10',subj:'阿公說，三王山的殭屍又出來了',
   body:'所長您好：\n\n我叫郭雅雯，我阿公郭清水是我們漁村王爺廟的桌頭，一輩子都在廟裡幫王爺「讀輦」。\n\n上個月，市公所在三王山辦公墓遷葬。山上一座清朝的老墓打開，裡面的人沒有爛，工人說是「蔭屍」，先蓋起來，隔天再處理。\n\n隔天，棺材是空的。\n\n這禮拜有兩個工人晚上在山腳失蹤，找到的時候背上都是抓痕，脖子有兩個洞，臉黑黑的，現在還在醫院沒醒。阿公說那不是野狗，是「殭屍」，跟他阿公小時候講的一模一樣。\n\n前天晚上阿公自己上山去看，被人抬下來，也住院了。他一直說：「王爺會講……王爺會講……」可是廟裡只剩下他會讀輦。\n\n附件是工人手機裡最後一張照片。\n\n郭雅雯',att:'assets/case_27.jpg',attName:'工人手機_最後一張.jpg'},
- accept:[{f:'b',t:'三王山殭屍。網路上流傳的南台灣漁村傳說：清末，村邊三座山被當成風水寶地，墳越葬越多，地方上叫它「三王山」。'},{f:'b',t:'後來村裡接連有人在夜裡失蹤，找到時背上有抓痕、脖子上兩個洞、滿臉發黑，不久就死了。遠看像個普通人，走路僵直、臉沒有血色；誰跟牠對上眼，牠就撲上去。天一亮，牠就退回山上。'},{f:'b',t:'村人敲鑼、拿刀槍守夜都沒用，請道士、和尚也收不了。最後去王爺廟，王爺降駕，要村人準備一捆草蓆、黑狗血、米酒，扛著神轎上山等。牠撲上來時咬住草蓆，潑上血和酒就定住了；趁那時候，用轎槓刺牠的心口，再把屍身燒掉。'},{f:'b',t:'也有人說，這個故事是走私的人編出來，讓村人晚上不要靠近海邊。'},{f:'b',t:'有幾件事，千萬不要做：'},{f:'b',t:'一、晚上在村裡聽到腳步聲，就低頭，不要跟牠對看。'},{f:'b',t:'二、不要去敲廟前的大鑼。'},{f:'b',t:'三、神轎的轎槓，不要從上面跨過去。'},{r:['出發']}],
+ accept:[{f:'b',t:'三王山殭屍。網路上流傳的南台灣漁村傳說：清末，村邊三座山被當成風水寶地，墳越葬越多，地方上叫它「三王山」。'},{f:'b',t:'後來村裡接連有人在夜裡失蹤，找到時背上有抓痕、脖子上兩個洞、滿臉發黑，不久就死了。遠看像個普通人，走路僵直、臉沒有血色；誰跟牠對上眼，牠就撲上去。天一亮，牠就退回山上。'},{f:'b',t:'村人敲鑼、拿刀槍守夜都沒用，請道士、和尚也收不了。最後是王爺出面，才把牠收了。怎麼收的，老人家說法不一。'},{f:'b',t:'也有人說，這個故事是走私的人編出來，讓村人晚上不要靠近海邊。'},{f:'b',t:'有幾件事，千萬不要做：'},{f:'b',t:'一、晚上在村裡聽到腳步聲，就低頭，不要跟牠對看。'},{f:'b',t:'二、不要去敲廟前的大鑼。'},{f:'b',t:'三、神轎的轎槓，不要從上面跨過去。'},{r:['出發']}],
  intro:['南台灣，一個叫不出名字的小漁村。','凌晨兩點，王爺廟的門沒關，香爐裡只剩一根香在燒。','雅雯在醫院陪阿公。她說：「廟你自己進去。王爺會講——阿公一直這樣說。」'],
  items:{c27notice:'遷葬公告',c27mat:'一捆草蓆',c27wine:'一瓶米酒',c27cinna:'一盒硃砂',c27redwine:'硃砂酒',c27pole:'轎槓'},
  idesc:{c27notice:'市公所貼在山腳的公墓遷葬公告，被人用紅筆圈了一格。',c27mat:'曬魚架旁的舊草蓆，捲成一捆，用麻繩綁著。',c27wine:'紅標米酒，供桌上的。',c27cinna:'廟裡畫符用的硃砂，裝在一個小木盒裡。',c27redwine:'米酒調了硃砂，倒在一個瓷碗裡，紅得像血。',c27pole:'神轎上卸下來的一支轎槓，硬木的，磨得發亮。'},
@@ -4612,7 +4663,7 @@ CASEDEF.c27={id:'c27',name:'三王山殭屍',start:'temple',ambience:'night',clo
    if(f.cinna)return say('抽屜裡還有一疊黃符紙和幾支毛筆。');
    digitLock({title:'供桌抽屜',desc:'供桌下的抽屜上了一個四位數號碼鎖。<br>雅雯在電話裡說：「阿公的抽屜密碼是王爺生，他怕忘記。」',answer:'0618',fail:t=>t>1?'王爺生——王爺的聖誕。廟裡應該寫在什麼地方。':'鎖沒有開。',
     ok(){f.cinna=1;persist();give('c27cinna');say('抽屜裡是阿公畫符的東西：黃符紙、毛筆，還有一個小木盒。<br>打開木盒，是一整盒朱紅色的硃砂。')}})}},
-  {id:'plaque',p:[0,231,269,325],f:[0,0,1,1],name:'牆上的紅榜',act(){say('牆上貼著一張紅紙大榜，毛筆寫的：<br>「鎮海宮　池府千歲　聖誕　<b>農曆六月十八日</b>　闔港平安」<br>底下密密麻麻是捐獻的名字。')}},
+  {id:'plaque',p:[0,231,269,325],f:[0,0,1,1],name:'牆上的紅榜',act(){say('牆上貼著一張紅紙大榜，毛筆寫的：<br>「鎮海宮　池府千歲　聖誕　<b>農曆六月十八日</b>　闔港平安」<br>底下密密麻麻是捐獻的名字。<br>紅榜旁邊掛著一塊黑底金字的廟誌，最後幾行寫著：<br>「……光緒年間，山屍為患……王爺降駕，命備<b>草蓆</b>、<b>黑狗血</b>、<b>米酒</b>，扛輦上山……屍<b>噬蓆</b>，潑之即止，以<b>轎槓</b>貫其心，焚之。」')}},
   {id:'sedan',p:[1300,331,231,350],f:[0,0,1,1],name:'神轎',act(){const f=F();
    if(f.pole)return say('神轎少了一支轎槓，靠在牆邊。');
    if((f.lian||0)<4)return say('王爺的神轎，紅漆金邊，轎頂插著令旗。<br>兩支硬木轎槓，磨得發亮。<br>傳說裡，最後是用轎槓刺進牠的心口。可是沒有王爺的話，你不敢動祂的轎。');
@@ -4699,6 +4750,7 @@ function bite28(){const f=F();
 
 CASEDEF.c28={id:'c28',name:'海棘獸',start:'harbor',ambience:'night',clock:'20:',jump:'assets/jumpscare_c28.jpg',behindFlag:'seaIn',
  voices:['……嘩……','……翻……','……燈……','……深……'],
+ npc:{'許船長':'assets/av_c28.jpg','老漁民':''},
  memo:'牠不是來找人的。牠是來找光的。——柯',
  mail:{id:'m28',order:28,from:'許文雄',av:'assets/av_c28.jpg',time:'19:20',subj:'我小弟的船失聯，船邊有一排刺',
   body:'所長您好：\n\n我是澎湖北海的討海人許文雄，駕一艘火船。\n\n昨暝我小弟許文德跟我姪仔，駕「金順發」出去罾丁香仔。半暝的時候，無線電裡我小弟喊：「船邊有物件！比船閣較長！背頂一排刺！」然後就無聲了。\n\n今仔日海巡找一工，找無。暗時伊彼台船的燈，閣有人看著佇外海一閃一閃。\n\n我知影所長在查這種代誌。我阿公講過，日本時代有一隻英國船，佇台灣海面看過一隻大物，背頂一排刺，船長閣有畫落來。\n\n今暗八點，我要出去找。請你跟我上船。\n\n船頂的規矩，我先講：吃魚不可翻面；船頂不可講「翻」；看著伊的背，燈千萬不可照過去。\n\n許文雄',att:'assets/case_28.jpg',attName:'海巡空拍_金順發.jpg'},
@@ -4747,9 +4799,9 @@ CASEDEF.c28={id:'c28',name:'海棘獸',start:'harbor',ambience:'night',clock:'20
   {id:'jsf',p:[1437,375,312,162],f:[0,0,1,1],name:'漂流的金順發',act(){say('不遠的海面上，金順發歪歪地漂著，船頭的燈一閃一閃，像快沒電。<br>甲板上沒有人。<br>魚艙的蓋子，從裡面被頂開了一條縫。')}},
   {id:'spines',p:[750,462,688,88],f:[0,0,1,1],name:'海面上的一排刺',direct:true,act(){if(ritOn())return ritualUse();say('兩艘船中間的海面，慢慢浮起一排黑色的刺，一根比一根高。<br>牠繞著金順發的燈光，一圈、一圈地游。')}},
   {id:'search',p:[375,162,100,100],f:[0,0,1,1],name:'探照燈',act(){const f=F();if(f.sw)return say('探照燈關著。');
-   choiceBox({title:'探照燈',desc:'船頂的探照燈還開著，光圈照在船頭前面的海上。<br>那排刺就在光圈外面一點點的地方。',opts:[
-    {t:'把探照燈轉過去，看清楚牠',fn(){closeOv();bad28('光圈掃過去，照在那排刺上——<br>整片海突然鼓了起來。<br>一個比船還大的背脊破水而出，水牆整面倒在甲板上，你被沖到船尾。<br>許船長說過：看到牠的背，燈不可照過去。')}},
-    {t:'把探照燈關掉',fn(){closeOv();f.sw=1;persist();say('你伸手把探照燈關了。<br>四周一下子黑了，只剩船頭那一排集魚燈。<br>那排刺停了一下，然後慢慢朝你們這邊轉過來。')}}]})}},
+   trialHold({title:'探照燈',desc:'船頂的探照燈還開著，握把在你手上。<br>船一晃，光圈就往那排刺滑過去——',btn:'按住・握穩探照燈',secs:5,during:'你雙手死命扣住握把，跟著船身的搖晃往反方向扳。<br>光圈在那排刺旁邊一點點的地方晃……',
+    ok(){f.sw=1;persist();say('浪過去了。你趁船身一平，把探照燈的開關一扳——<br>四周一下子黑了，只剩船頭那一排集魚燈。<br>那排刺停了一下，然後慢慢朝你們這邊轉過來。')},
+    fail(){bad28('你的手一鬆，光圈整個掃過去，照在那排刺上——<br>整片海突然鼓了起來。<br>一個比船還大的背脊破水而出，水牆整面倒在甲板上，你被沖到船尾。<br>許船長說過：看到牠的背，燈不可照過去。')}})}},
   {id:'lamps',p:[112,275,637,175],f:[0,0,1,1],name:'船頭的集魚燈',direct:true,act(){if(ritOn())return ritualUse();say('船頭一排集魚燈亮得刺眼。')}},
   {id:'back',p:[0,375,125,187],f:[0,0,1,1],name:'船尾',act(){say('船尾的海是黑的。<br>現在不能走，金順發還在那裡。')}}
  ]}}, enter(id){
@@ -4810,11 +4862,11 @@ const CASES=[
  {id:'c20',no:'20',title:'蟾蜍山',place:'台北・公館',type:'玄怪・精怪',threat:3,legend:'傳說從前有一隻蟾蜍精，噴毒害死莊稼牲畜，還會吞人。呂洞賓站在南邊景美的山頭上隔空跟牠鬥法，留下了一個腳印（今仙跡岩），蟾蜍精被收服，化成了公館後面這座山。也有劉海仙翁收服、國姓爺開砲的說法。'},
  {id:'c21',no:'21',title:'鯉魚山',place:'台東・台東市',type:'玄怪・精怪',threat:3,legend:'傳說太平洋裡住著一公一母兩條鯉魚精，天黑就上岸作怪，台東平原的山貓精一見就追；這些妖精只要見到太陽，就會變成石頭。有一天天快亮，母鯉魚來不及逃回海裡，和山貓精一起被太陽照成了石頭，一艘外國船經過，挖走了山上兩顆發亮的寶石——正是她的眼睛。她從此成了鯉魚山，山貓成了北邊的貓山，逃回海裡的公鯉魚回頭時被照到，一說變成了綠島。'},
  {id:'c22',no:'22',title:'鬼母穴',place:'台中・后里',type:'靈異・鬼母',threat:3,legend:'后里貓仔坑山邊有一座清代古墓，地方上叫它「鬼母穴」。傳說有個女人每天到肉攤賒買豬肉，都說錢記在夫家帳上；肉販去夫家收帳，才知道那個懷孕的媳婦幾個月前就過世了。跟到墓前，她說「時辰未到」，眾人仍把墳挖開——她面貌如生，身邊多了一個剛出生的孩子，可是母子都沒能活過來。'},
- {id:'c23',no:'23',title:'虎姑婆',place:'苗栗・山腳三合院',type:'玄怪・虎精',threat:3,legend:'台灣人小時候幾乎都聽過的故事：山上的老虎精化成老婆婆，半夜敲門，自稱孩子們的姑婆；進了門，半夜傳出咔滋咔滋的聲音，說是在吃土豆。姊姊藉口放尿脫身，爬上屋外的大樹，騙她燒一鍋熱油，叫她張嘴——熱油倒下，老虎精才逃回山裡。'},
- {id:'c24',no:'24',title:'魔神仔',place:'新北・新店屈尺',type:'玄怪・山精',threat:3,legend:'山精水怪，矮矮小小，會變化、會捉弄人。被牠牽走的人常在樹頂或山洞裡被找到，嘴裡塞滿牛糞、草蜢，卻以為吃的是山珍海味。老一輩說，找人要敲鑼、放鞭炮，大聲叫他的名字，叫到他應。'},
+ {id:'c23',no:'23',title:'虎姑婆',place:'苗栗・山腳三合院',type:'玄怪・虎精',threat:3,legend:'台灣人小時候幾乎都聽過的故事：山上的老虎精化成老婆婆，半夜敲門，自稱孩子們的姑婆；進了門，半夜傳出咔滋咔滋的聲音，說是在吃土豆。最後是姊姊想了辦法，天亮前把老虎精趕回了山裡。'},
+ {id:'c24',no:'24',title:'魔神仔',place:'新北・新店屈尺',type:'玄怪・山精',threat:3,legend:'山精水怪，矮矮小小，會變化、會捉弄人。被牠牽走的人常在樹頂或山洞裡被找到，嘴裡塞滿牛糞、草蜢，卻以為吃的是山珍海味。'},
  {id:'c25',no:'25',title:'竹篙鬼',place:'台北・川端橋（今中正橋）',type:'玄怪・妖怪',threat:4,legend:'日治時期《民俗台灣》（1944）記載：台北川端橋（今中正橋）旁的竹林裡住著「竹篙鬼」。有人要穿過竹林時，竹子會彎下來擋路；若硬要跨過去，竹子會突然彈起，把人吊到半空中，輕則受傷，重則喪命。只要停下腳步，竹子就會自己立直。'},
  {id:'c26',no:'26',title:'樹王公',place:'高雄・大樹',type:'神靈・樹神',threat:2,legend:'台灣鄉間的老樹常與小廟共存，有茄苳王公廟、榕王公廟，有的只在樹頭圍一圈紅布。以前孩子體弱多病，父母會請老樹公收做「契子」，戴上「絭」，每年中秋或樹神生日回來拜拜、換絭。認了契父，就是一輩子的事。'},
- {id:'c27',no:'27',title:'三王山殭屍',place:'南台灣・某漁村',type:'靈異・殭屍',threat:4,legend:'清末，南台灣某漁村旁的三座山被當成風水寶地，墳越葬越多，人稱「三王山」。後來村人接連在夜裡失蹤，背有抓痕、頸上兩個洞、滿臉發黑。牠遠看像普通人，走路僵直，跟人對上眼就撲過去；天一亮便退回山上。最後是王爺降駕，用草蓆、黑狗血、米酒和神轎的轎槓收服。'},
+ {id:'c27',no:'27',title:'三王山殭屍',place:'南台灣・某漁村',type:'靈異・殭屍',threat:4,legend:'清末，南台灣某漁村旁的三座山被當成風水寶地，墳越葬越多，人稱「三王山」。後來村人接連在夜裡失蹤，背有抓痕、頸上兩個洞、滿臉發黑。牠遠看像普通人，走路僵直，跟人對上眼就撲過去；天一亮便退回山上。最後是靠村裡的王爺才收服。'},
  {id:'c28',no:'28',title:'海棘獸',place:'台灣近海・澎湖北海',type:'玄怪・海獸',threat:3,legend:'明治四十二年（1909）三月五日《東京朝日新聞》報導：英國汽船「蘇丹號」三月三日晚上八點左右行經台灣近海，船上眾人看見海面上一隻巨獸，高約十五呎、長約兩百呎，背上一排棘刺；船長親手畫下了牠。'}
 ];
 /* 合併各案資料 */
