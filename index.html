@@ -989,6 +989,12 @@ body.ending #hs .leak,body.ending #hs .selflit{display:none!important}
 .gw30{display:block;margin:0 auto 6px;max-height:200px;opacity:.85;filter:drop-shadow(0 0 12px #9cf3)}
 .coin30 .tbar{height:6px;background:#2a221a;border-radius:3px;overflow:hidden;margin:10px 0}
 .coin30 .tbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7a5a2a,#e0b86a)}
+/* 名稱緊貼在亮點下方，不再掛在熱點框的最底端（大物件時會離圈圈很遠） */
+.hs:not(.nav) .tg{top:50%;transform:translate(-50%,12px)}
+.hs.lt:not(.nav) .tg{transform:translate(-50%,calc(-100% - 12px))}
+.sb .bat.low .bb i{background:#ff3b30}
+.sb .bat.chg .bb i{background:#34c759}
+.sb .bat .bb em svg{width:6px;height:9px;fill:currentColor;margin-right:1px}
 
 </style>
 </head>
@@ -1349,10 +1355,13 @@ function openPhone(tab){phoneOpen=true;phoneTab=tab||phoneTab;$('#phoneLayer').c
 function closePhone(){phoneOpen=false;if(typeof MAILFOCUS!=="undefined")MAILFOCUS=null;if(!playing)talkedThisOpen=false;$('#phoneLayer').classList.remove('on')}
 {let dbg=false;const L=$('#phoneLayer');L.addEventListener('pointerdown',e=>{dbg=e.target===L});L.addEventListener('click',e=>{if(dbg&&e.target===L&&!playing)closePhone();dbg=false})}
 $('#phoneX').onclick=closePhone;$('#phoneBtn').onclick=()=>openPhone();
-function sbar(){const t=sbarTime(),b=G?31:64,bars=G?2:3;
+/* 電量跟玩家自己的手機同步（瀏覽器支援 Battery API 時；iPhone Safari 不支援，就用劇情預設值） */
+const BAT={lvl:null,chg:false};
+try{navigator.getBattery&&navigator.getBattery().then(b=>{const up=()=>{BAT.lvl=Math.round(b.level*100);BAT.chg=b.charging;if(phoneOpen&&$('#scrn'))renderPhone()};up();b.addEventListener('levelchange',up);b.addEventListener('chargingchange',up)}).catch(()=>{})}catch(e){}
+function sbar(){const t=sbarTime(),b=BAT.lvl!=null?BAT.lvl:(G?31:64),bars=G?2:3;
 const sig=`<svg class="sig" viewBox="0 0 18 12">${[0,1,2,3].map(i=>`<rect x="${i*4.8}" y="${9-i*3}" width="3.2" height="${3+i*3}" rx="1" ${i<bars?'':'opacity=".3"'}/>`).join('')}</svg>`;
 const wifi=`<svg class="wf" viewBox="0 0 16 12"><path d="M8 11.6 5.6 9.2a3.4 3.4 0 0 1 4.8 0z"/><path d="M3.8 7.4a6 6 0 0 1 8.4 0l-1.2 1.2a4.3 4.3 0 0 0-6 0z" ${G?'opacity=".3"':''}/><path d="M1.6 5.2a9.1 9.1 0 0 1 12.8 0l-1.2 1.2a7.4 7.4 0 0 0-10.4 0z" ${G?'opacity=".3"':''}/></svg>`;
-const bat=`<span class="bat"><span class="bb"><i style="width:${b}%"></i><em>${b}</em></span><span class="bn"></span></span>`;
+const bat=`<span class="bat${BAT.chg?' chg':''}${b<=20&&!BAT.chg?' low':''}"><span class="bb"><i style="width:${b}%"></i><em>${BAT.chg?'<svg viewBox="0 0 8 12"><path d="M5 0 0 7h3l-1 5 6-7H5z"/></svg>':''}${b}</em></span><span class="bn"></span></span>`;
 return `<div class="sb"><span class="tm">${t}</span><div class="isl"></div><span class="ri">${sig}${wifi}${bat}</span></div>`}
 const avHtml=(src,ch,size)=>`<div class="av" style="background-color:#4a3a2e;${src?`background-image:url(${src});`:''}${size?`width:${size}px;height:${size}px;`:''}">${src?'':ch||''}</div>`;
 const IC={
@@ -1472,7 +1481,7 @@ addEventListener('keydown',e=>{if(!G||MODE!=='pano')return;if(e.key==='ArrowLeft
 
 
 const NAVSVG='<img src="assets/ui_navchalk.webp" alt="">';
-function rebuildHS(){if(!G)return;const sc=SCENES[G.scene];const box=$('#hs');box.innerHTML='';sc.hs.filter(h=>!h.when||h.when()).forEach(h=>{const el=document.createElement('div');el.className='hs'+(h.nav||h.navLike?' nav':'');el._h=h;el.innerHTML=`<div class="gl">${h.nav||h.navLike?NAVSVG:''}</div><div class="tg">${h.name}</div>`;box.appendChild(el);if(h.glow){const sl=document.createElement('i');sl.className='selflit';sl.style.setProperty('--gc',h.glow.c);box.insertBefore(sl,box.firstChild);el._lit=sl;const lk=document.createElement('i');lk.className='leak';lk.style.setProperty('--gc',h.glow.c);box.appendChild(lk);el._leak=lk}})}
+function rebuildHS(){if(!G)return;const sc=SCENES[G.scene];const box=$('#hs');box.innerHTML='';sc.hs.filter(h=>!h.when||h.when()).forEach(h=>{const el=document.createElement('div');el.className='hs'+(h.nav||h.navLike?' nav':'')+(h.lab==='top'?' lt':'');el._h=h;el.innerHTML=`<div class="gl">${h.nav||h.navLike?NAVSVG:''}</div><div class="tg">${h.name}</div>`;box.appendChild(el);if(h.glow){const sl=document.createElement('i');sl.className='selflit';sl.style.setProperty('--gc',h.glow.c);box.insertBefore(sl,box.firstChild);el._lit=sl;const lk=document.createElement('i');lk.className='leak';lk.style.setProperty('--gc',h.glow.c);box.appendChild(lk);el._leak=lk}})}
 /* 場景會隨機關改變：鎖打開、箱子打開後，換成「打開後」的圖 */
 function scSrc(sc){const a=(sc.alt||[]).find(x=>{try{return x.when()}catch(e){return false}});return{pano:(a&&a.pano)||sc.pano,img:(a&&a.img)||sc.img}}
 let SC_SRC=null;
@@ -3973,7 +3982,7 @@ CASEDEF.c21={id:'c21',name:'鯉魚山',start:'gate',ambience:'wind',clock:'04:',
  sea:{name:'海濱公園堤防',pano:'assets/pano_c21_sea.jpg',start:[.55,.5],shadow:[100,490,18,50],hs:[
   {id:'island',p:[900,440,320,80],f:[0,0,1,1],name:'海上的島影',act(){flash21()}},
   {id:'note',p:[1700,460,90,90],f:[0,0,1,1],name:'鐵門上的字條',act(){if(!F().note){F().note=1;give('c21note');say('倉庫鐵門上貼著一張被海風吹皺的字條。<br>佩珊說：「這是阿公的字。」<br>你把它撕了下來。')}else say('鐵門上只剩一塊膠帶的痕跡。')}},
-  {id:'shed',p:[1587,312,250,413],f:[0,0,1,1],name:'阿公的倉庫',act(){if(F().shed){if(!F().floats){F().floats=1;give('c21floats');return say('倉庫裡堆滿漁網和浮標，空氣裡都是曬乾的海的味道。<br>最裡面的木架上，放著兩顆深綠色的玻璃浮球，外面包著麻繩網。<br>對著光看，裡面空空的，像兩顆眼珠。你把它們抱了出來。')}return say('倉庫裡的漁網，都還是阿公收的樣子。')}
+  {id:'shed',p:[1587,250,250,300],f:[0,0,1,1],name:'阿公的倉庫',act(){if(F().shed){if(!F().floats){F().floats=1;give('c21floats');return say('倉庫裡堆滿漁網和浮標，空氣裡都是曬乾的海的味道。<br>最裡面的木架上，放著兩顆深綠色的玻璃浮球，外面包著麻繩網。<br>對著光看，裡面空空的，像兩顆眼珠。你把它們抱了出來。')}return say('倉庫裡的漁網，都還是阿公收的樣子。')}
    digitLock({title:'阿公的倉庫',desc:'生鏽的鐵門上，掛著一個四位數的號碼鎖。',answer:'2143',fail:t=>t>1?'阿公的字條：海上綠島那一點燈，閃幾下，就撥幾號。到堤防邊看著那一點燈數。':'鎖沒有開。',
     ok(){F().shed=1;persist();AU.creak();say('鎖「喀」地彈開。<br>佩珊站在門口，眼眶紅了：「阿公每天出海前，都會在這裡站一下，看著綠島。」')}})}},
   {id:'nets',p:[1425,375,160,188],f:[0,0,1,1],name:'牆上的漁網',act(){say('外牆掛著舊漁網，網袋都空了。<br>以前，這裡面裝的是玻璃浮球。')}},
