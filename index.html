@@ -569,15 +569,6 @@ body.focusing .slot:not(.empty){box-shadow:inset 0 0 0 1px rgba(216,177,90,.6),0
 .stair6 .st{position:absolute;left:6%;right:6%;bottom:22%;text-align:center;font:16px/1.8 var(--serif);color:#e8dcc4;text-shadow:0 2px 6px #000}
 .stair6 .bamctl{position:absolute;left:0;right:0;bottom:2%;display:flex;justify-content:center;flex-wrap:wrap}
 /* ===== C10 拓印 ===== */
-.rub10{width:min(94vw,560px);text-align:center;color:#e8dcc4}
-.rub10 h2{font:900 22px var(--serif);letter-spacing:.2em;margin:0 0 8px}
-.rub10 .d{font:14px/1.8 var(--serif);color:#cbbfa9}
-.rub10 .sheet{position:relative;width:100%;aspect-ratio:4/3;background:repeating-linear-gradient(80deg,rgba(255,255,255,.05) 0 2px,transparent 2px 5px),linear-gradient(135deg,#77746e,#5f5c57);box-shadow:0 20px 50px #000;margin-top:10px;cursor:crosshair;touch-action:none}
-.rub10 .under{position:absolute;inset:14% 10%;text-align:left;font:700 clamp(16px,4vw,24px)/2 var(--serif);color:#2a2a2a;background:repeating-linear-gradient(35deg,#7d7d7d 0 2px,#9a9a9a 2px 4px);-webkit-background-clip:text;background-clip:text}
-.rub10 .under{color:#ece6d8;text-shadow:0 0 2px rgba(255,255,255,.4)}
-.rub10 canvas{position:absolute;inset:0;width:100%;height:100%}
-.rub10 .over{position:absolute;inset:14% 10%;text-align:left;font:clamp(16px,4vw,24px)/2 var(--hand);color:#1d3b8a;pointer-events:none;opacity:.85;mix-blend-mode:multiply}
-.rub10 .cap2{min-height:3.4em;margin-top:10px;font:15px/1.8 var(--serif)}
 /* 紙張下緣：改用不規則撕痕遮罩（每張位置隨機），取代鋸齒 */
 .paper .tear{display:none}
 .paper{--tx:0%;box-shadow:inset 0 0 80px rgba(80,45,10,.55);padding-bottom:58px;
@@ -692,14 +683,6 @@ body.focusing .slot:not(.empty){box-shadow:inset 0 0 0 1px rgba(216,177,90,.6),0
 @media (max-aspect-ratio:3/4){.stair6{aspect-ratio:3/4.4}.stair6 .st{bottom:30%;font-size:15px}.stair6 .bamctl{bottom:3%;gap:6px}}
 .bamboo .prog{top:14px;font:15px var(--hand);letter-spacing:.2em;color:rgba(225,215,190,.8);text-shadow:0 1px 6px #000}
 /* 病歷拓印：真的病歷夾照片，鉛筆塗過的地方浮出壓痕 */
-.rub10{width:min(94vw,440px,52vh*.75)}
-.rub10 .sheet{aspect-ratio:760/1013;background:url(assets/ui_c10_chart.jpg) center/100% 100%;box-shadow:0 20px 50px #000}
-.rub10 .under{inset:0;background:none;-webkit-background-clip:border-box;background-clip:border-box;text-shadow:none}
-.rub10 .under:before{content:"";position:absolute;left:6%;right:5%;top:9%;bottom:6%;background:repeating-linear-gradient(28deg,rgba(60,60,64,.55) 0 1px,rgba(90,90,96,.35) 1px 3px);mix-blend-mode:multiply}
-.rub10 .under i,.rub10 .over i{position:absolute;font-style:normal;white-space:nowrap}
-.rub10 .under i{font:600 clamp(11px,3.3vw,17px) var(--hand);color:rgba(235,232,222,.8);filter:blur(.3px);text-shadow:0 1px 0 rgba(255,255,255,.25)}
-.rub10 .over{inset:0;opacity:1}
-.rub10 .over i{font:clamp(13px,3.8vw,20px) var(--hand);color:#22408f;opacity:.85;transform:rotate(-2deg)}
 /* 出口永遠看得到：沒照到時是淡淡的粉筆痕，照到才亮起來 */
 .hs.nav:not(.lit) .gl{opacity:.38;animation:none}
 .hs.nav:not(.lit) .tg{opacity:.45}
@@ -5808,7 +5791,417 @@ CASEDEF.c35={id:'c35',name:'蛇郎君',start:'kitchen',ambience:'night',clock:'2
 }
 CASEDEF.c35.pin='千萬不要：趕後院的鳥；拉井水時往井裡看；把阿嬤的粿分給來討的人。';
 
-const CASE_ASSETS={"c01": ["assets/av_lin.jpg", "assets/doc_contract.webp", "assets/doc_diary1.webp", "assets/doc_diary2.webp", "assets/doc_diary3.webp", "assets/ghost_c01.png", "assets/ghost_c01_well.jpg", "assets/jumpscare_c01.jpg", "assets/pano_courtyard.jpg", "assets/pano_courtyard_open.jpg", "assets/pano_hall.jpg", "assets/pano_hall_open.jpg", "assets/pano_room.jpg", "assets/pano_room_open.jpg", "assets/phone_frame2.jpg", "assets/scene_courtyard.jpg", "assets/scene_hall.jpg", "assets/scene_room.jpg", "assets/scene_well.jpg", "assets/ui_phone_cracked_ov.png"], "c02": ["assets/av_c02.jpg", "assets/ghost_c02.png", "assets/jumpscare_c02.jpg", "assets/pano_c02_fork.jpg", "assets/pano_c02_rock.jpg", "assets/pano_c02_trail.jpg", "assets/pano_c02_trail_open.jpg", "assets/ui_tv.webp", "assets/vhs_c02_1.jpg", "assets/vhs_c02_2.jpg"], "c03": ["assets/att_c03_money.jpg", "assets/av_c03.jpg", "assets/doc_c03iou.webp", "assets/doc_c03letter.webp", "assets/docb_c03money.webp", "assets/ghost_c03.png", "assets/jumpscare_c03.jpg", "assets/pano_c03_dock.jpg", "assets/pano_c03_house.jpg", "assets/pano_c03_house_open.jpg", "assets/pano_c03_stall.jpg"], "c04": ["assets/av_c04.jpg", "assets/case_04.jpg", "assets/doc_c04lot.webp", "assets/doc_c04page.webp", "assets/ghost_c04.png", "assets/jumpscare_c04.jpg", "assets/pano_c04_house.jpg", "assets/pano_c04_house_open.jpg", "assets/pano_c04_room.jpg", "assets/pano_c04_shrine.jpg", "assets/pano_c04_shrine_open.jpg", "assets/pano_c04_temple.jpg", "assets/ui_c04_pins.jpg"], "c05": ["assets/av_c05.jpg", "assets/case_05.jpg", "assets/doc_c05log.webp", "assets/docb_c05note.webp", "assets/ghost_c05.png", "assets/jumpscare_c05.jpg", "assets/pano_c05_cab.jpg", "assets/pano_c05_hall.jpg", "assets/pano_c05_mouth.jpg", "assets/pano_c05_tunnel.jpg", "assets/ui_c05_radio.png"], "c06": ["assets/av_c06.jpg", "assets/case_06.jpg", "assets/doc_c06card.webp", "assets/doc_c06letter.webp", "assets/doc_c06memo.webp", "assets/docb_c06card.webp", "assets/ghost_c06.png", "assets/jumpscare_c06.jpg", "assets/pano_c06_bridge.jpg", "assets/pano_c06_bridge_open.jpg", "assets/pano_c06_dorm.jpg", "assets/pano_c06_grove.jpg", "assets/scene_c06_bridge.jpg"], "c07": ["assets/av_c07.jpg", "assets/case_07.jpg", "assets/doc_c07photo.webp", "assets/ghost_c07.png", "assets/jumpscare_c07.jpg", "assets/pano_c07_cliff.jpg", "assets/pano_c07_lodge.jpg", "assets/pano_c07_lodge_open.jpg", "assets/pano_c07_slope.jpg", "assets/scene_c07_fog.jpg"], "c08": ["assets/av_c08.jpg", "assets/case_08.jpg", "assets/doc_c08diary.webp", "assets/ghost_c08.png", "assets/jumpscare_c08.jpg", "assets/pano_c08_hall.jpg", "assets/pano_c08_hall_open.jpg", "assets/pano_c08_room.jpg", "assets/pano_c08_room_open.jpg", "assets/pano_c08_yard.jpg", "assets/ui_c08_chair.jpg"], "c09": ["assets/av_c09.jpg", "assets/case_09.jpg", "assets/doc_c09env.webp", "assets/doc_c09letter.webp", "assets/doc_c09page.webp", "assets/ghost_c09.png", "assets/item_c09jiao_lg.webp", "assets/jumpscare_c09.jpg", "assets/pano_c09_home.jpg", "assets/pano_c09_home_open.jpg", "assets/pano_c09_road.jpg", "assets/pano_c09_temple.jpg"], "c10": ["assets/av_c10.jpg", "assets/case_10.jpg", "assets/doc_c10phone.webp", "assets/ghost_c10.png", "assets/jumpscare_c10.jpg", "assets/pano_c10_hall.jpg", "assets/pano_c10_room.jpg", "assets/pano_c10_stair.jpg", "assets/pano_c10_store.jpg", "assets/ui_c10_board.jpg", "assets/ui_c10_dish.png"], "c11": ["assets/av_c11.jpg", "assets/case_11.jpg", "assets/doc_c11log.webp", "assets/doc_c11note.webp", "assets/ghost_c11.png", "assets/jumpscare_c11.jpg", "assets/pano_c11_kitchen.jpg", "assets/pano_c11_market.jpg", "assets/pano_c11_market_open.jpg", "assets/pano_c11_pond.jpg"], "c12": ["assets/av_c12.jpg", "assets/case_12.jpg", "assets/doc_c12list.webp", "assets/ghost_c12.png", "assets/jumpscare_c12.jpg", "assets/pano_c12_ditch.jpg", "assets/pano_c12_dorm.jpg", "assets/pano_c12_stage.jpg", "assets/pano_c12_stage_lit.jpg"], "c13": ["assets/av_c13.jpg", "assets/case_13.jpg", "assets/ghost_c13.png", "assets/jumpscare_c13.jpg", "assets/pano_c13_cave.jpg", "assets/pano_c13_cliff.jpg", "assets/pano_c13_ridge.jpg", "assets/pano_c13_trail.jpg", "assets/ui_c13_valve.jpg", "assets/ui_c13_wheel.png"], "c14": ["assets/av_c14.jpg", "assets/case_14.jpg", "assets/doc_c14note.webp", "assets/doc_c14rub.webp", "assets/ghost_c14.png", "assets/jumpscare_c14.jpg", "assets/pano_c14_hut.jpg", "assets/pano_c14_pass.jpg", "assets/pano_c14_slope.jpg", "assets/pano_c14_trail.jpg", "assets/ui_c14_rub.jpg", "assets/ui_c14_tiger.jpg"], "c15": ["assets/av_c15.jpg", "assets/case_15.jpg", "assets/doc_c15id.webp", "assets/doc_c15roster.webp", "assets/docb_c15id.webp", "assets/ghost_c15.png", "assets/jumpscare_c15.jpg", "assets/pano_c15_b4.jpg", "assets/pano_c15_b4_open.jpg", "assets/pano_c15_lift.jpg", "assets/pano_c15_lift_b4.jpg", "assets/pano_c15_lobby.jpg", "assets/pano_c15_lobby_open.jpg"], "c16": ["assets/av_c16.jpg", "assets/case_16.jpg", "assets/doc_c16book.webp", "assets/doc_c16card.webp", "assets/docb_c16book.webp", "assets/docb_c16card.webp", "assets/ghost_c16.png", "assets/jumpscare_c16.jpg", "assets/pano_c16_lake.jpg", "assets/pano_c16_pavi.jpg", "assets/pano_c16_reading.jpg"], "c17": ["assets/av_c17.jpg", "assets/case_17.jpg", "assets/doc_c17book.webp", "assets/doc_c17manual.webp", "assets/ghost_c17.png", "assets/jumpscare_c17.jpg", "assets/monster_c17.jpg", "assets/pano_c17_kiln.jpg", "assets/pano_c17_summit.jpg", "assets/pano_c17_summit_clear.jpg", "assets/pano_c17_tunnel.jpg", "assets/pano_c17_tunnel_open.jpg", "assets/ui_c17_quad.png", "assets/ui_hand_m.png"], "c18": ["assets/av_c18.jpg", "assets/case_18.jpg", "assets/doc_c18nl.webp", "assets/ghost_c18.png", "assets/jumpscare_c18.jpg", "assets/pano_c18_channel.jpg", "assets/pano_c18_channel_1.jpg", "assets/pano_c18_channel_2.jpg", "assets/pano_c18_temple.jpg", "assets/pano_c18_tree.jpg", "assets/pano_c18_tree_cut.jpg"], "c19": ["assets/av_c19.jpg", "assets/case_19.jpg", "assets/doc_c19photo.webp", "assets/docb_c19photo.webp", "assets/ghost_c19.png", "assets/jumpscare_c19.jpg", "assets/pano_c19_head.jpg", "assets/pano_c19_pier.jpg", "assets/pano_c19_tunnel.jpg"], "c20": ["assets/av_c20.jpg", "assets/case_20.jpg", "assets/doc_c20log.webp", "assets/ghost_c20.png", "assets/jumpscare_c20.jpg", "assets/pano_c20_alley.jpg", "assets/pano_c20_house.jpg", "assets/pano_c20_station.jpg", "assets/pano_c20_summit.jpg", "assets/ui_c20_baro.jpg", "assets/ui_c20_eye.jpg", "assets/ui_c20_needle.png"], "c21": ["assets/av_c21.jpg", "assets/case_21.jpg", "assets/doc_c21note.webp", "assets/doc_c21phone.webp", "assets/ghost_c21.webp", "assets/item_c21fish_lg.webp", "assets/jumpscare_c21.jpg", "assets/pano_c21_gate.jpg", "assets/pano_c21_peak.jpg", "assets/pano_c21_rail.jpg", "assets/pano_c21_sea.jpg", "assets/ui_c21_cat.jpg"], "c22": ["assets/av_c22.jpg", "assets/case_22.jpg", "assets/doc_c22book.webp", "assets/doc_c22card.webp", "assets/ghost_c22.webp", "assets/item_c22pork_lg.webp", "assets/jumpscare_c22.jpg", "assets/pano_c22_grave.jpg", "assets/pano_c22_house.jpg", "assets/pano_c22_market.jpg", "assets/pano_c22_path.jpg", "assets/ui_c22_beam.webp", "assets/ui_c22_poise.webp", "assets/ui_c22_shoes.jpg"], "c23": ["assets/av_c23.jpg", "assets/case_23.jpg", "assets/doc_c23photo.webp", "assets/docb_c23photo.webp", "assets/ghost_c23.webp", "assets/jumpscare_c23.jpg", "assets/pano_c23_kitchen.jpg", "assets/pano_c23_room.jpg", "assets/pano_c23_tree.jpg", "assets/pano_c23_yard.jpg", "assets/ui_c23_pot.jpg"], "c24": ["assets/av_c24.jpg", "assets/case_24.jpg", "assets/doc_c24roster.webp", "assets/ghost_c24.webp", "assets/jumpscare_c24.jpg", "assets/pano_c24_forest.jpg", "assets/pano_c24_hut.jpg", "assets/pano_c24_path.jpg", "assets/pano_c24_tree.jpg"], "c25": ["assets/av_c25.jpg", "assets/case_25.jpg", "assets/doc_c25ticket.webp", "assets/docb_c25ticket.webp", "assets/fx_c25_bamboo.png", "assets/ghost_c25.png", "assets/jumpscare_c25.jpg", "assets/pano_c25_bridge.jpg", "assets/pano_c25_grove.jpg", "assets/pano_c25_well.jpg", "assets/scene_c25_path.jpg", "assets/ui_watchface.png"], "c26": ["assets/av_c26.jpg", "assets/case_26.jpg", "assets/doc_c26deed.webp", "assets/doc_c26note.webp", "assets/ghost_c26.webp", "assets/jumpscare_c26.jpg", "assets/npc_c26_axiong.jpg", "assets/pano_c26_house.jpg", "assets/pano_c26_night.jpg", "assets/pano_c26_office.jpg", "assets/pano_c26_shrine.jpg", "assets/ui_c26_amulets.jpg"], "c27": ["assets/av_c27.jpg", "assets/case_27.jpg", "assets/doc_c27notice.webp", "assets/ghost_c27.webp", "assets/jumpscare_c27.jpg", "assets/pano_c27_grave.jpg", "assets/pano_c27_temple.jpg", "assets/pano_c27_top.jpg", "assets/pano_c27_village.jpg", "assets/ui_c27_tray.jpg"], "c28": ["assets/av_c28.jpg", "assets/case_28.jpg", "assets/doc_c28clip.webp", "assets/ghost_c28.webp", "assets/jumpscare_c28.jpg", "assets/npc_c28_fisher.jpg", "assets/pano_c28_cabin.jpg", "assets/pano_c28_deck.jpg", "assets/pano_c28_harbor.jpg", "assets/pano_c28_sea.jpg", "assets/ui_c28_far.jpg", "assets/ui_c28_light.webp"], "c29": ["assets/av_c29.jpg", "assets/case_29.jpg", "assets/doc_c29news.webp", "assets/doc_c29note.webp", "assets/ghost_c29.webp", "assets/jumpscare_c29.jpg", "assets/pano_c29_back.jpg", "assets/pano_c29_grave.jpg", "assets/pano_c29_shop.jpg", "assets/pano_c29_street.jpg", "assets/ui_c29_shadow.webp", "assets/ui_c29_wall.jpg"], "c30": ["assets/av_c30.jpg", "assets/case_30.jpg", "assets/doc_c30diary.webp", "assets/doc_c30letter.webp", "assets/doc_c30tele.webp", "assets/ghost_c30.webp", "assets/jumpscare_c30.jpg", "assets/pano_c30_bridge.jpg", "assets/pano_c30_cart.jpg", "assets/pano_c30_house.jpg"], "c31": ["assets/av_c31.jpg", "assets/case_31.jpg", "assets/doc_c31log.webp", "assets/doc_c31note.webp", "assets/doc_c31zhi.webp", "assets/ghost_c31.webp", "assets/jumpscare_c31.jpg", "assets/npc_c31_feng.jpg", "assets/pano_c31_light.jpg", "assets/pano_c31_minsu.jpg", "assets/pano_c31_tomb.jpg"], "c32": ["assets/av_c32.jpg", "assets/case_32.jpg", "assets/doc_c32photo.webp", "assets/ghost_c32.webp", "assets/jumpscare_c32.jpg", "assets/npc_c32_long.jpg", "assets/npc_c32_shui.jpg", "assets/pano_c32_alley.jpg", "assets/pano_c32_gate.jpg", "assets/pano_c32_temple.jpg", "assets/pano_c32_yard.jpg"], "c33": ["assets/av_c33.jpg", "assets/case_33.jpg", "assets/doc_c33note.webp", "assets/ghost_c33.webp", "assets/jumpscare_c33.jpg", "assets/npc_c33_fu.jpg", "assets/pano_c33_cabin.jpg", "assets/pano_c33_deck.jpg", "assets/pano_c33_port.jpg", "assets/pano_c33_temple.jpg"], "c34": ["assets/av_c34.jpg", "assets/case_34.jpg", "assets/doc_c34letter.webp", "assets/doc_c34note.webp", "assets/ghost_c34.webp", "assets/jumpscare_c34.jpg", "assets/pano_c34_avenue.jpg", "assets/pano_c34_class.jpg", "assets/pano_c34_path.jpg", "assets/ui_watchface.png"], "c35": ["assets/av_c35.jpg", "assets/case_35.jpg", "assets/doc_c35note.webp", "assets/ghost_c35.webp", "assets/jumpscare_c35.jpg", "assets/npc_c35_cai.jpg", "assets/pano_c35_hall.jpg", "assets/pano_c35_kitchen.jpg", "assets/pano_c35_yard.jpg"], "_ui": ["assets/ui_burn.png", "assets/ui_c10_chart.jpg", "assets/ui_clip.png", "assets/ui_clockface.png", "assets/ui_cork.jpg", "assets/ui_fu.png", "assets/ui_hand_h.png", "assets/ui_hand_m.png", "assets/ui_handprint.webp", "assets/ui_incense.png", "assets/ui_incense_v.png", "assets/ui_inkmask.png", "assets/ui_latch.png", "assets/ui_lock.png", "assets/ui_logo.png", "assets/ui_navchalk.webp", "assets/ui_nbicon.png", "assets/ui_notebook.webp", "assets/ui_paper.jpg", "assets/ui_phone_frame.png", "assets/ui_phone_frame2.png", "assets/ui_phoneicon.png", "assets/ui_pin.png", "assets/ui_plaque.png", "assets/ui_seal_open.png", "assets/ui_signboard.webp", "assets/ui_stamp.png", "assets/ui_talisman.png", "assets/ui_tape.png", "assets/ui_tear.png", "assets/ui_tear_rim.png", "assets/ui_tile.png"], "_hub": ["assets/av_ko.jpg", "assets/hub_office.jpg", "assets/pano_c21_sea.jpg", "assets/story_photo1994.jpg", "assets/title_bg.jpg", "assets/case_01.jpg", "assets/case_02.jpg", "assets/case_03.jpg", "assets/case_04.jpg", "assets/case_05.jpg", "assets/case_06.jpg", "assets/case_07.jpg", "assets/case_08.jpg", "assets/case_09.jpg", "assets/case_10.jpg", "assets/case_11.jpg", "assets/case_12.jpg", "assets/case_13.jpg", "assets/case_14.jpg", "assets/case_15.jpg", "assets/case_16.jpg", "assets/case_17.jpg", "assets/case_18.jpg", "assets/case_19.jpg", "assets/case_20.jpg", "assets/case_21.jpg", "assets/case_22.jpg", "assets/case_23.jpg", "assets/case_24.jpg", "assets/case_25.jpg", "assets/case_26.jpg", "assets/case_27.jpg", "assets/case_28.jpg", "assets/case_29.jpg", "assets/case_30.jpg", "assets/case_31.jpg", "assets/case_32.jpg", "assets/case_33.jpg", "assets/case_34.jpg", "assets/case_35.jpg", "assets/case_36.jpg", "assets/av_c02.jpg", "assets/av_c03.jpg", "assets/av_c04.jpg", "assets/av_c05.jpg", "assets/av_c06.jpg", "assets/av_c07.jpg", "assets/av_c08.jpg", "assets/av_c09.jpg", "assets/av_c10.jpg", "assets/av_c11.jpg", "assets/av_c12.jpg", "assets/av_c13.jpg", "assets/av_c14.jpg", "assets/av_c15.jpg", "assets/av_c16.jpg", "assets/av_c17.jpg", "assets/av_c18.jpg", "assets/av_c19.jpg", "assets/av_c20.jpg", "assets/av_c21.jpg", "assets/av_c22.jpg", "assets/av_c23.jpg", "assets/av_c24.jpg", "assets/av_c25.jpg", "assets/av_c26.jpg", "assets/av_c27.jpg", "assets/av_c28.jpg", "assets/av_c29.jpg", "assets/av_c30.jpg", "assets/av_c31.jpg", "assets/av_c32.jpg", "assets/av_c33.jpg", "assets/av_c34.jpg", "assets/av_c35.jpg", "assets/av_c36.jpg", "assets/av_ko.jpg", "assets/av_lin.jpg"]};
+/* ======================= CASE 36 北宜公路・招手的阿婆 ======================= */
+{
+const bad36=t=>{fear(18);provoke('quiet');AU.sting();say(t)};
+
+/* 阿婆的三個問題：不能說真話，也不能不理 */
+function ask36(){const f=F();
+ const Q=[
+  {q:'「少年仔，你真好心呢。<b>你欲去佗位？</b>」',o:[
+   {t:'「我欲去宜蘭，送菜去羅東。」',k:'bad',m:'她笑了：「羅東喔……阮知影矣。」<br>你的貨單，從儀表板上滑下去，掉到她的腳邊。'},
+   {t:'（不理她，假裝專心開車）',k:'bad',m:'車裡一下子變得好冷。<br>她不問了。她開始用手指，一下一下敲車窗。'},
+   {t:'「阿婆，我共你載到你欲去的所在。」',k:'ok',m:'她點點頭：「好、好。」'}]},
+  {q:'「<b>你叫啥物名？</b>」',o:[
+   {t:'（說出自己的全名）',k:'bad',m:'她把你的名字念了一遍，又一遍，很慢，像在記。<br>照後鏡裡，副駕駛座是空的——可是你聽得到她在念。'},
+   {t:'「阿婆，叫我司機就好。」',k:'ok',m:'她呵呵笑：「司機、司機……古早嘛攏按呢叫。」'},
+   {t:'（裝作沒聽到）',k:'bad',m:'她湊過來，在你耳邊又問了一次，比剛才大聲。<br>「你、叫、啥、物、名？」'}]},
+  {q:'「<b>你蹛佇佗位？</b>」',o:[
+   {t:'「阿婆，我蹛佇車頂，規工攏咧走。」',k:'ok',m:'她拍拍你的手背，手冰冰的：「辛苦喔，少年仔。」'},
+   {t:'（說出家裡的地址）',k:'bad',m:'她「嗯」了一聲，把地址念了出來，一字不差。<br>手機在口袋裡震了一下。是家裡的電話。'},
+   {t:'「妳問這要做什麼？」',k:'bad',m:'她不說話了。<br>擋風玻璃上，慢慢浮出一個手印，從外面。'}]}];
+ let i=0;const step=()=>{const c=Q[i];
+  choiceBox({title:'副駕駛座的阿婆',desc:'阿婆問：'+c.q,opts:c.o.map(o=>({t:o.t,dark:o.k==='bad'?1:0,fn(){closeOv();
+   if(o.k==='bad'){bad36(o.m+'<br>文彬大喊：「莫應伊——嘛莫無插伊！」');return}
+   say(o.m);i++;if(i<Q.length)setTimeout(step,900);else{f.ask=1;persist();setTimeout(()=>say('她不問了，雙手放在膝蓋上，看著前面。<br>「阮欲去阮的茶亭……少年仔，到位閣共我講。」'),900)}}}))})};
+ step()}
+
+/* 她靠過來看你：不要轉頭 */
+function look36(){const f=F();
+ trialStill({npc:'陳文彬',title:'彎道',desc:'貨車在霧裡一彎接一彎。<br>副駕駛座的阿婆慢慢靠過來，好像想看清楚你的臉。<br>文彬在後座低聲說：「目睭看路，頭莫越過去。」',secs:8,
+  lures:[{say:'她的呼吸噴在你的右耳上，冷冷的。',btn:'轉頭看她'},{say:'車內一片漆黑，儀表板的光照不到她那邊。<br>車頂燈的開關就在你手邊。',btn:'打開車內燈'},{say:'右邊的照後鏡裡，好像有一張臉，貼得很近。',btn:'看照後鏡'}],
+  ok(){f.look=1;persist();say('她坐回去了。<br>霧裡出現一塊路牌，貨車慢慢靠向路邊。')},
+  fail(){bad36('你轉過頭——<br>她的臉就在你面前，很近，近到看不出年紀。<br>她的眼睛是兩個黑洞，嘴角帶著笑：「少年仔，你生做真古錐……」<br>方向盤猛地往右一偏，護欄擦過車身，火花四濺。')}})}
+
+/* 哪一個彎：兩條線索＋假答案 */
+function curve36(){const f=F();
+ if(!f.tea||!f.altar)return say('霧裡有好幾個彎，每一個看起來都一樣。<br>阿婆要在哪一個彎下車？');
+ choiceBox({title:'哪一個彎？',desc:'阿婆說：「阮的茶亭……到位閣共我講。」<br>前面接連三個彎道。',opts:[
+  {t:'第一彎：反光鏡下堆著冥紙',fn(p){fearSoft(4);p.querySelector('#lh').innerHTML='阿婆搖頭：「毋是遮。阮茶亭邊有一間小廟。」'}},
+  {t:'第二彎：土地公廟旁一面反光鏡',fn(p){fearSoft(4);p.querySelector('#lh').innerHTML='阿婆看了看：「阮彼搭，有一欉老茶樹。」'}},
+  {t:'第三彎：土地公廟旁一欉老茶樹',fn(){closeOv();ritStep(1,'你把貨車停在第三彎。<br>霧散開一點，土地公廟旁邊，一棵老茶樹，樹下有一張倒在地上的竹桌。<br>阿婆的手，放在車門把上。',AU.bell)}}]})}
+
+CASEDEF.c36={id:'c36',name:'九彎十八拐',start:'cab',ambience:'wind',clock:'02:',jump:'assets/jumpscare_c36.jpg',behindFlag:'cabIn',
+ voices:['……少年仔……','……你欲去佗位……','……你叫啥物名……','……你蹛佇佗位……'],
+ npc:{'陳文彬':'assets/av_c36.jpg','文彬':'assets/av_c36.jpg','阿婆':'assets/npc_c36_po.jpg','茶亭阿伯':'assets/npc_c36_bo.jpg'},
+ memo:'對方是誰，不重要；你把自己交出去多少，才重要。——柯',
+ mail:{id:'m36',order:36,from:'陳文彬',av:'assets/av_c36.jpg',time:'03:05',subj:'北宜公路，連續三天載到同一個阿婆',
+  body:'所長你好：\n\n我開貨車送高麗菜，三十年都跑北宜公路。雪隧開了以後我還是走舊路，因為比較近。\n\n這三天，半夜兩點，在同一個彎，霧裡都有一個阿婆在路邊招手。我停車，她就上來，坐在副駕駛座。\n\n她一直問我三個問題：要去哪裡、叫什麼名字、住在哪裡。\n\n第一天我照實講了。第二天，我家的電話半夜響，接起來沒有人講話。\n\n第三天我不理她，結果整台車熄火，在霧裡停了一個鐘頭。\n\n我不敢不停，也不敢再載她。照片是行車紀錄器拍的。\n\n陳文彬',att:'assets/case_36.jpg',attName:'DVR_0203.jpg'},
+ accept:[{f:'b',t:'北宜公路「九彎十八拐」：雪山隧道通車前，台北到宜蘭的主要道路之一，彎道多、常起霧，事故頻傳，被稱為「死亡公路」。'},{f:'b',t:'過去車輛行經時沿路撒冥紙，是常見的習俗；經過宣導，現在已經少很多。'},{f:'b',t:'坊間傳說：深夜路邊有獨行的老婦人招手搭便車，一直重複問三個問題：你要去哪裡？你叫什麼名字？你住哪裡？'},{f:'b',t:'傳說的交代：不能說出自己的名字和住址——但也不能不理她。'},{f:'b',t:'文彬補了一句：「阮師父講，莫轉頭看伊。」'},{r:['出發']}],
+ intro:['新北，北宜公路。凌晨一點半，霧從山谷裡漫上來。','一台載滿高麗菜的貨車停在路邊的萬善祠前，引擎還在響。','駕駛座上的人看到你，鬆了一口氣，又往霧裡看了一眼。'],
+ items:{c36paper:'一疊冥紙',c36tea:'一包茶葉'},
+ idesc:{c36paper:'萬善祠旁小攤買的冥紙，用橡皮筋綁著。',c36tea:'茶亭阿伯給的一小包包種茶，紙袋上蓋著紅印。'},
+ docs:[],
+ diary:{},
+ inspect:{},
+ scenes:{
+ cab:{name:'北宜公路・貨車駕駛座',pano:'assets/pano_c36_cab.jpg',start:[.5,.5],shadow:[600,470,18,55],hs:[
+  {id:'bin',p:[1760,270,220,300],f:[0,0,1,1],name:'陳文彬',act(){const f=F();
+   if(!f.bin){f.bin=1;persist();return say('文彬點了一根菸，手在抖：<br>「伊佇頭前彼彎等。我想欲問清楚伊欲去佗，才有法度送伊。」<br>「阮師父講，伊問啥你攏愛應——毋過名、地址，一个都毋通講。」<br>「坪林彼爿有一間茶亭，阿伯開幾十冬矣，伊應該知影。」')}
+   say(f.tea?'文彬說：「茶亭阿伯講伊以前嘛咧擺茶……」':'文彬說：「先去茶亭問看覓。」')}},
+  {id:'seat',p:[1375,412,350,350],f:[0,0,1,1],name:'副駕駛座',direct:true,act(){if(ritOn())return ritualUse();const f=F();
+   if(!f.paper)return say('副駕駛座上，椅墊濕了一塊，涼涼的。<br>好像有人剛坐過。');
+   if(!f.ask){return ask36()}
+   if(!f.look)return look36();
+   say('阿婆坐在副駕駛座，雙手放在膝蓋上，看著前面。')}},
+  {id:'dash',p:[1000,345,140,90],f:[0,0,1,1],name:'行車紀錄器',act(){say('行車紀錄器的畫面：霧裡的路邊，一個佝僂的人影在招手。<br>時間：02:03。畫面右下角的路牌被霧遮住了一半。')}},
+  {id:'window',p:[525,287,475,212],f:[0,0,1,1],name:'擋風玻璃',act(){say('霧貼著擋風玻璃。雨刷刮過去，又馬上糊上來。<br>遠處有一點紅光，是萬善祠的燈。')}},
+  {id:'out',p:[37,212,350,412],f:[0,0,1,1],name:'下車・萬善祠',nav:'shrine'}
+ ]},
+ shrine:{name:'北宜公路・路邊萬善祠',pano:'assets/pano_c36_shrine.jpg',start:[.5,.5],shadow:[1100,470,18,55],hs:[
+  {id:'altar',p:[175,350,325,275],f:[0,0,1,1],name:'萬善祠',act(){const f=F();f.altar=1;persist();say('路邊的小祠，紅燈泡一閃一閃。<br>香爐旁邊壓著一張褪色的紅紙：「感謝阿婆擺茶　過路人奉」。<br>原來以前有人在這段路擺茶給過路的人喝。')}},
+  {id:'stall',p:[537,400,325,250],f:[0,0,1,1],name:'冥紙攤',act(){const f=F();if(f.paper)return say('攤子上的冥紙一疊一疊，用石頭壓著。');f.paper=1;persist();give('c36paper');say('一個沒人顧的小攤，紙板寫著「冥紙一疊五十，錢投箱內」。<br>你投了錢，拿了一疊。')}},
+  {id:'rail',p:[900,587,600,125],f:[0,0,1,1],name:'護欄',act(){say('護欄外面是很深的山谷，霧在底下翻。<br>護欄上綁著幾條褪色的紅布。')}},
+  {id:'teago',p:[20,440,160,180],f:[0,0,1,1],name:'往坪林・茶亭',nav:'tea'},
+  {id:'back',p:[1700,387,275,175],f:[0,0,1,1],name:'回貨車',nav:'cab'}
+ ]},
+ tea:{name:'坪林・路邊茶亭',pano:'assets/pano_c36_tea.jpg',start:[.5,.5],shadow:[1500,470,18,55],hs:[
+  {id:'bo',p:[1020,560,140,170],f:[0,0,1,1],name:'茶亭阿伯',act(){const f=F();f.tea=1;persist();if(!G.inv.includes('c36tea'))give('c36tea');say('茶亭阿伯沏了一杯茶推給你：<br>「你講彼个阿婆喔……古早伊佇第三彎擺茶，<b>土地公廟邊</b>，<b>一欉老茶樹</b>跤。」<br>「有一冬風颱過了，伊就無閣來矣。」<br>「伊攏問人：欲去佗、叫啥、蹛佗——是驚人迷路啦。毋過人死了後，問這三項，就毋是好意矣。」<br>他包了一小包茶葉給你：「伊上愛這款包種。」')}},
+  {id:'pots',p:[350,550,462,112],f:[0,0,1,1],name:'茶壺',act(){say('一排老茶壺，壺嘴都朝著路的方向。')}},
+  {id:'map',p:[400,325,275,200],f:[0,0,1,1],name:'牆上的老地圖',act(){say('手繪的北宜公路地圖，每一個彎都畫了小記號：<br>反光鏡、土地公廟、老樹……旁邊寫著「茶」的，只有一個。')}},
+  {id:'back',p:[20,480,200,280],f:[0,0,1,1],name:'回萬善祠',nav:'shrine'}
+ ]}}, enter(id){if(id==='cab'&&!F().cabIn){F().cabIn=1;persist()}},
+ ritual:{scene:'cab',ready:()=>F().ask&&F().look&&F().tea&&F().altar&&G.inv.includes('c36paper'),notReady:'阿婆坐在副駕駛座，看著前面。<br>你還沒準備好。',steps:['壹・停彎','貳・撒紙','參・送行'],call:'跟她說',ghost:'assets/ghost_c36.webp',ghostPos:{mode:'pano',p:[700,555],hdeg:15,ar:.398},
+  use(){
+   if(G.r===0){if(G.sel){fearSoft(3);return say('還沒到。先找到她要下車的那個彎。')}return curve36()}
+   if(sel('c36paper')){if(G.r===1){take('c36paper');return ritStep(2,'你搖下車窗，把冥紙一張一張撒出去。<br>紙在霧裡飄，像一群白蝴蝶，往老茶樹那邊落。<br>阿婆打開車門，下了車。',AU.bell)}return say('冥紙已經撒完了。')}
+   if(sel('c36tea')){if(G.r===2){fearSoft(1);return say('你把茶葉放在她的竹桌上。她點點頭。')}return say('阿婆聞了聞茶葉的味道，笑了。')}
+   if(G.sel){fearSoft(3);return say(`${ITEMS[G.sel]}——現在用不到這個。`)}
+   say(G.r===1?'這段路的規矩：撒冥紙。':'她站在老茶樹下，回頭看你。')},
+  callTitle:'阿婆回頭看你',callDesc:'阿婆站在老茶樹下，把倒在地上的竹桌扶起來。<br>她回頭，好像還在等你說一句話。',
+  opts:['阿婆，我叫——','阿婆，莫閣問人矣，緊去投胎。','阿婆，到位矣。茶亭佇遮，你慢慢仔擺——路，我會家己認。','阿婆，我閣載你一擺。'],right:'阿婆，到位矣。茶亭佇遮，你慢慢仔擺——路，我會家己認。',
+  wrong:{'阿婆，我叫——':'你差一點說出口。<br>她的眼睛亮了一下。文彬一把摀住你的嘴。','阿婆，莫閣問人矣，緊去投胎。':'她的笑容不見了。<br>你在趕她。她只是在等人說一聲「到了」。','阿婆，我閣載你一擺。':'她又打開了車門。<br>你答應了，就得一直載下去。'}},
+ win:{voice:'阿婆',lines:['「阿婆，到位矣。茶亭佇遮，你慢慢仔擺——路，我會家己認。」','阿婆點點頭，在竹桌後面坐下來。','她提起一只看不見的茶壺，倒了一杯，推到桌邊。','霧散了。第三彎的老茶樹下，什麼都沒有。','只有竹桌上，一小包包種茶，和一杯還在冒煙的茶。'],
+  after:'文彬之後還是走北宜。<br>每次經過第三彎，他會在土地公廟前停一下，放一小包茶葉。<br>他說，半夜再也沒有人在那裡招手了。<br>有一次，他好像聽見霧裡有人說：「少年仔，慢慢仔駛。」',
+  boss:[{f:'b',t:'她問的三個問題，生前是怕人迷路；死後，卻會把人留下來。'},{f:'b',t:'不說真名、不給地址，但也不冷落她——這是對路上的人，也是對自己的分寸。'}]},
+ hint(f){
+  if(!f.bin)return'先跟文彬說話。';
+  if(!f.paper)return'下車去萬善祠，旁邊有冥紙攤。';
+  if(!f.altar)return'看看萬善祠。';
+  if(!f.tea)return'去坪林茶亭問茶亭阿伯。';
+  if(!f.ask)return'回貨車，點副駕駛座。她的三個問題：要應她，但不能說出名字和住址。';
+  if(!f.look)return'她靠過來時，不要轉頭、不要開燈、不要看照後鏡。';
+  if(G.r===0)return'點副駕駛座：她要在哪一個彎下車？土地公廟＋老茶樹。';
+  if(G.r===1)return'撒冥紙。';
+  return'跟她說：到了。'},
+ monster:{name:'招手的阿婆',cls:'靈異・公路',where:'新北・北宜公路（陳文彬、茶亭阿伯、第三彎皆為所長手記中的化名）',feat:'北宜公路在雪山隧道通車前是台北往宜蘭的主要道路之一，「九彎十八拐」彎道多、常起霧，事故頻傳；過去行車沿路撒冥紙的習俗，經宣導已減少許多。坊間流傳：深夜有獨行的老婦人在路邊招手搭便車，一直重複問「你要去哪裡？你叫什麼名字？你住哪裡？」——相傳不能說出姓名與住址，卻也不能不理她。本案不重現任何真實車禍。阿婆擺茶的身世為所長手記，未經證實。',why:'她生前在路邊擺茶，問人去哪、叫什麼、住哪，是怕過路人迷路；死後問同樣的話，卻會把答話的人留住。',how:'萬善祠看紅紙（阿婆擺茶）、冥紙攤買冥紙。茶亭阿伯：第三彎、土地公廟邊、一欉老茶樹。副駕駛座：三個問題都要應，但不說名字、地址（說了或不理＝違規）；她靠過來時不轉頭、不開燈、不看照後鏡（＝違規）。儀式：停在第三彎（土地公廟＋老茶樹；只有冥紙或反光鏡的是假答案）→ 撒冥紙 →「阿婆，到位矣。茶亭佇遮，你慢慢仔擺——路，我會家己認。」'}
+};
+}
+CASEDEF.c36.pin='千萬不要：告訴阿婆你的名字和住址；不理她；她靠過來時轉頭看她。';
+
+/* ======================= CASE 37 陽金公路・霧中母子 ======================= */
+{
+const bad37=t=>{fear(18);provoke('quiet');AU.sting();say(t)};
+
+/* 霧裡叫名字：不要應答 */
+function fog37(){const f=F();
+ trialStill({npc:'黃冠廷',title:'霧',desc:'你們牽著熄火的機車往候車亭走。<br>霧濃到看不見自己的腳。<br>冠廷小聲說：「等一下有人叫你，你千萬不要應。」',secs:9,
+  lures:[{say:'霧裡有人叫：「冠廷——」<br>聲音跟他媽媽一模一樣。',btn:'幫他應一聲「在這裡」'},{say:'「喂，前面那個——你掉東西了。」<br>是一個男人的聲音，很近。',btn:'回頭說「什麼？」'},{say:'有人叫了你的名字。<br>很輕，像是貼在你耳朵邊。',btn:'應一聲「有」'}],
+  ok(){f.fog=1;persist();say('叫聲停了。<br>霧裡亮出一個小小的燈箱：「陽金公路　××站」。<br>候車亭到了。')},
+  fail(){bad37('你一出聲——<br>霧裡所有的聲音同時停下來。<br>然後，從四面八方，同一個聲音一起說：「找到你了。」<br>冠廷拉著你往回跑，機車倒在路邊。')}})}
+
+/* 小孩拉你的袖子 */
+function child37(){const f=F();
+ choiceBox({title:'小孩',desc:'穿黃色雨衣的小男孩從媽媽身邊跑過來，拉住你的袖子。<br>他只穿了一隻紅鞋，另一隻腳光著，凍得發紫。<br>他一直回頭看著霧裡，嘴裡說：「鞋……鞋……」',opts:[
+  {t:'牽起他的手，帶他去找',dark:1,fn(){closeOv();bad37('他的手好冰。<br>你一牽，他就笑了，緊緊抓住不放。<br>「那我跟你回家。」<br>候車亭那邊，他媽媽的影子，慢慢轉過頭來看你。')}},
+  {t:'蹲下來，跟他說：「你在這裡等，我幫你找。」',fn(){closeOv();f.child=1;persist();say('他點點頭，放開你的袖子，跑回媽媽身邊。<br>他媽媽低著頭，好像在說：「伊的鞋仔……我有共伊繡一隻<b>小鳥仔</b>。」')}}]})}
+
+/* 三隻鞋：兩條線索＋假答案 */
+function shoes37(){const f=F();
+ if(!f.child)return say('霧裡的草叢有幾隻小孩的鞋。<br>你不知道是誰的。');
+ if(f.shoe)return say('草叢裡只剩另外兩隻鞋。');
+ const S=(k,a,b)=>`<div class="ch35"><b>${k}</b><small>${a}<br>${b}</small></div>`;
+ choiceBox({title:'草叢裡的鞋',desc:'霧散開一點，草叢裡躺著三隻小孩的鞋。',html:`<div class="chs35">${S('左','紅色・魔鬼氈','鞋面乾淨')}${S('中','藍色・綁帶','繡一隻小鳥')}${S('右','紅色・魔鬼氈','繡一隻小鳥')}</div>`,opts:[
+  {t:'左邊那隻',fn(p){fearSoft(4);p.querySelector('#lh').innerHTML='鞋面上什麼都沒有繡。'}},
+  {t:'中間那隻',fn(p){fearSoft(4);p.querySelector('#lh').innerHTML='他腳上那隻是紅的、魔鬼氈。'}},
+  {t:'右邊那隻',fn(){closeOv();f.shoe=1;persist();give('c37shoe');say('紅色的魔鬼氈小鞋，鞋面繡著一隻歪歪的小鳥。<br>鞋子裡面還是溫的。')}}]})}
+
+CASEDEF.c37={id:'c37',name:'霧中母子',start:'road',ambience:'wind',clock:'23:',jump:'assets/jumpscare_c37.jpg',behindFlag:'rdIn',
+ voices:['……冠廷……','……你掉東西了……','……鞋……','……車怎麼還不來……'],
+ npc:{'黃冠廷':'assets/av_c37.jpg','冠廷':'assets/av_c37.jpg'},
+ memo:'迷路的人，最需要的不是被叫住，是被送上車。——柯',
+ mail:{id:'m37',order:37,from:'黃冠廷',av:'assets/av_c37.jpg',time:'23:58',subj:'送外送經過陽金公路，霧裡的母子一直跟著我',
+  body:'所長好：\n\n我是外送員，常跑陽金公路送到金山。\n\n上禮拜三晚上起大霧，機車在半山腰突然熄火。我牽車往前走，看到一個廢棄的公車候車亭，亭子裡站著一個媽媽，牽著一個穿黃雨衣的小孩。\n\n小孩一直回頭看我。\n\n然後霧裡有人叫我的名字，聲音很像我媽。我差一點就應了。\n\n從那天起，每天晚上十一點多，我手機的外送 App 都會跳出一張沒有地址的單，備註只寫：「候車亭」。\n\n我把截圖附上。拜託你們。\n\n冠廷',att:'assets/case_37.jpg',attName:'Screenshot_2347.jpg'},
+ accept:[{f:'b',t:'陽金公路：從陽明山跨到金山，終年多霧，時而細雨、時而大雨，大白天也可能伸手不見五指。'},{f:'b',t:'坊間傳說：霧裡會出現一對詭異的母子；也有人說是「勾魂使者」——遇上了，千萬別應答。'},{f:'b',t:'冠廷說，他阿嬤以前交代：'},{f:'b',t:'一、霧裡有人叫你，不要應。'},{f:'b',t:'二、陌生的小孩拉你，不要牽他的手。'},{r:['出發']}],
+ intro:['陽明山，陽金公路。晚上十一點，霧從草原那邊一團一團滾下來。','一台外送機車停在路邊，後箱的燈一閃一閃。','一個穿外送制服的年輕人蹲在車旁，手機的光照在他臉上。'],
+ items:{c37shoe:'繡小鳥的紅鞋',c37ticket:'舊公車票'},
+ idesc:{c37shoe:'紅色魔鬼氈小鞋，鞋面繡著一隻歪歪的小鳥。',c37ticket:'候車亭椅子縫裡的一張舊公車票，紙都軟了。'},
+ docs:['c37ticket'],
+ diary:{c37ticket:{d:'舊公車票',img:'assets/doc_c37ticket.webp',t:'一張舊的公車票，剪票孔打在「全票」旁邊。<br>背面有人用原子筆寫：「末班 <b>十一點十五分</b>　囝仔愛睏矣，莫閣錯過。」'}},
+ inspect:{},
+ scenes:{
+ road:{name:'陽金公路・半山腰',pano:'assets/pano_c37_road.jpg',start:[.5,.5],shadow:[300,470,18,55],hs:[
+  {id:'tin',p:[1500,520,150,180],f:[0,0,1,1],name:'黃冠廷',act(){const f=F();
+   if(!f.tin){f.tin=1;persist();return say('冠廷站起來：<br>「又是十一點多，App 又跳單了——『候車亭』。」<br>「機車又熄火了。往前走一點就是那個亭子。」<br>「拜託，等一下不管誰叫，都不要應。」')}
+   if(!f.fog)return fog37();
+   say('冠廷說：「那個媽媽……好像一直在等車。」')}},
+  {id:'scooter',p:[1262,500,230,237],f:[0,0,1,1],name:'外送機車',act(){say('機車儀表板上的時間停在 23:15，怎麼按都不動。<br>後箱裡的便當還是熱的。')}},
+  {id:'phone',p:[1640,720,140,100],f:[0,0,1,1],name:'冠廷的手機',act(){say('外送 App 的訂單：<br>取餐：空白。送達：空白。<br>備註：「候車亭」。<br>下單時間：每天都是 23:15。')}},
+  {id:'go',p:[500,400,175,150],f:[0,0,1,1],name:'往候車亭',act(){if(!F().fog)return say('霧太濃了。先跟冠廷說話。');go('stop')}}
+ ]},
+ stop:{name:'陽金公路・廢棄候車亭',pano:'assets/pano_c37_stop.jpg',start:[.5,.5],shadow:[100,470,18,55],hs:[
+  {id:'mom',p:[1250,475,162,287],f:[0,0,1,1],name:'亭子裡的母子',direct:true,act(){if(ritOn())return ritualUse();const f=F();if(!f.child)return child37();
+   say('媽媽低著頭，牽著小孩。<br>小孩一直回頭看著霧裡——看著你。')}},
+  {id:'table',p:[712,350,275,175],f:[0,0,1,1],name:'時刻表',act(){say('生鏽的時刻表，大部分的字都掉了。<br>最下面一行勉強看得出：「末班　２３：＿＿」。')}},
+  {id:'clock',p:[1062,287,100,94],f:[0,0,1,1],name:'亭子的鐘',ritAlt:1,direct:true,act(){if(ritOn())return ritualUse();say('亭子上方掛著一個舊時鐘，指針停在<b>十點五十分</b>。')}},
+  {id:'bench',p:[700,562,525,162],f:[0,0,1,1],name:'長椅',act(){const f=F();if(f.ticket)return say('長椅上濕濕的，有兩個坐過的印子，一大一小。');f.ticket=1;persist();give('c37ticket');say('長椅的木板縫裡，夾著一張舊公車票。紙都軟了。')}},
+  {id:'grass',p:[1625,437,312,187],f:[0,0,1,1],name:'亭子外的草叢',act(){go('grass')}},
+  {id:'back',p:[275,475,250,187],f:[0,0,1,1],name:'回機車那裡',nav:'road'}
+ ]},
+ grass:{name:'霧中的草叢',pano:'assets/pano_c37_grass.jpg',start:[.5,.5],shadow:[1820,470,18,55],hs:[
+  {id:'shoes',p:[1175,662,437,150],f:[0,0,1,1],name:'草叢裡的鞋',act(){shoes37()}},
+  {id:'vent',p:[100,400,175,287],f:[0,0,1,1],name:'冒煙的地方',act(){say('地上的裂縫冒出白煙，有硫磺的味道。<br>霧，就是從這裡一直一直冒出來的。')}},
+  {id:'sign',p:[312,481,275,200],f:[0,0,1,1],name:'倒下的站牌',act(){say('一支倒在草裡的舊站牌，路線號碼的鐵片掉了。<br>站牌底下，壓著一朵枯掉的白花。')}},
+  {id:'back',p:[1350,350,175,150],f:[0,0,1,1],name:'回候車亭',nav:'stop'}
+ ]}}, enter(id){if(id==='road'&&!F().rdIn){F().rdIn=1;persist()}},
+ ritual:{scene:'stop',ready:()=>F().child&&F().shoe&&F().ticket,notReady:'媽媽低著頭，牽著小孩。<br>你還沒準備好。',steps:['壹・還鞋','貳・等車','參・送行'],call:'跟媽媽說',ghost:'assets/ghost_c37.webp',ghostPos:{mode:'pano',p:[1330,620],hdeg:24,ar:.572},
+  use(){
+   if(sel('c37shoe')){if(G.r===0){take('c37shoe');return ritStep(1,'你蹲下來，把紅鞋套在小男孩光著的腳上，黏好魔鬼氈。<br>他低頭看著自己的兩隻鞋，笑了。<br>這一次，他沒有再回頭。',AU.bell)}return say('鞋已經穿上了。')}
+   if(G.r===1&&!G.sel){return clockLock({title:'亭子的鐘',desc:'鐘停在十點五十分。<br>公車票背面寫著末班車的時間。',h0:10,m0:50,h:11,m:15,step:5,go:'讓它走',
+    fail:t=>t>1?'末班車幾點？看看那張公車票。':'指針又彈了回去。',
+    ok(){ritStep(2,'鐘「咔噠」一聲走了起來。<br>霧的深處，亮起兩盞圓圓的車燈，越來越近。<br>一台很舊的公車，車頭的路線牌一片空白，停在候車亭前，車門「噗」地打開。',AU.bell)}})}
+   if(sel('c37ticket')){fearSoft(1);return say('「末班 十一點十五分。」')}
+   if(G.sel){fearSoft(3);return say(`${ITEMS[G.sel]}——現在用不到這個。`)}
+   say(G.r===0?'小孩只穿了一隻鞋。':G.r===1?'看看亭子的鐘。':'車門開著。媽媽在等一句話。')},
+  callTitle:'車門開著',callDesc:'媽媽牽著小孩站在車門前，沒有上車。<br>她回頭看著霧，又看看你。<br>她在怕什麼？',
+  opts:['快上車，不要再回來了。','車來矣。牽予好，上車就莫閣越頭——伊的鞋，攏穿好矣。','我送你們回家，你們住哪裡？','（不說話，等她自己上車）'],right:'車來矣。牽予好，上車就莫閣越頭——伊的鞋，攏穿好矣。',
+  wrong:{'快上車，不要再回來了。':'她縮了一下。<br>她不是被趕走的。她是一直沒等到車。','我送你們回家，你們住哪裡？':'霧裡所有的聲音同時笑了起來。<br>你問了不該問的事。','（不說話，等她自己上車）':'車門慢慢關上了一半。<br>她在等有人跟她說，可以走了。'}},
+ win:{voice:'霧中的母親',lines:['「車來矣。牽予好，上車就莫閣越頭——伊的鞋，攏穿好矣。」','媽媽點點頭，抱起小孩，踏上公車。','小孩趴在媽媽的肩膀上，朝你揮揮手。這一次，他是笑著的。','車門關上，公車慢慢開進霧裡，車燈越來越小。','霧散了。月亮出來了。'],
+  after:'冠廷的機車一發就動。<br>外送 App 再也沒有跳出「候車亭」的單。<br>他說，有一次白天經過，候車亭的長椅上放著一雙小小的紅鞋，鞋面繡著小鳥。<br>他沒有去碰它。',
+  boss:[{f:'b',t:'霧裡叫你名字的，不一定是她們；她們只是一直在等一班不會再來的車。'},{f:'b',t:'小孩回頭，不是在看你。是在找他掉的那隻鞋。'}]},
+ hint(f){
+  if(!f.tin)return'先跟冠廷說話。';
+  if(!f.fog)return'再跟冠廷說話，往候車亭走：霧裡有人叫，不要應。';
+  if(G.scene==='road')return'往候車亭。';
+  if(!f.child)return'點亭子裡的母子。小孩拉你，不要牽他的手。';
+  if(!f.ticket)return'看看候車亭的長椅。';
+  if(!f.shoe)return'亭子外的草叢：紅色、魔鬼氈、繡小鳥的那隻。';
+  if(G.r===0)return'把鞋還給小孩。';
+  if(G.r===1)return'點亭子的鐘：撥到末班車的時間。';
+  return'跟媽媽說：車來了，可以走了。'},
+ monster:{name:'霧中母子',cls:'靈異・公路',where:'台北—新北・陽金公路（黃冠廷、候車亭與末班車皆為所長手記中的化名）',feat:'陽金公路從陽明山跨越到金山，沿山而行，終年多霧，視線不佳，事故時有所聞。坊間流傳大霧中會出現詭異的母子，也有人說是「勾魂使者」，遇上了千萬別應答。本案中的末班公車、紅鞋與候車亭為所長手記，未經證實；不涉及任何真實事故。',why:'她們等一班已經停駛的末班車；小孩掉了一隻鞋，一直回頭找。霧裡叫名字的聲音，會把應聲的人一起留下。',how:'霧裡有人叫名字不應（應＝違規）。小孩拉袖子不牽手（牽＝違規），蹲下說幫他找；媽媽說鞋上繡小鳥。長椅撿公車票（末班十一點十五分）。草叢三隻鞋選紅色魔鬼氈＋繡小鳥（右）。儀式：還鞋 → 鐘從 10:50 撥到 11:15 → 「車來矣。牽予好，上車就莫閣越頭——伊的鞋，攏穿好矣。」'}
+};
+}
+CASEDEF.c37.pin='千萬不要：霧裡有人叫你時應聲；牽那個小孩的手。';
+
+/* ======================= CASE 38 燈猴・沉地 ======================= */
+{
+const bad38=t=>{fear(18);provoke('quiet');AU.sting();say(t)};
+
+/* 搓圓仔：十二粒，不可拿來玩 */
+function yuan38(){const f=F();
+ if(f.yuan)return say('灶上的碗裡，十二粒紅白圓仔排得整整齊齊。');
+ openOv(`<div class="lockbox yuan38"><h2>搓圓仔</h2><p id="st">糯米糰一小塊一小塊捏下來，在掌心搓圓。<br>阿公的手記：「冬至圓仔，一粒一項物件，<b>十二粒</b>。」<br>一直點「搓」，十二秒內搓好十二粒。</p><div class="balls"></div><button class="tal" id="rb">搓</button><div id="lure"></div></div>`,p=>{
+  const st=p.querySelector('#st'),bs=p.querySelector('.balls'),lure=p.querySelector('#lure');let n=0,taps=0,done=false;const t0=performance.now();
+  const iv=setInterval(()=>{if(done||!document.body.contains(bs)){clearInterval(iv);return}const t=(performance.now()-t0)/1000;
+   if(t>12){done=true;clearInterval(iv);st.innerHTML='來不及了，糯米糰乾了，裂開。<br>重新揉一塊。';setTimeout(()=>{closeOv()},1400)}},200);
+  p.querySelector('#rb').onpointerdown=e=>{e.preventDefault();if(done)return;taps++;if(taps%3)return;n++;const b=document.createElement('i');b.className=n%2?'w':'r';bs.appendChild(b);AU.tap&&AU.tap();
+   if(n===6){lure.innerHTML='<button class="tal small dark">捏一粒丟著玩，黏在窗戶上</button>';st.innerHTML='窗外有小孩在笑：「圓仔擲來擲去，真好耍呢——」';lure.querySelector('button').onclick=()=>{done=true;clearInterval(iv);closeOv();bad38('你把一粒圓仔丟上窗戶，黏住了。<br>神明廳那邊，傳來「喀」一聲，像竹子裂開。<br>地板的磚縫裡，滲出一點水，鹹的。')}}
+   if(n>=12){done=true;clearInterval(iv);closeOv();f.yuan=1;persist();give('c38yuan');say('十二粒圓仔，紅白相間，排在碗裡。<br>佩君說：「阿公每年都說，圓仔是要謝物件的，不是吃的。」')}};
+  window.T38={yuan:()=>{done=true;clearInterval(iv);closeOv();f.yuan=1;persist();give('c38yuan')}}})}
+
+/* 守歲：不可以睏去 */
+function stay38(){const f=F();
+ trialHold({npc:'洪佩君',title:'守歲',desc:'半夜。地板的磚縫一直滲水，水已經淹過腳踝，冷冷的、鹹的，有海的味道。<br>一個很溫柔的聲音在耳邊唱：「睏喔、睏喔……睏一下就過去矣……」<br>佩君用力拍你：「莫睏！阿公講，這暝毋通睏！」',btn:'掐住自己的手，撐著不睡',retry:'你的眼皮一沉，水一下子漲到小腿。',secs:7,during:'你掐著手背，指甲都陷進肉裡。<br>水一直漲，歌聲一直唱，神明桌上的空位，一直在滴水……',
+  ok(){f.stay=1;persist();say('雞啼了一聲。<br>水退了一點，退回磚縫裡。<br>佩君喘著氣：「它在等……等有人想起它。」')},
+  fail(){bad38('你睡著了一下——<br>夢裡整座三合院泡在海底，你從窗戶看出去，魚從門口游過。<br>神明桌上站著一隻黑黑的猴子，舉著一盞燈，回頭對你笑。<br>你嗆醒的時候，水已經淹到膝蓋。')}})}
+
+/* 尾間的三個燈猴：兩條線索＋假答案 */
+function lamps38(){const f=F();
+ if(!f.note||!f.ring)return say('尾間的木架上，放著三個舊燈猴，都燻得黑黑的。<br>哪一個是神明桌上那個？');
+ if(f.lamp)return say('架上剩下兩個舊燈猴。');
+ const S=(k,a,b)=>`<div class="ch35"><b>${k}</b><small>${a}<br>${b}</small></div>`;
+ choiceBox({title:'三個燈猴',desc:'竹子做的燈座，上頭彎成一隻蹲著的猴子，猴手托著油盞。',html:`<div class="chs35">${S('左','猴頭缺一耳','四隻腳')}${S('中','猴頭完整','三隻腳')}${S('右','猴頭缺一耳','三隻腳')}</div>`,opts:[
+  {t:'左邊那個',fn(p){fearSoft(4);p.querySelector('#lh').innerHTML='神明桌上的灰塵印，只有三個點。'}},
+  {t:'中間那個',fn(p){fearSoft(4);p.querySelector('#lh').innerHTML='阿公的手記：阮兜的燈猴，猴頭缺一耳。'}},
+  {t:'右邊那個',fn(){closeOv();f.lamp=1;persist();give('c38lamp');say('右邊那個燈猴，猴頭缺了一隻耳朵，三隻腳。<br>你一拿起來，它是濕的，竹節裡流出一點鹹水。<br>油盞裡沒有油，只有一層鹽。')}}]})}
+
+CASEDEF.c38={id:'c38',name:'燈猴',start:'hall',ambience:'rain',clock:'23:',jump:'assets/jumpscare_c38.jpg',behindFlag:'hallIn',
+ voices:['……無人謝我……','……睏喔……','……沉落去……','……一粒圓仔都無……'],
+ npc:{'洪佩君':'assets/av_c38.jpg','佩君':'assets/av_c38.jpg'},
+ memo:'被遺忘的，不一定會原諒；但被想起來，就會。——柯',
+ mail:{id:'m38',order:38,from:'洪佩君',av:'assets/av_c38.jpg',time:'23:40',subj:'老家三合院，每天晚上地板都在滲海水',
+  body:'所長您好：\n\n我是洪佩君，在彰化鄉下的國小教書。阿公今年秋天過世，今年過年，是我第一次一個人回三合院準備。\n\n從冬至那天起，每天半夜，神明廳的磚縫都會滲出水來，一點一點，舔起來是鹹的。我們家離海很遠。\n\n天一亮，水就退了，只剩地上一圈白白的鹽。\n\n神明桌上，阿公每年放燈台的位置空著。我記得那是一個竹子做的、像猴子的燈台，可是我找不到了。\n\n昨天晚上水淹到腳踝。我聽見有人在唱歌哄我睡覺。\n\n附件是早上拍的地板。\n\n佩君',att:'assets/case_38.jpg',attName:'IMG_1222.jpg'},
+ accept:[{f:'b',t:'燈猴：早年神明桌上托著油燈的竹燈座，形狀像一隻蹲著的猴子。'},{f:'b',t:'台灣流傳的「沉地傳說」，最早見於 1936 年李獻章《臺灣民間文學集》，日治時期《民俗臺灣》《語苑》也有記載。'},{f:'b',t:'傳說人們每年辛苦祭祀，卻忘了替神明舉燈的燈猴。燈猴不甘心，上天向玉皇大帝告狀，說台灣人不知感恩。玉帝震怒，要讓台灣島沉入海底。'},{f:'b',t:'後來怎麼了，佩君說阿公每年都講，可是她只記得最後大家放鞭炮。'},{f:'b',t:'佩君記得阿公交代過：'},{f:'b',t:'一、冬至的圓仔，不可以拿來玩。'},{f:'b',t:'二、過年前那幾暝，不可以睏。'},{r:['出發']}],
+ intro:['彰化，鄉下的三合院。臘月，晚上十一點，外面下著細雨。','神明廳的燈只開了一盞，供桌上的香爐冒著細煙。','門檻內側的地磚上，有一圈白白的、像鹽一樣的痕跡。'],
+ items:{c38note:'阿公的手記',c38yuan:'十二粒圓仔',c38lamp:'缺耳的燈猴'},
+ idesc:{c38note:'阿公的記事簿，每年冬至、過年要做的事都寫在裡面。',c38yuan:'紅白相間的冬至圓仔，一粒謝一項物件。',c38lamp:'竹子做的燈猴，猴頭缺一耳，三隻腳，濕濕的。'},
+ docs:['c38note'],
+ diary:{c38note:{d:'阿公的手記',img:'assets/doc_c38note.webp',t:'阿公的記事簿，冬至那一頁：<br>「冬至圓仔，<b>十二粒</b>，門、窗、灶、水缸、米甕、眠床、桌、椅、井、豬稠、鼎——<b>燈猴</b>。」<br>「阮兜的燈猴，<b>猴頭缺一耳</b>，莫認毋著。」<br>「廿九暝，燒舊的，換新的。」'}},
+ inspect:{},
+ scenes:{
+ hall:{name:'三合院・神明廳',pano:'assets/pano_c38_hall.jpg',start:[.5,.5],shadow:[1560,440,18,55],hs:[
+  {id:'pei',p:[1330,470,160,260],f:[0,0,1,1],name:'洪佩君',act(){const f=F();
+   if(!f.pei){f.pei=1;persist();return say('佩君抱著手臂：<br>「阿公每年冬至都會帶我搓圓仔，一粒一粒黏在門、窗、灶上，說是謝謝它們一年的辛苦。」<br>「今年……我沒做。」<br>「阿公的記事簿，應該在他房間的抽屜。」')}
+   if(!f.stay&&f.yuan&&f.lamp)return stay38();
+   say(f.stay?'佩君說：「燈猴找到了，圓仔也搓好了……該怎麼做？」':'佩君說：「天黑以後，水就會出來。」')}},
+  {id:'altar',p:[700,350,600,230],f:[0,0,1,1],name:'神明桌',direct:true,act(){if(ritOn())return ritualUse();const f=F();f.ring=1;persist();say('神明桌左邊，有一個空出來的位置。<br>灰塵上留著<b>三個小圓點</b>，排成三角形——是燈座的腳印。<br>三個點的中間，是濕的。')}},
+  {id:'floor',p:[600,712,800,150],f:[0,0,1,1],name:'地磚',act(){say('地磚的縫裡有一圈白白的鹽。<br>你蹲下去聞，是海的味道。')}},
+  {id:'room',p:[120,320,140,400],f:[0,0,1,1],name:'阿公的房間',act(){const f=F();if(f.note)return say('阿公的房間收拾得很乾淨，床上鋪著草蓆。');f.note=1;persist();give('c38note');say('阿公房間的抽屜裡，有一本記事簿，冬至那一頁折了角。')}},
+  {id:'kitgo',p:[1740,330,170,380],f:[0,0,1,1],name:'往灶腳',nav:'kitchen'},
+  {id:'storego',p:[400,320,280,320],f:[0,0,1,1],name:'往尾間',nav:'store'}
+ ]},
+ kitchen:{name:'三合院・灶腳',pano:'assets/pano_c38_kitchen.jpg',start:[.5,.5],shadow:[1880,470,18,55],hs:[
+  {id:'stove',p:[560,510,480,260],f:[0,0,1,1],name:'灶',act(){if(!F().note)return say('灶上放著一包糯米粉和一小罐紅花米。<br>要做什麼？');yuan38()}},
+  {id:'jar',p:[1287,500,187,194],f:[0,0,1,1],name:'水缸',act(){say('水缸的水滿到快溢出來。<br>你舀一點起來，是鹹的。')}},
+  {id:'rice',p:[205,500,150,110],f:[0,0,1,1],name:'米甕',act(){say('米甕的蓋子上，還留著一個去年黏過圓仔的乾印子。')}},
+  {id:'back',p:[1700,330,240,380],f:[0,0,1,1],name:'回神明廳',nav:'hall'}
+ ]},
+ store:{name:'三合院・尾間',pano:'assets/pano_c38_store.jpg',start:[.5,.5],shadow:[1560,470,18,55],hs:[
+  {id:'shelf',p:[750,350,475,200],f:[0,0,1,1],name:'木架上的燈猴',act(){lamps38()}},
+  {id:'box',p:[150,500,420,280],f:[0,0,1,1],name:'舊木箱',act(){say('木箱裡是過年用的紅燈籠、春聯、一串沒放完的鞭炮。<br>最底下，有一個用報紙包好的<b>新燈猴</b>，竹子還是青的。阿公早就準備好了。')}},
+  {id:'window',p:[1737,275,225,275],f:[0,0,1,1],name:'窗戶',act(){say('窗戶外面是一片黑。<br>雨聲裡，好像混著浪打上岸的聲音。')}},
+  {id:'back',p:[880,860,240,90],f:[0,0,1,1],name:'回神明廳',nav:'hall'}
+ ]}}, enter(id){if(id==='hall'&&!F().hallIn){F().hallIn=1;persist()}},
+ ritual:{scene:'hall',ready:()=>F().stay&&G.inv.includes('c38lamp')&&G.inv.includes('c38yuan'),notReady:'神明桌上的空位，一直在滴水。<br>你還沒準備好。',steps:['壹・請燈','貳・謝圓','參・交代'],call:'對燈猴說',ghost:'assets/ghost_c38.webp',ghostPos:{mode:'pano',p:[790,490],hdeg:26,ar:.568},
+  use(){
+   if(sel('c38lamp')){if(G.r===0){take('c38lamp');return ritStep(1,'你把缺耳的燈猴放回神明桌，三隻腳剛好踩進灰塵上的三個點。<br>竹節「喀」地響了一聲。<br>猴子的頭，慢慢轉過來，對著你。',AU.bell)}return say('燈猴已經放回去了。')}
+   if(sel('c38yuan')){if(G.r===0){fearSoft(3);return say('燈猴不在神明桌上。先把它請回來。')}if(G.r===1){take('c38yuan');return ritStep(2,'你拿起一粒紅圓仔，輕輕黏在燈猴的頭上。<br>又一粒白的，黏在它托著油盞的手上。<br>燈猴不動了。地磚縫裡的水，停了。',AU.bell)}return say('圓仔已經黏上去了。')}
+   if(sel('c38note')){fearSoft(1);return say('「十二粒……門、窗、灶……燈猴。」')}
+   if(G.sel){fearSoft(3);return say(`${ITEMS[G.sel]}——現在用不到這個。`)}
+   say(G.r===0?'神明桌上的空位。尾間找到的燈猴，請回來。':G.r===1?'它一年都在替你們照亮。謝它。':'它在等一句話。')},
+  callTitle:'對燈猴說',callDesc:'油盞裡的鹽，慢慢化成了油。<br>燈猴頭上黏著一粒紅圓仔，看著你。<br>它在等。',
+  opts:['燈猴，你緊去天頂，共玉皇大帝講好話。','燈猴，莫怪阮——攏是阿公袂記得。','燈猴，一年攏你共阮照——這粒圓仔是你的。今暝陪阮守歲，明年閣共阮照路。','燈猴，你這隻妖怪，緊走！'],right:'燈猴，一年攏你共阮照——這粒圓仔是你的。今暝陪阮守歲，明年閣共阮照路。',
+  wrong:{'燈猴，你緊去天頂，共玉皇大帝講好話。':'燈猴的頭垂了下去。<br>它不想再上天了。它只是想被謝一次。','燈猴，莫怪阮——攏是阿公袂記得。':'油盞裡的火「噗」地暗了一下。<br>不是阿公忘了。是今年沒有人做。','燈猴，你這隻妖怪，緊走！':'地磚縫裡的水一下子湧上來。<br>它在這個家照了幾十年的路。'}},
+ win:{voice:'燈猴',lines:['「燈猴，一年攏你共阮照——這粒圓仔是你的。今暝陪阮守歲，明年閣共阮照路。」','油盞裡亮起一朵小小的火，黃黃的，很暖。','燈猴的影子投在牆上，像一隻蹲著的猴子，抱著膝蓋。','地上的水退了，磚縫裡只剩一點點鹽，很快就乾了。','遠遠的，不知道哪一家，提早放了一串鞭炮。'],
+  after:'除夕那天，佩君照阿公寫的：圍爐的時候，把舊的燈猴放進金爐，換上木箱裡那個新的。<br>她說燒的時候，火光裡好像有一隻猴子在拍手。<br>那天晚上，她沒有睡，一直守到天亮。<br>初一早上，她跟鄰居說的第一句話是：「恭喜。」',
+  boss:[{f:'b',t:'燈猴告狀，不是因為壞，是因為沒有人記得它。'},{f:'b',t:'送神、圍爐、壓歲錢、守歲、放鞭炮、初一說恭喜——傳說裡，這些都是那一夜留下來的。'}]},
+ hint(f){
+  if(!f.pei)return'先跟佩君說話。';
+  if(!f.note)return'阿公的房間：記事簿。';
+  if(!f.ring)return'看看神明桌上那個空位。';
+  if(!f.yuan)return'灶腳：搓十二粒圓仔。不要拿來玩。';
+  if(!f.lamp)return'尾間的三個燈猴：缺一耳、三隻腳。';
+  if(!f.stay)return'回神明廳找佩君：今暝不可以睏。';
+  if(G.r===0)return'把燈猴放回神明桌。';
+  if(G.r===1)return'用圓仔謝燈猴。';
+  return'謝它，請它陪你們守歲。'},
+ monster:{name:'燈猴',cls:'民俗・器物精',where:'彰化鄉下某三合院（洪佩君、阿公手記皆為所長手記中的化名）',feat:'燈猴是早年神明桌上托油燈的燈座。台灣的「沉地傳說」最早見於 1936 年李獻章《臺灣民間文學集》，日治時期《民俗臺灣》《語苑》亦有記載：人們冬至時把湯圓黏在家中器物上表示感謝，卻忘了燈猴；燈猴上天告狀，說台灣人不知感恩，玉皇大帝震怒要讓台灣島沉入海底。土地公得知後通知百姓，並請觀世音菩薩求情；百姓送神、祭祖圍爐、分壓歲錢、守歲，過了午夜島沒有沉，便放鞭炮慶祝、初一互道恭喜。燈猴則在每年圍爐時被燒掉、換上新的。本案中的三合院、滲水與缺耳燈猴為所長手記，未經證實。',why:'沒有人謝它，它就去告狀；告狀的結果，是整個家一點一點沉下去。',how:'阿公房間取記事簿（十二粒、缺一耳）。神明桌空位有三個腳印。灶腳搓十二粒圓仔（丟著玩＝違規）。尾間三個燈猴選缺耳＋三腳（右）。神明廳守歲撐住不睡（睡著＝違規）。儀式：燈猴放回神明桌 → 黏圓仔 →「燈猴，一年攏你共阮照——這粒圓仔是你的。今暝陪阮守歲，明年閣共阮照路。」'}
+};
+}
+CASEDEF.c38.pin='千萬不要：拿冬至的圓仔來玩；過年前那幾暝睡著。';
+
+/* ======================= CASE 39 松園別館・沒寫完的信 ======================= */
+{
+const bad39=t=>{fear(18);provoke('quiet');AU.sting();say(t)};
+
+/* 防空壕：警報響時不要動 */
+function raid39(){const f=F();
+ trialStill({npc:'佐藤由美',title:'空襲警報',desc:'防空壕裡的燈一下子全熄了。<br>外面響起很長很長的警報聲——七十幾年前的那一種。<br>由美抓住你的手臂，發抖。',secs:9,
+  lures:[{say:'壕口外面有人大喊：「快出來！往山下跑！」',btn:'往壕口跑出去'},{say:'黑暗裡什麼都看不到。手電筒就在你口袋裡。',btn:'打開手電筒'},{say:'很近的地方，有一個年輕人的聲音在喘氣，好像在哭。',btn:'出聲問：「誰？」'}],
+  ok(){f.raid=1;persist();say('警報停了。<br>燈又亮起來，一盞一盞，昏黃的。<br>展示櫃的玻璃上，有人用手指在霧氣裡寫了幾個字：「母上様」。')},
+  fail(){bad39('你一動——<br>壕頂的土簌簌往下掉，耳邊轟的一聲，像炸彈落在很近的地方。<br>黑暗裡，一個穿軍服的年輕人撞到你身上，滿臉是土，看著你：「……你不是他們。」<br>他轉身跑進壕的最深處，不見了。')}})}
+
+/* 三塊名札：兩條線索＋假答案 */
+function tag39(){const f=F();
+ if(!f.photo||!f.env)return say('展示櫃裡有三塊舊木名札，墨字都褪了。<br>哪一塊是由美要找的人？');
+ if(f.tag)return say('展示櫃裡只剩另外兩塊名札。');
+ choiceBox({title:'三塊名札',desc:'防空壕的展示櫃裡，並排放著三塊舊木名札。',html:'<div class="chs35"><div class="ch35"><b>左</b><small>佐藤<br>健二</small></div><div class="ch35"><b>中</b><small>加藤<br>健一</small></div><div class="ch35"><b>右</b><small>佐藤<br>健一</small></div></div>',opts:[
+  {t:'左邊那塊',fn(p){fearSoft(4);p.querySelector('#lh').innerHTML='遺髮信封上寫的是「健一」。'}},
+  {t:'中間那塊',fn(p){fearSoft(4);p.querySelector('#lh').innerHTML='由美的照片上，名札寫的是「佐藤」。'}},
+  {t:'右邊那塊',fn(){closeOv();f.tag=1;persist();give('c39tag');say('「佐藤　健一」。<br>由美把名札捧在手心，一直沒有說話。')}}]})}
+
+/* 拼信：三片按日期排好 */
+function letter39(){const f=F();
+ if(!f.p1||!f.p2||!f.p3)return say('信紙只有一部分。其他的碎片在哪裡？');
+ if(f.letter)return say('三片信紙已經拼好了。');
+ const P=[{k:'a',d:'四月五日',t:'「……櫻花開的時候，請不要等我。」'},{k:'b',d:'四月一日',t:'「母上様：今天第一次看到太平洋……」'},{k:'c',d:'四月三日',t:'「……其實我很害怕。請保重身體。」'}];
+ let pick=[];
+ openOv(`<div class="lockbox let39"><h2>沒寫完的信</h2><p id="st">三片撕開的信紙，每一片的角落都有一個日期。<br>依照寫的順序，一片一片點。</p><div class="pcs">${P.map(x=>`<button class="pc" data-k="${x.k}"><small>${x.d}</small>${x.t}</button>`).join('')}</div><button class="tal small" id="rs">重來</button></div>`,p=>{
+  const st=p.querySelector('#st');
+  p.querySelectorAll('.pc').forEach(b=>b.onclick=()=>{if(b.classList.contains('on'))return;b.classList.add('on');pick.push(b.dataset.k);AU.paper&&AU.paper();
+   if(pick.length===3){if(pick.join('')==='bca'){closeOv();f.letter=1;persist();take('c39p');give('c39letter');say('三片信紙拼起來了：<br>「母上様：今天第一次看到太平洋……其實我很害怕。請保重身體。……櫻花開的時候，請不要等我。」<br>最後一行，只寫了一半。')}
+    else{fearSoft(3);st.innerHTML='順序不對，字接不起來。看日期。';pick=[];p.querySelectorAll('.pc').forEach(x=>x.classList.remove('on'))}}});
+  p.querySelector('#rs').onclick=()=>{pick=[];p.querySelectorAll('.pc').forEach(x=>x.classList.remove('on'))}})}
+
+const got39=k=>{const f=F();f[k]=1;persist();if(!G.inv.includes('c39p'))give('c39p')};
+
+CASEDEF.c39={id:'c39',name:'沒寫完的信',start:'office',ambience:'wind',clock:'22:',jump:'assets/jumpscare_c39.jpg',behindFlag:'offIn',
+ voices:['……母上様……','……還沒寫完……','……警報……','……海好大……'],
+ npc:{'佐藤由美':'assets/av_c39.jpg','由美':'assets/av_c39.jpg'},
+ memo:'戰爭留下的，常常不是英雄，是一封沒寫完的信。——柯',
+ mail:{id:'m39',order:39,from:'佐藤由美',av:'assets/av_c39.jpg',time:'22:17',subj:'祖母的哥哥，最後一個消息在花蓮',
+  body:'所長様\n\n我叫佐藤由美，從鹿兒島來。中文是請翻譯軟體幫忙的，請原諒。\n\n我的祖母今年九十五歲。她的哥哥佐藤健一，昭和二十年在花蓮港，後來沒有回來。家裡只收到一個信封，裡面是一撮頭髮，和一張空白的信紙。\n\n祖母說，哥哥一定有寫信，只是沒有寄出來。\n\n我來到花蓮，找到以前的「兵事部」，現在叫松園別館。昨天傍晚，我在觀海的地方，看到一個穿舊軍服的年輕人，對著海敬禮。他轉過頭，看了我一眼，就不見了。\n\n照片是那時候拍的。拜託您。\n\n佐藤由美',att:'assets/case_39.jpg',attName:'IMG_0405.jpg'},
+ accept:[{f:'b',t:'松園別館：花蓮市美崙山腰，日治末期的花蓮港陸軍兵事部，與附近的放送局、海岸電台連成軍事據點；戰後曾是美軍顧問團的度假中心，2000 年登錄為歷史建築。'},{f:'b',t:'園區內老松參天，可以眺望花蓮港與太平洋；防空壕裡展示著戰時的照片與衣物。'},{f:'b',t:'這裡一直有靈異傳聞。坊間流傳，戰爭末期曾有特攻隊員在出征前到過這裡。'},{f:'b',t:'由美說，祖母只交代一句：「哥哥很膽小，警報一響就躲著不敢動。」'},{r:['出發']}],
+ intro:['花蓮，美崙山。晚上十點，松林裡風很大，松針沙沙地響。','一棟日式的老房子立在坡上，二樓的窗戶對著黑黑的海。','門口站著一個拿著舊照片的日本女人，向你深深鞠躬。'],
+ items:{c39photo:'由美的舊照片',c39env:'遺髮信封',c39p:'撕開的信紙',c39tag:'名札',c39letter:'拼好的信'},
+ idesc:{c39photo:'一張黑白照片：穿軍服的年輕人，胸前名札寫著「佐藤」。',c39env:'家裡收到的信封，裡面一撮頭髮；封面寫「健一」。',c39p:'撕成幾片的信紙，每片角落有日期。',c39tag:'舊木名札：佐藤　健一。',c39letter:'拼好的信，最後一行只寫了一半。'},
+ docs:['c39photo','c39env'],
+ diary:{
+  c39photo:{d:'由美的舊照片',img:'assets/doc_c39photo.webp',t:'黑白照片：一個很年輕的士兵站在松樹下，有點害羞地笑。<br>胸前的名札只拍到姓：「<b>佐藤</b>」。'},
+  c39env:{d:'遺髮信封',img:'assets/doc_c39env.webp',t:'泛黃的軍用信封，裡面是一撮用白紙包著的頭髮。<br>封面毛筆字：「遺髮　<b>健一</b>」。'}},
+ inspect:{},
+ scenes:{
+ office:{name:'松園別館・兵事部',pano:'assets/pano_c39_office.jpg',start:[.5,.5],shadow:[60,470,18,55],hs:[
+  {id:'yumi',p:[1287,440,100,260],f:[0,0,1,1],name:'佐藤由美',act(){const f=F();
+   if(!f.yumi){f.yumi=1;f.photo=1;f.env=1;persist();give('c39photo');give('c39env');return say('由美把一張黑白照片和一個舊信封交給你：<br>「這是哥哥。信封裡，只有頭髮。」<br>「祖母說，哥哥從小就愛寫信……」')}
+   say(f.letter?'由美看著信，眼淚一直掉：「他寫了。他真的寫了。」':'由美說：「他一定有寫……一定在這裡的某個地方。」')}},
+  {id:'desk',p:[740,560,520,200],f:[0,0,1,1],name:'舊辦公桌',act(){const f=F();if(f.p1)return say('抽屜空了。');
+   digitLock({title:'辦公桌抽屜',desc:'舊辦公桌的抽屜裝了一個四位數的鎖。<br>旁邊貼著一張紙：「本部開廳之年（西元）」。',answer:'1942',
+    fail:t=>t>1?'開廳那一年——門口的木牌有寫。':'鎖沒有開。',
+    ok(){got39('p1');say('抽屜最裡面，夾著一片撕開的信紙，角落寫著「四月一日」。')}})}},
+  {id:'board',p:[1643,320,175,95],f:[0,0,1,1],name:'門口的木牌',act(){say('老木牌，字被重新描過：<br>「花蓮港陸軍兵事部　<b>昭和十七年</b>四月一日　開廳」。<br>旁邊的解說牌補了一行：昭和十七年＝一九四二年。')}},
+  {id:'stairs',p:[200,220,360,380],f:[0,0,1,1],name:'往二樓觀海台',nav:'deck'},
+  {id:'pinego',p:[1400,290,212,330],f:[0,0,1,1],name:'往松林',nav:'pine'},
+  {id:'bunkgo',p:[1712,462,150,194],f:[0,0,1,1],name:'往防空壕',nav:'bunker'}
+ ]},
+ bunker:{name:'松園別館・防空壕',pano:'assets/pano_c39_bunker.jpg',start:[.5,.5],shadow:[140,450,18,55],hs:[
+  {id:'case',p:[810,390,480,280],f:[0,0,1,1],name:'展示櫃',act(){const f=F();if(!f.raid)return raid39();tag39()}},
+  {id:'helmet',p:[544,731,175,119],f:[0,0,1,1],name:'舊鋼盔',act(){const f=F();if(f.p2)return say('鋼盔裡空了。');if(!f.raid)return say('一頂生鏽的鋼盔放在角落。');got39('p2');say('鋼盔的內襯裡，塞著一片摺起來的信紙，角落寫著「四月三日」。')}},
+  {id:'wall',p:[375,375,330,230],f:[0,0,1,1],name:'壕壁',act(){say('水泥壕壁上有很多刮痕，有些是字，有些只是一道一道的線。')}},
+  {id:'back',p:[1512,312,287,362],f:[0,0,1,1],name:'回兵事部',nav:'office'}
+ ]},
+ pine:{name:'松園別館・松林',pano:'assets/pano_c39_pine.jpg',start:[.5,.5],shadow:[560,480,18,55],hs:[
+  {id:'tree',p:[760,300,290,380],f:[0,0,1,1],name:'最老的那棵松',act(){const f=F();if(f.p3)return say('樹洞空了。');got39('p3');say('最老的松樹，樹皮裂開一道縫。<br>縫裡卡著一片被松脂黏住的信紙，角落寫著「四月五日」。')}},
+  {id:'bench',p:[1075,631,290,144],f:[0,0,1,1],name:'石椅',act(){say('石椅上落滿松針。<br>照片裡的年輕人，好像就站在這張石椅旁邊。')}},
+  {id:'sea',p:[1500,475,375,137],f:[0,0,1,1],name:'松林外的海',act(){say('松林外面，花蓮港的燈一點一點的。海很黑，很大。')}},
+  {id:'back',p:[120,420,200,180],f:[0,0,1,1],name:'回兵事部',nav:'office'}
+ ]},
+ deck:{name:'松園別館・二樓觀海台',pano:'assets/pano_c39_deck.jpg',start:[.5,.5],shadow:[400,470,18,55],hs:[
+  {id:'soldier',p:[937,375,250,325],f:[0,0,1,1],name:'敬禮的身影',direct:true,act(){if(ritOn())return ritualUse();say('欄杆邊，好像站著一個人，對著海敬禮。<br>你眨了一下眼睛，那裡只有風。')}},
+  {id:'table',p:[20,690,250,170],f:[0,0,1,1],name:'小桌',ritAlt:1,direct:true,act(){if(ritOn())return ritualUse();if(F().p1&&F().p2&&F().p3)return letter39();say('一張小木桌，桌上有一支乾掉的鋼筆。')}},
+  {id:'down',p:[1762,550,187,200],f:[0,0,1,1],name:'下樓',nav:'office'}
+ ]}}, enter(id){if(id==='office'&&!F().offIn){F().offIn=1;persist()}},
+ ritual:{scene:'deck',ready:()=>F().letter&&F().tag,notReady:'欄杆邊的風很大。<br>你還沒準備好。',steps:['壹・還名','貳・交信','參・送別'],call:'對他說',ghost:'assets/ghost_c39.webp',ghostPos:{mode:'pano',p:[1062,740],hdeg:20,ar:.322},
+  use(){
+   if(sel('c39tag')){if(G.r===0){take('c39tag');return ritStep(1,'你把「佐藤　健一」的名札放在欄杆上。<br>風停了一下。<br>欄杆邊慢慢浮出一個很年輕的人，軍服太大，袖子蓋住半個手掌。<br>他放下敬禮的手，看著名札。',AU.bell)}return say('名札已經還給他了。')}
+   if(sel('c39letter')){if(G.r===0){fearSoft(3);return say('他還不知道你在叫誰。先把他的名字還給他。')}if(G.r===1){take('c39letter');return ritStep(2,'你把拼好的信放在他面前。<br>他拿起桌上那支乾掉的鋼筆，在最後一行，一筆一筆寫完。<br>由美在旁邊，用很小的聲音念：「……我想回家。」',AU.bell)}return say('信已經在他手上了。')}
+   if(sel('c39photo')||sel('c39env')){fearSoft(1);return say('他看了一眼，低下頭。')}
+   if(G.sel){fearSoft(3);return say(`${ITEMS[G.sel]}——現在用不到這個。`)}
+   say(G.r===0?'他不知道自己是誰了。把名字還給他。':G.r===1?'他的信，還沒寫完。':'他在等一句話。')},
+  callTitle:'對他說',callDesc:'信寫完了。他把信摺好，遞給由美，又看著你。<br>他好像在問：我可以走了嗎？',
+  opts:['你是為了國家，光榮的。','戰爭結束很久了，你們輸了。','健一，信寫完了，會寄到鹿兒島。你妹妹一直在等——你可以回家了。','回去你的部隊報到吧。'],right:'健一，信寫完了，會寄到鹿兒島。你妹妹一直在等——你可以回家了。',
+  wrong:{'你是為了國家，光榮的。':'他搖頭，眼眶紅了。<br>他信上寫的是「我很害怕」。','戰爭結束很久了，你們輸了。':'他愣了很久。<br>這句話是真的，可是不是他要聽的。','回去你的部隊報到吧。':'他又舉起手，對著海敬禮。<br>他會一直站在這裡。'}},
+ win:{voice:'佐藤健一',lines:['「健一，信寫完了，會寄到鹿兒島。你妹妹一直在等——你可以回家了。」','他放下敬禮的手，對由美深深一鞠躬。','由美也鞠躬，鞠得好久好久。','再抬頭的時候，欄杆邊只剩松針，被風吹得一直轉。','海上，花蓮港的燈，一盞一盞亮著。'],
+  after:'由美把信帶回鹿兒島，念給九十五歲的祖母聽。<br>祖母聽完，只說了一句：「哥哥的字，還是那麼醜。」然後笑著哭了。<br>那封信，現在和那一撮頭髮放在一起。',
+  boss:[{f:'b',t:'他不是英雄，也不是怪物。他只是一個很怕的年輕人，想跟媽媽說一句話。'},{f:'b',t:'有些信寄不出去，不是因為沒寫，是因為沒有人把它找出來。'}]},
+ hint(f){
+  if(!f.yumi)return'先跟由美說話。';
+  if(!f.p1)return'兵事部辦公桌：開廳那一年——門口的木牌。';
+  if(!f.raid)return'防空壕：警報響的時候，不要跑、不要開燈、不要出聲。';
+  if(!f.p2)return'防空壕的舊鋼盔。';
+  if(!f.p3)return'松林裡最老的那棵松。';
+  if(!f.tag)return'防空壕展示櫃：佐藤＋健一。';
+  if(!f.letter)return'二樓觀海台的小桌：依日期拼好信。';
+  if(G.r===0)return'把名札還給他。';
+  if(G.r===1)return'把信交給他。';
+  return'告訴他：信寫完了，可以回家了。'},
+ monster:{name:'敬禮的士兵',cls:'廢墟怪談',where:'花蓮・松園別館（佐藤由美、佐藤健一皆為所長手記中的化名）',feat:'松園別館位於花蓮美崙山腰，日治末期為花蓮港陸軍兵事部，與放送局、海岸電台等串連為軍事據點；戰後曾作為美軍顧問團的度假中心，2000 年登錄為歷史建築，園內防空壕展示戰時照片與衣物。這裡長年流傳靈異傳聞，坊間也流傳特攻隊員出征前曾到過此地的說法。本案人物與信件為所長手記，未經證實；本作不美化戰爭。',why:'一個很害怕的年輕人，寫給母親的信沒有寄出去；他一直站在看得到海的地方。',how:'由美給照片（佐藤）與遺髮信封（健一）。木牌昭和十七年＝1942 開辦公桌（四月一日）。防空壕警報：不跑、不開燈、不出聲（＝違規）；鋼盔（四月三日）。松林老松（四月五日）。展示櫃三塊名札選佐藤健一。觀海台小桌依日期拼信。儀式：還名札 → 交信 →「健一，信寫完了，會寄到鹿兒島。你妹妹一直在等——你可以回家了。」'}
+};
+}
+CASEDEF.c39.pin='千萬不要：防空壕警報響的時候亂動、開燈、出聲。';
+
+const CASE_ASSETS={"c01": ["assets/av_lin.jpg", "assets/doc_contract.webp", "assets/doc_diary1.webp", "assets/doc_diary2.webp", "assets/doc_diary3.webp", "assets/ghost_c01.png", "assets/ghost_c01_well.jpg", "assets/jumpscare_c01.jpg", "assets/pano_courtyard.jpg", "assets/pano_courtyard_open.jpg", "assets/pano_hall.jpg", "assets/pano_hall_open.jpg", "assets/pano_room.jpg", "assets/pano_room_open.jpg", "assets/phone_frame2.jpg", "assets/scene_courtyard.jpg", "assets/scene_hall.jpg", "assets/scene_room.jpg", "assets/scene_well.jpg", "assets/ui_phone_cracked_ov.png"], "c02": ["assets/av_c02.jpg", "assets/ghost_c02.png", "assets/jumpscare_c02.jpg", "assets/pano_c02_fork.jpg", "assets/pano_c02_rock.jpg", "assets/pano_c02_trail.jpg", "assets/pano_c02_trail_open.jpg", "assets/ui_tv.webp", "assets/vhs_c02_1.jpg", "assets/vhs_c02_2.jpg"], "c03": ["assets/att_c03_money.jpg", "assets/av_c03.jpg", "assets/doc_c03iou.webp", "assets/doc_c03letter.webp", "assets/docb_c03money.webp", "assets/ghost_c03.png", "assets/jumpscare_c03.jpg", "assets/pano_c03_dock.jpg", "assets/pano_c03_house.jpg", "assets/pano_c03_house_open.jpg", "assets/pano_c03_stall.jpg"], "c04": ["assets/av_c04.jpg", "assets/case_04.jpg", "assets/doc_c04lot.webp", "assets/doc_c04page.webp", "assets/ghost_c04.png", "assets/jumpscare_c04.jpg", "assets/pano_c04_house.jpg", "assets/pano_c04_house_open.jpg", "assets/pano_c04_room.jpg", "assets/pano_c04_shrine.jpg", "assets/pano_c04_shrine_open.jpg", "assets/pano_c04_temple.jpg", "assets/ui_c04_pins.jpg"], "c05": ["assets/av_c05.jpg", "assets/case_05.jpg", "assets/doc_c05log.webp", "assets/docb_c05note.webp", "assets/ghost_c05.png", "assets/jumpscare_c05.jpg", "assets/pano_c05_cab.jpg", "assets/pano_c05_hall.jpg", "assets/pano_c05_mouth.jpg", "assets/pano_c05_tunnel.jpg", "assets/ui_c05_radio.png"], "c06": ["assets/av_c06.jpg", "assets/case_06.jpg", "assets/doc_c06card.webp", "assets/doc_c06letter.webp", "assets/doc_c06memo.webp", "assets/docb_c06card.webp", "assets/ghost_c06.png", "assets/jumpscare_c06.jpg", "assets/pano_c06_bridge.jpg", "assets/pano_c06_bridge_open.jpg", "assets/pano_c06_dorm.jpg", "assets/pano_c06_grove.jpg", "assets/scene_c06_bridge.jpg"], "c07": ["assets/av_c07.jpg", "assets/case_07.jpg", "assets/doc_c07photo.webp", "assets/ghost_c07.png", "assets/jumpscare_c07.jpg", "assets/pano_c07_cliff.jpg", "assets/pano_c07_lodge.jpg", "assets/pano_c07_lodge_open.jpg", "assets/pano_c07_slope.jpg", "assets/scene_c07_fog.jpg"], "c08": ["assets/av_c08.jpg", "assets/case_08.jpg", "assets/doc_c08diary.webp", "assets/ghost_c08.png", "assets/jumpscare_c08.jpg", "assets/pano_c08_hall.jpg", "assets/pano_c08_hall_open.jpg", "assets/pano_c08_room.jpg", "assets/pano_c08_room_open.jpg", "assets/pano_c08_yard.jpg", "assets/ui_c08_chair.jpg"], "c09": ["assets/av_c09.jpg", "assets/case_09.jpg", "assets/doc_c09env.webp", "assets/doc_c09letter.webp", "assets/doc_c09page.webp", "assets/ghost_c09.png", "assets/item_c09jiao_lg.webp", "assets/jumpscare_c09.jpg", "assets/pano_c09_home.jpg", "assets/pano_c09_home_open.jpg", "assets/pano_c09_road.jpg", "assets/pano_c09_temple.jpg"], "c10": ["assets/av_c10.jpg", "assets/case_10.jpg", "assets/doc_c10phone.webp", "assets/ghost_c10.png", "assets/jumpscare_c10.jpg", "assets/pano_c10_hall.jpg", "assets/pano_c10_room.jpg", "assets/pano_c10_stair.jpg", "assets/pano_c10_store.jpg", "assets/ui_c10_board.jpg", "assets/ui_c10_dish.png"], "c11": ["assets/av_c11.jpg", "assets/case_11.jpg", "assets/doc_c11log.webp", "assets/doc_c11note.webp", "assets/ghost_c11.png", "assets/jumpscare_c11.jpg", "assets/pano_c11_kitchen.jpg", "assets/pano_c11_market.jpg", "assets/pano_c11_market_open.jpg", "assets/pano_c11_pond.jpg"], "c12": ["assets/av_c12.jpg", "assets/case_12.jpg", "assets/doc_c12list.webp", "assets/ghost_c12.png", "assets/jumpscare_c12.jpg", "assets/pano_c12_ditch.jpg", "assets/pano_c12_dorm.jpg", "assets/pano_c12_stage.jpg", "assets/pano_c12_stage_lit.jpg"], "c13": ["assets/av_c13.jpg", "assets/case_13.jpg", "assets/ghost_c13.png", "assets/jumpscare_c13.jpg", "assets/pano_c13_cave.jpg", "assets/pano_c13_cliff.jpg", "assets/pano_c13_ridge.jpg", "assets/pano_c13_trail.jpg", "assets/ui_c13_valve.jpg", "assets/ui_c13_wheel.png"], "c14": ["assets/av_c14.jpg", "assets/case_14.jpg", "assets/doc_c14note.webp", "assets/doc_c14rub.webp", "assets/ghost_c14.png", "assets/jumpscare_c14.jpg", "assets/pano_c14_hut.jpg", "assets/pano_c14_pass.jpg", "assets/pano_c14_slope.jpg", "assets/pano_c14_trail.jpg", "assets/ui_c14_rub.jpg", "assets/ui_c14_tiger.jpg"], "c15": ["assets/av_c15.jpg", "assets/case_15.jpg", "assets/doc_c15id.webp", "assets/doc_c15roster.webp", "assets/docb_c15id.webp", "assets/ghost_c15.png", "assets/jumpscare_c15.jpg", "assets/pano_c15_b4.jpg", "assets/pano_c15_b4_open.jpg", "assets/pano_c15_lift.jpg", "assets/pano_c15_lift_b4.jpg", "assets/pano_c15_lobby.jpg", "assets/pano_c15_lobby_open.jpg"], "c16": ["assets/av_c16.jpg", "assets/case_16.jpg", "assets/doc_c16book.webp", "assets/doc_c16card.webp", "assets/docb_c16book.webp", "assets/docb_c16card.webp", "assets/ghost_c16.png", "assets/jumpscare_c16.jpg", "assets/pano_c16_lake.jpg", "assets/pano_c16_pavi.jpg", "assets/pano_c16_reading.jpg"], "c17": ["assets/av_c17.jpg", "assets/case_17.jpg", "assets/doc_c17book.webp", "assets/doc_c17manual.webp", "assets/ghost_c17.png", "assets/jumpscare_c17.jpg", "assets/monster_c17.jpg", "assets/pano_c17_kiln.jpg", "assets/pano_c17_summit.jpg", "assets/pano_c17_summit_clear.jpg", "assets/pano_c17_tunnel.jpg", "assets/pano_c17_tunnel_open.jpg", "assets/ui_c17_quad.png", "assets/ui_hand_m.png"], "c18": ["assets/av_c18.jpg", "assets/case_18.jpg", "assets/doc_c18nl.webp", "assets/ghost_c18.png", "assets/jumpscare_c18.jpg", "assets/pano_c18_channel.jpg", "assets/pano_c18_channel_1.jpg", "assets/pano_c18_channel_2.jpg", "assets/pano_c18_temple.jpg", "assets/pano_c18_tree.jpg", "assets/pano_c18_tree_cut.jpg"], "c19": ["assets/av_c19.jpg", "assets/case_19.jpg", "assets/doc_c19photo.webp", "assets/docb_c19photo.webp", "assets/ghost_c19.png", "assets/jumpscare_c19.jpg", "assets/pano_c19_head.jpg", "assets/pano_c19_pier.jpg", "assets/pano_c19_tunnel.jpg"], "c20": ["assets/av_c20.jpg", "assets/case_20.jpg", "assets/doc_c20log.webp", "assets/ghost_c20.png", "assets/jumpscare_c20.jpg", "assets/pano_c20_alley.jpg", "assets/pano_c20_house.jpg", "assets/pano_c20_station.jpg", "assets/pano_c20_summit.jpg", "assets/ui_c20_baro.jpg", "assets/ui_c20_eye.jpg", "assets/ui_c20_needle.png"], "c21": ["assets/av_c21.jpg", "assets/case_21.jpg", "assets/doc_c21note.webp", "assets/doc_c21phone.webp", "assets/ghost_c21.webp", "assets/item_c21fish_lg.webp", "assets/jumpscare_c21.jpg", "assets/pano_c21_gate.jpg", "assets/pano_c21_peak.jpg", "assets/pano_c21_rail.jpg", "assets/pano_c21_sea.jpg", "assets/ui_c21_cat.jpg"], "c22": ["assets/av_c22.jpg", "assets/case_22.jpg", "assets/doc_c22book.webp", "assets/doc_c22card.webp", "assets/ghost_c22.webp", "assets/item_c22pork_lg.webp", "assets/jumpscare_c22.jpg", "assets/pano_c22_grave.jpg", "assets/pano_c22_house.jpg", "assets/pano_c22_market.jpg", "assets/pano_c22_path.jpg", "assets/ui_c22_beam.webp", "assets/ui_c22_poise.webp", "assets/ui_c22_shoes.jpg"], "c23": ["assets/av_c23.jpg", "assets/case_23.jpg", "assets/doc_c23photo.webp", "assets/docb_c23photo.webp", "assets/ghost_c23.webp", "assets/jumpscare_c23.jpg", "assets/pano_c23_kitchen.jpg", "assets/pano_c23_room.jpg", "assets/pano_c23_tree.jpg", "assets/pano_c23_yard.jpg", "assets/ui_c23_pot.jpg"], "c24": ["assets/av_c24.jpg", "assets/case_24.jpg", "assets/doc_c24roster.webp", "assets/ghost_c24.webp", "assets/jumpscare_c24.jpg", "assets/pano_c24_forest.jpg", "assets/pano_c24_hut.jpg", "assets/pano_c24_path.jpg", "assets/pano_c24_tree.jpg"], "c25": ["assets/av_c25.jpg", "assets/case_25.jpg", "assets/doc_c25ticket.webp", "assets/docb_c25ticket.webp", "assets/fx_c25_bamboo.png", "assets/ghost_c25.png", "assets/jumpscare_c25.jpg", "assets/pano_c25_bridge.jpg", "assets/pano_c25_grove.jpg", "assets/pano_c25_well.jpg", "assets/scene_c25_path.jpg", "assets/ui_watchface.png"], "c26": ["assets/av_c26.jpg", "assets/case_26.jpg", "assets/doc_c26deed.webp", "assets/doc_c26note.webp", "assets/ghost_c26.webp", "assets/jumpscare_c26.jpg", "assets/npc_c26_axiong.jpg", "assets/pano_c26_house.jpg", "assets/pano_c26_night.jpg", "assets/pano_c26_office.jpg", "assets/pano_c26_shrine.jpg", "assets/ui_c26_amulets.jpg"], "c27": ["assets/av_c27.jpg", "assets/case_27.jpg", "assets/doc_c27notice.webp", "assets/ghost_c27.webp", "assets/jumpscare_c27.jpg", "assets/pano_c27_grave.jpg", "assets/pano_c27_temple.jpg", "assets/pano_c27_top.jpg", "assets/pano_c27_village.jpg", "assets/ui_c27_tray.jpg"], "c28": ["assets/av_c28.jpg", "assets/case_28.jpg", "assets/doc_c28clip.webp", "assets/ghost_c28.webp", "assets/jumpscare_c28.jpg", "assets/npc_c28_fisher.jpg", "assets/pano_c28_cabin.jpg", "assets/pano_c28_deck.jpg", "assets/pano_c28_harbor.jpg", "assets/pano_c28_sea.jpg", "assets/ui_c28_far.jpg", "assets/ui_c28_light.webp"], "c29": ["assets/av_c29.jpg", "assets/case_29.jpg", "assets/doc_c29news.webp", "assets/doc_c29note.webp", "assets/ghost_c29.webp", "assets/jumpscare_c29.jpg", "assets/pano_c29_back.jpg", "assets/pano_c29_grave.jpg", "assets/pano_c29_shop.jpg", "assets/pano_c29_street.jpg", "assets/ui_c29_shadow.webp", "assets/ui_c29_wall.jpg"], "c30": ["assets/av_c30.jpg", "assets/case_30.jpg", "assets/doc_c30diary.webp", "assets/doc_c30letter.webp", "assets/doc_c30tele.webp", "assets/ghost_c30.webp", "assets/jumpscare_c30.jpg", "assets/pano_c30_bridge.jpg", "assets/pano_c30_cart.jpg", "assets/pano_c30_house.jpg"], "c31": ["assets/av_c31.jpg", "assets/case_31.jpg", "assets/doc_c31log.webp", "assets/doc_c31note.webp", "assets/doc_c31zhi.webp", "assets/ghost_c31.webp", "assets/jumpscare_c31.jpg", "assets/npc_c31_feng.jpg", "assets/pano_c31_light.jpg", "assets/pano_c31_minsu.jpg", "assets/pano_c31_tomb.jpg"], "c32": ["assets/av_c32.jpg", "assets/case_32.jpg", "assets/doc_c32photo.webp", "assets/ghost_c32.webp", "assets/jumpscare_c32.jpg", "assets/npc_c32_long.jpg", "assets/npc_c32_shui.jpg", "assets/pano_c32_alley.jpg", "assets/pano_c32_gate.jpg", "assets/pano_c32_temple.jpg", "assets/pano_c32_yard.jpg"], "c33": ["assets/av_c33.jpg", "assets/case_33.jpg", "assets/doc_c33note.webp", "assets/ghost_c33.webp", "assets/jumpscare_c33.jpg", "assets/npc_c33_fu.jpg", "assets/pano_c33_cabin.jpg", "assets/pano_c33_deck.jpg", "assets/pano_c33_port.jpg", "assets/pano_c33_temple.jpg"], "c34": ["assets/av_c34.jpg", "assets/case_34.jpg", "assets/doc_c34letter.webp", "assets/doc_c34note.webp", "assets/ghost_c34.webp", "assets/jumpscare_c34.jpg", "assets/pano_c34_avenue.jpg", "assets/pano_c34_class.jpg", "assets/pano_c34_path.jpg", "assets/ui_watchface.png"], "c35": ["assets/av_c35.jpg", "assets/case_35.jpg", "assets/doc_c35note.webp", "assets/ghost_c35.webp", "assets/jumpscare_c35.jpg", "assets/npc_c35_cai.jpg", "assets/pano_c35_hall.jpg", "assets/pano_c35_kitchen.jpg", "assets/pano_c35_yard.jpg"], "c36": ["assets/av_c36.jpg", "assets/case_36.jpg", "assets/ghost_c36.webp", "assets/jumpscare_c36.jpg", "assets/npc_c36_bo.jpg", "assets/npc_c36_po.jpg", "assets/pano_c36_cab.jpg", "assets/pano_c36_shrine.jpg", "assets/pano_c36_tea.jpg"], "c37": ["assets/av_c37.jpg", "assets/case_37.jpg", "assets/doc_c37ticket.webp", "assets/ghost_c37.webp", "assets/jumpscare_c37.jpg", "assets/pano_c37_grass.jpg", "assets/pano_c37_road.jpg", "assets/pano_c37_stop.jpg"], "c38": ["assets/av_c38.jpg", "assets/case_38.jpg", "assets/doc_c38note.webp", "assets/ghost_c38.webp", "assets/jumpscare_c38.jpg", "assets/pano_c38_hall.jpg", "assets/pano_c38_kitchen.jpg", "assets/pano_c38_store.jpg"], "c39": ["assets/av_c39.jpg", "assets/case_39.jpg", "assets/doc_c39env.webp", "assets/doc_c39photo.webp", "assets/ghost_c39.webp", "assets/jumpscare_c39.jpg", "assets/pano_c39_bunker.jpg", "assets/pano_c39_deck.jpg", "assets/pano_c39_office.jpg", "assets/pano_c39_pine.jpg"], "_ui": ["assets/ui_burn.png", "assets/ui_clip.png", "assets/ui_clockface.png", "assets/ui_cork.jpg", "assets/ui_fu.png", "assets/ui_hand_h.png", "assets/ui_hand_m.png", "assets/ui_handprint.webp", "assets/ui_incense.png", "assets/ui_incense_v.png", "assets/ui_inkmask.png", "assets/ui_latch.png", "assets/ui_lock.png", "assets/ui_logo.png", "assets/ui_navchalk.webp", "assets/ui_nbicon.png", "assets/ui_notebook.webp", "assets/ui_paper.jpg", "assets/ui_phone_frame.png", "assets/ui_phone_frame2.png", "assets/ui_phoneicon.png", "assets/ui_pin.png", "assets/ui_plaque.png", "assets/ui_seal_open.png", "assets/ui_signboard.webp", "assets/ui_stamp.png", "assets/ui_talisman.png", "assets/ui_tape.png", "assets/ui_tear.png", "assets/ui_tear_rim.png", "assets/ui_tile.png"], "_hub": ["assets/av_ko.jpg", "assets/hub_office.jpg", "assets/pano_c21_sea.jpg", "assets/story_photo1994.jpg", "assets/title_bg.jpg", "assets/case_01.jpg", "assets/case_02.jpg", "assets/case_03.jpg", "assets/case_04.jpg", "assets/case_05.jpg", "assets/case_06.jpg", "assets/case_07.jpg", "assets/case_08.jpg", "assets/case_09.jpg", "assets/case_10.jpg", "assets/case_11.jpg", "assets/case_12.jpg", "assets/case_13.jpg", "assets/case_14.jpg", "assets/case_15.jpg", "assets/case_16.jpg", "assets/case_17.jpg", "assets/case_18.jpg", "assets/case_19.jpg", "assets/case_20.jpg", "assets/case_21.jpg", "assets/case_22.jpg", "assets/case_23.jpg", "assets/case_24.jpg", "assets/case_25.jpg", "assets/case_26.jpg", "assets/case_27.jpg", "assets/case_28.jpg", "assets/case_29.jpg", "assets/case_30.jpg", "assets/case_31.jpg", "assets/case_32.jpg", "assets/case_33.jpg", "assets/case_34.jpg", "assets/case_35.jpg", "assets/case_36.jpg", "assets/case_37.jpg", "assets/case_38.jpg", "assets/case_39.jpg", "assets/av_c02.jpg", "assets/av_c03.jpg", "assets/av_c04.jpg", "assets/av_c05.jpg", "assets/av_c06.jpg", "assets/av_c07.jpg", "assets/av_c08.jpg", "assets/av_c09.jpg", "assets/av_c10.jpg", "assets/av_c11.jpg", "assets/av_c12.jpg", "assets/av_c13.jpg", "assets/av_c14.jpg", "assets/av_c15.jpg", "assets/av_c16.jpg", "assets/av_c17.jpg", "assets/av_c18.jpg", "assets/av_c19.jpg", "assets/av_c20.jpg", "assets/av_c21.jpg", "assets/av_c22.jpg", "assets/av_c23.jpg", "assets/av_c24.jpg", "assets/av_c25.jpg", "assets/av_c26.jpg", "assets/av_c27.jpg", "assets/av_c28.jpg", "assets/av_c29.jpg", "assets/av_c30.jpg", "assets/av_c31.jpg", "assets/av_c32.jpg", "assets/av_c33.jpg", "assets/av_c34.jpg", "assets/av_c35.jpg", "assets/av_c36.jpg", "assets/av_c37.jpg", "assets/av_c38.jpg", "assets/av_c39.jpg", "assets/av_ko.jpg", "assets/av_lin.jpg"]};
 /* ======================= CASE LIST（案件板） ======================= */
 const CASES=[
  {id:'c01',no:'01',title:'民雄鬼屋',sub:'井底的第三個人',place:'嘉義・民雄 劉家古樓',type:'靈異・地縛',threat:4,playable:true,
@@ -5847,7 +6240,11 @@ const CASES=[
  {id:'c32',no:'32',title:'風獅爺',place:'金門・金沙',type:'玄怪・煞',threat:2,legend:'金門林木在煮鹽、戰火與伐木造船後幾乎砍盡，東北季風一年吹九個月，風沙埋田蓋屋。村民在迎風的村口立石獅「風獅爺」，鎮風，也鎮跟著風進來的煞。'},
  {id:'c33',no:'33',title:'划水仙',place:'澎湖・馬公',type:'玄怪・海',threat:2,legend:'清代討海人遇上風浪、船隻失控，最後的辦法是「划水仙」：全船的人口念鑼鼓、手拿匙箸作划船狀，向水仙尊王求救。'},
  {id:'c34',no:'34',title:'宮燈姐姐',place:'新北・淡水',type:'校園怪談',threat:2,legend:'淡江大學的校園傳說：一對要分手的情侶相約在宮燈大道第三盞燈下，男孩一直沒來。半夜十二點，宮燈姐姐會在燈下問路人：「現在幾點？」第三盞燈閃著特別的紅光。'},
- {id:'c35',no:'35',title:'蛇郎君',place:'南投・山腳古厝',type:'民間故事・變形',threat:2,legend:'窮人家的女兒嫁給蛇郎君，姊姊眼紅，害死妹妹、頂替她的位子。妹妹死後一次又一次變形，台灣的版本裡，最後常變成一塊紅龜粿。'}
+ {id:'c35',no:'35',title:'蛇郎君',place:'南投・山腳古厝',type:'民間故事・變形',threat:2,legend:'窮人家的女兒嫁給蛇郎君，姊姊眼紅，害死妹妹、頂替她的位子。妹妹死後一次又一次變形，台灣的版本裡，最後常變成一塊紅龜粿。'},
+ {id:'c36',no:'36',title:'九彎十八拐',place:'新北—宜蘭・北宜公路',type:'靈異・公路',threat:2,legend:'雪隧通車前的北宜公路彎多霧濃，事故頻傳，過去沿路撒冥紙。坊間傳說深夜有老婦人在路邊招手搭便車，一直問：你要去哪裡？你叫什麼名字？你住哪裡？'},
+ {id:'c37',no:'37',title:'霧中母子',place:'台北—新北・陽金公路',type:'靈異・公路',threat:2,legend:'陽金公路終年多霧，大白天也可能伸手不見五指。坊間傳說大霧中會出現一對詭異的母子，也有人說是勾魂使者——遇上了，千萬別應答。'},
+ {id:'c38',no:'38',title:'燈猴',place:'彰化・鄉下三合院',type:'民俗・器物精',threat:2,legend:'神明桌上托油燈的燈猴，因為人們冬至謝物件時忘了它，上天告狀；玉皇大帝震怒，要讓台灣島沉入海底。1936 年李獻章《臺灣民間文學集》、日治《民俗臺灣》都有記載。'},
+ {id:'c39',no:'39',title:'沒寫完的信',place:'花蓮・松園別館',type:'廢墟怪談',threat:2,legend:'花蓮美崙山腰的松園別館，日治末期是花蓮港陸軍兵事部，園內老松參天、防空壕保留至今，長年流傳靈異傳聞；坊間也說戰爭末期曾有特攻隊員在出征前到過這裡。'}
 ];
 /* 合併各案資料 */
 Object.values(CASEDEF).forEach(d=>{Object.assign(ITEMS,d.items||{});Object.assign(IDESC,d.idesc||{});Object.assign(DIARY,d.diary||{});(d.docs||[]).forEach(x=>DOCS.add(x))});
