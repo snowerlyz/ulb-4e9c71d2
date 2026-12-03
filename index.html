@@ -1054,6 +1054,25 @@ body.ending #hs .leak,body.ending #hs .selflit{display:none!important}
 .row33 .trk i{position:absolute;top:5px;width:20px;height:20px;border-radius:4px;background:#e8e2d2;transition:left .25s}
 .row33 .trk em{position:absolute;right:8px;top:4px;font:700 15px var(--serif);font-style:normal;color:#ffe2a0;text-shadow:0 0 8px #ffbe55}
 .row33 .row{display:block;margin:12px auto;min-width:160px;min-height:64px;font-size:24px;touch-action:manipulation;user-select:none}
+/* C35 蛇郎君 */
+.chs35{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.ch35{flex:1;max-width:110px;padding:8px 6px;border-radius:8px;background:#20180f;box-shadow:inset 0 0 0 1px #5a4a34;text-align:center}
+.ch35 b{display:block;font:700 18px var(--serif);color:#f0e0bf}.ch35 small{display:block;font-size:14px;line-height:1.45;color:#cbbf9f;margin-top:4px}
+.kue35 .mbar{position:relative;height:22px;margin:14px auto;max-width:300px;border-radius:11px;background:#1a1410;box-shadow:inset 0 0 0 1px #5a4a34;overflow:hidden}
+.kue35 .mbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#8a2a1e,#d0503a)}
+.kue35 .mbar em{position:absolute;left:62%;width:18%;top:0;bottom:0;box-shadow:inset 0 0 0 2px #e8d28a;background:rgba(232,210,138,.18)}
+.kue35 #pb{display:block;margin:10px auto;min-width:150px;min-height:58px;font-size:22px;touch-action:none;user-select:none}
+.stm35 .sbar{height:12px;margin:12px auto;max-width:300px;border-radius:6px;background:#1a1410;overflow:hidden}.stm35 .sbar i{display:block;height:100%;width:0;background:#d8d0c0;transition:width .1s}
+/* C38 燈猴 */
+.yuan38 .balls{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:30px;margin:10px auto;max-width:260px}
+.yuan38 .balls i{width:18px;height:18px;border-radius:50%;background:#f4eee2;box-shadow:inset -2px -2px 3px rgba(0,0,0,.25)}
+.yuan38 .balls i.r{background:#e2788a}
+.yuan38 #rb{display:block;margin:10px auto;min-width:150px;min-height:58px;font-size:22px;touch-action:manipulation;user-select:none}
+/* C39 拼信 */
+.let39 .pcs{display:flex;flex-direction:column;gap:8px;margin:10px auto;max-width:320px}
+.let39 .pc{text-align:left;padding:10px 12px;border:0;border-radius:6px;background:#efe6d2;color:#2a2116;font:15px/1.5 var(--serif);box-shadow:0 2px 6px rgba(0,0,0,.4);cursor:pointer}
+.let39 .pc small{display:block;font-size:14px;color:#7a5a3a;margin-bottom:2px}
+.let39 .pc.on{opacity:.45;transform:scale(.97)}
 
 </style>
 </head>
@@ -1640,7 +1659,7 @@ function inspectItem(id){AU.tap&&AU.tap();
 function lock(title,desc,inner,mount){AU.paper&&AU.paper();openOv(`<div class="lockbox"><h2>${title}</h2><p>${desc}</p>${inner}<div class="hintline" id="lh"></div></div>`,mount)}
 const lh=(p,t)=>{const e=p.querySelector('#lh');if(e)e.innerHTML=t};
 /* 時鐘：cfg={title,desc,face,hand,h,m,ok(),fail(tries)} */
-function clockLock(cfg){let h=12,m=0,tries=0;const face=cfg.face||'assets/ui_clockface.png';
+function clockLock(cfg){let h=cfg.h0||12,m=cfg.m0||0,tries=0;const face=cfg.face||'assets/ui_clockface.png';
  lock(cfg.title,cfg.desc,`<div class="clock ${cfg.cls||''}"><img src="${face}" alt=""><img class="hd h" src="assets/ui_hand_h.png" alt=""><img class="hd m" src="assets/ui_hand_m.png" alt=""></div><div class="row"><button class="tal small" id="hb">撥時針</button><button class="tal small" id="mb">撥分針</button></div><button class="tal" id="cok">${cfg.go||'讓它走'}</button>`,p=>{
   const upd=t=>{const ha=(h%12+m/60)*30,ma=m*6;p.querySelector('.hd.h').style.transform=`translate(-50%,-89%) rotate(${ha}deg)`;p.querySelector('.hd.m').style.transform=`translate(-50%,-93.5%) rotate(${ma}deg)`;if(t)AU.tick&&AU.tick()};upd();
   p.querySelector('#hb').onclick=()=>{h=h%12+1;upd(1)};p.querySelector('#mb').onclick=()=>{m=(m+(cfg.step||5))%60;upd(1)};
@@ -5571,7 +5590,225 @@ CASEDEF.c33={id:'c33',name:'划水仙',start:'port',ambience:'wind',clock:'02:',
 }
 CASEDEF.c33.pin='千萬不要：跟著霧裡的燈；回無線電裡的話；划水仙的時候停下來。';
 
-const CASE_ASSETS={"c01": ["assets/av_lin.jpg", "assets/doc_contract.webp", "assets/doc_diary1.webp", "assets/doc_diary2.webp", "assets/doc_diary3.webp", "assets/ghost_c01.png", "assets/ghost_c01_well.jpg", "assets/jumpscare_c01.jpg", "assets/pano_courtyard.jpg", "assets/pano_courtyard_open.jpg", "assets/pano_hall.jpg", "assets/pano_hall_open.jpg", "assets/pano_room.jpg", "assets/pano_room_open.jpg", "assets/phone_frame2.jpg", "assets/scene_courtyard.jpg", "assets/scene_hall.jpg", "assets/scene_room.jpg", "assets/scene_well.jpg", "assets/ui_phone_cracked_ov.png"], "c02": ["assets/av_c02.jpg", "assets/ghost_c02.png", "assets/jumpscare_c02.jpg", "assets/pano_c02_fork.jpg", "assets/pano_c02_rock.jpg", "assets/pano_c02_trail.jpg", "assets/pano_c02_trail_open.jpg", "assets/ui_tv.webp", "assets/vhs_c02_1.jpg", "assets/vhs_c02_2.jpg"], "c03": ["assets/att_c03_money.jpg", "assets/av_c03.jpg", "assets/doc_c03iou.webp", "assets/doc_c03letter.webp", "assets/docb_c03money.webp", "assets/ghost_c03.png", "assets/jumpscare_c03.jpg", "assets/pano_c03_dock.jpg", "assets/pano_c03_house.jpg", "assets/pano_c03_house_open.jpg", "assets/pano_c03_stall.jpg"], "c04": ["assets/av_c04.jpg", "assets/case_04.jpg", "assets/doc_c04lot.webp", "assets/doc_c04page.webp", "assets/ghost_c04.png", "assets/jumpscare_c04.jpg", "assets/pano_c04_house.jpg", "assets/pano_c04_house_open.jpg", "assets/pano_c04_room.jpg", "assets/pano_c04_shrine.jpg", "assets/pano_c04_shrine_open.jpg", "assets/pano_c04_temple.jpg", "assets/ui_c04_pins.jpg"], "c05": ["assets/av_c05.jpg", "assets/case_05.jpg", "assets/doc_c05log.webp", "assets/docb_c05note.webp", "assets/ghost_c05.png", "assets/jumpscare_c05.jpg", "assets/pano_c05_cab.jpg", "assets/pano_c05_hall.jpg", "assets/pano_c05_mouth.jpg", "assets/pano_c05_tunnel.jpg", "assets/ui_c05_radio.png"], "c06": ["assets/av_c06.jpg", "assets/case_06.jpg", "assets/doc_c06card.webp", "assets/doc_c06letter.webp", "assets/doc_c06memo.webp", "assets/docb_c06card.webp", "assets/ghost_c06.png", "assets/jumpscare_c06.jpg", "assets/pano_c06_bridge.jpg", "assets/pano_c06_bridge_open.jpg", "assets/pano_c06_dorm.jpg", "assets/pano_c06_grove.jpg", "assets/scene_c06_bridge.jpg"], "c07": ["assets/av_c07.jpg", "assets/case_07.jpg", "assets/doc_c07photo.webp", "assets/ghost_c07.png", "assets/jumpscare_c07.jpg", "assets/pano_c07_cliff.jpg", "assets/pano_c07_lodge.jpg", "assets/pano_c07_lodge_open.jpg", "assets/pano_c07_slope.jpg", "assets/scene_c07_fog.jpg"], "c08": ["assets/av_c08.jpg", "assets/case_08.jpg", "assets/doc_c08diary.webp", "assets/ghost_c08.png", "assets/jumpscare_c08.jpg", "assets/pano_c08_hall.jpg", "assets/pano_c08_hall_open.jpg", "assets/pano_c08_room.jpg", "assets/pano_c08_room_open.jpg", "assets/pano_c08_yard.jpg", "assets/ui_c08_chair.jpg"], "c09": ["assets/av_c09.jpg", "assets/case_09.jpg", "assets/doc_c09env.webp", "assets/doc_c09letter.webp", "assets/doc_c09page.webp", "assets/ghost_c09.png", "assets/item_c09jiao_lg.webp", "assets/jumpscare_c09.jpg", "assets/pano_c09_home.jpg", "assets/pano_c09_home_open.jpg", "assets/pano_c09_road.jpg", "assets/pano_c09_temple.jpg"], "c10": ["assets/av_c10.jpg", "assets/case_10.jpg", "assets/doc_c10phone.webp", "assets/ghost_c10.png", "assets/jumpscare_c10.jpg", "assets/pano_c10_hall.jpg", "assets/pano_c10_room.jpg", "assets/pano_c10_stair.jpg", "assets/pano_c10_store.jpg", "assets/ui_c10_board.jpg", "assets/ui_c10_dish.png"], "c11": ["assets/av_c11.jpg", "assets/case_11.jpg", "assets/doc_c11log.webp", "assets/doc_c11note.webp", "assets/ghost_c11.png", "assets/jumpscare_c11.jpg", "assets/pano_c11_kitchen.jpg", "assets/pano_c11_market.jpg", "assets/pano_c11_market_open.jpg", "assets/pano_c11_pond.jpg"], "c12": ["assets/av_c12.jpg", "assets/case_12.jpg", "assets/doc_c12list.webp", "assets/ghost_c12.png", "assets/jumpscare_c12.jpg", "assets/pano_c12_ditch.jpg", "assets/pano_c12_dorm.jpg", "assets/pano_c12_stage.jpg", "assets/pano_c12_stage_lit.jpg"], "c13": ["assets/av_c13.jpg", "assets/case_13.jpg", "assets/ghost_c13.png", "assets/jumpscare_c13.jpg", "assets/pano_c13_cave.jpg", "assets/pano_c13_cliff.jpg", "assets/pano_c13_ridge.jpg", "assets/pano_c13_trail.jpg", "assets/ui_c13_valve.jpg", "assets/ui_c13_wheel.png"], "c14": ["assets/av_c14.jpg", "assets/case_14.jpg", "assets/doc_c14note.webp", "assets/doc_c14rub.webp", "assets/ghost_c14.png", "assets/jumpscare_c14.jpg", "assets/pano_c14_hut.jpg", "assets/pano_c14_pass.jpg", "assets/pano_c14_slope.jpg", "assets/pano_c14_trail.jpg", "assets/ui_c14_rub.jpg", "assets/ui_c14_tiger.jpg"], "c15": ["assets/av_c15.jpg", "assets/case_15.jpg", "assets/doc_c15id.webp", "assets/doc_c15roster.webp", "assets/docb_c15id.webp", "assets/ghost_c15.png", "assets/jumpscare_c15.jpg", "assets/pano_c15_b4.jpg", "assets/pano_c15_b4_open.jpg", "assets/pano_c15_lift.jpg", "assets/pano_c15_lift_b4.jpg", "assets/pano_c15_lobby.jpg", "assets/pano_c15_lobby_open.jpg"], "c16": ["assets/av_c16.jpg", "assets/case_16.jpg", "assets/doc_c16book.webp", "assets/doc_c16card.webp", "assets/docb_c16book.webp", "assets/docb_c16card.webp", "assets/ghost_c16.png", "assets/jumpscare_c16.jpg", "assets/pano_c16_lake.jpg", "assets/pano_c16_pavi.jpg", "assets/pano_c16_reading.jpg"], "c17": ["assets/av_c17.jpg", "assets/case_17.jpg", "assets/doc_c17book.webp", "assets/doc_c17manual.webp", "assets/ghost_c17.png", "assets/jumpscare_c17.jpg", "assets/monster_c17.jpg", "assets/pano_c17_kiln.jpg", "assets/pano_c17_summit.jpg", "assets/pano_c17_summit_clear.jpg", "assets/pano_c17_tunnel.jpg", "assets/pano_c17_tunnel_open.jpg", "assets/ui_c17_quad.png", "assets/ui_hand_m.png"], "c18": ["assets/av_c18.jpg", "assets/case_18.jpg", "assets/doc_c18nl.webp", "assets/ghost_c18.png", "assets/jumpscare_c18.jpg", "assets/pano_c18_channel.jpg", "assets/pano_c18_channel_1.jpg", "assets/pano_c18_channel_2.jpg", "assets/pano_c18_temple.jpg", "assets/pano_c18_tree.jpg", "assets/pano_c18_tree_cut.jpg"], "c19": ["assets/av_c19.jpg", "assets/case_19.jpg", "assets/doc_c19photo.webp", "assets/docb_c19photo.webp", "assets/ghost_c19.png", "assets/jumpscare_c19.jpg", "assets/pano_c19_head.jpg", "assets/pano_c19_pier.jpg", "assets/pano_c19_tunnel.jpg"], "c20": ["assets/av_c20.jpg", "assets/case_20.jpg", "assets/doc_c20log.webp", "assets/ghost_c20.png", "assets/jumpscare_c20.jpg", "assets/pano_c20_alley.jpg", "assets/pano_c20_house.jpg", "assets/pano_c20_station.jpg", "assets/pano_c20_summit.jpg", "assets/ui_c20_baro.jpg", "assets/ui_c20_eye.jpg", "assets/ui_c20_needle.png"], "c21": ["assets/av_c21.jpg", "assets/case_21.jpg", "assets/doc_c21note.webp", "assets/doc_c21phone.webp", "assets/ghost_c21.webp", "assets/item_c21fish_lg.webp", "assets/jumpscare_c21.jpg", "assets/pano_c21_gate.jpg", "assets/pano_c21_peak.jpg", "assets/pano_c21_rail.jpg", "assets/pano_c21_sea.jpg", "assets/ui_c21_cat.jpg"], "c22": ["assets/av_c22.jpg", "assets/case_22.jpg", "assets/doc_c22book.webp", "assets/doc_c22card.webp", "assets/ghost_c22.webp", "assets/item_c22pork_lg.webp", "assets/jumpscare_c22.jpg", "assets/pano_c22_grave.jpg", "assets/pano_c22_house.jpg", "assets/pano_c22_market.jpg", "assets/pano_c22_path.jpg", "assets/ui_c22_beam.webp", "assets/ui_c22_poise.webp", "assets/ui_c22_shoes.jpg"], "c23": ["assets/av_c23.jpg", "assets/case_23.jpg", "assets/doc_c23photo.webp", "assets/docb_c23photo.webp", "assets/ghost_c23.webp", "assets/jumpscare_c23.jpg", "assets/pano_c23_kitchen.jpg", "assets/pano_c23_room.jpg", "assets/pano_c23_tree.jpg", "assets/pano_c23_yard.jpg", "assets/ui_c23_pot.jpg"], "c24": ["assets/av_c24.jpg", "assets/case_24.jpg", "assets/doc_c24roster.webp", "assets/ghost_c24.webp", "assets/jumpscare_c24.jpg", "assets/pano_c24_forest.jpg", "assets/pano_c24_hut.jpg", "assets/pano_c24_path.jpg", "assets/pano_c24_tree.jpg"], "c25": ["assets/av_c25.jpg", "assets/case_25.jpg", "assets/doc_c25ticket.webp", "assets/docb_c25ticket.webp", "assets/fx_c25_bamboo.png", "assets/ghost_c25.png", "assets/jumpscare_c25.jpg", "assets/pano_c25_bridge.jpg", "assets/pano_c25_grove.jpg", "assets/pano_c25_well.jpg", "assets/scene_c25_path.jpg", "assets/ui_watchface.png"], "c26": ["assets/av_c26.jpg", "assets/case_26.jpg", "assets/doc_c26deed.webp", "assets/doc_c26note.webp", "assets/ghost_c26.webp", "assets/jumpscare_c26.jpg", "assets/npc_c26_axiong.jpg", "assets/pano_c26_house.jpg", "assets/pano_c26_night.jpg", "assets/pano_c26_office.jpg", "assets/pano_c26_shrine.jpg", "assets/ui_c26_amulets.jpg"], "c27": ["assets/av_c27.jpg", "assets/case_27.jpg", "assets/doc_c27notice.webp", "assets/ghost_c27.webp", "assets/jumpscare_c27.jpg", "assets/pano_c27_grave.jpg", "assets/pano_c27_temple.jpg", "assets/pano_c27_top.jpg", "assets/pano_c27_village.jpg", "assets/ui_c27_tray.jpg"], "c28": ["assets/av_c28.jpg", "assets/case_28.jpg", "assets/doc_c28clip.webp", "assets/ghost_c28.webp", "assets/jumpscare_c28.jpg", "assets/npc_c28_fisher.jpg", "assets/pano_c28_cabin.jpg", "assets/pano_c28_deck.jpg", "assets/pano_c28_harbor.jpg", "assets/pano_c28_sea.jpg", "assets/ui_c28_far.jpg", "assets/ui_c28_light.webp"], "c29": ["assets/av_c29.jpg", "assets/case_29.jpg", "assets/doc_c29news.webp", "assets/doc_c29note.webp", "assets/ghost_c29.webp", "assets/jumpscare_c29.jpg", "assets/pano_c29_back.jpg", "assets/pano_c29_grave.jpg", "assets/pano_c29_shop.jpg", "assets/pano_c29_street.jpg", "assets/ui_c29_shadow.webp", "assets/ui_c29_wall.jpg"], "c30": ["assets/av_c30.jpg", "assets/case_30.jpg", "assets/doc_c30diary.webp", "assets/doc_c30letter.webp", "assets/doc_c30tele.webp", "assets/ghost_c30.webp", "assets/jumpscare_c30.jpg", "assets/pano_c30_bridge.jpg", "assets/pano_c30_cart.jpg", "assets/pano_c30_house.jpg"], "c31": ["assets/av_c31.jpg", "assets/case_31.jpg", "assets/doc_c31log.webp", "assets/doc_c31note.webp", "assets/doc_c31zhi.webp", "assets/ghost_c31.webp", "assets/jumpscare_c31.jpg", "assets/npc_c31_feng.jpg", "assets/pano_c31_light.jpg", "assets/pano_c31_minsu.jpg", "assets/pano_c31_tomb.jpg"], "c32": ["assets/av_c32.jpg", "assets/case_32.jpg", "assets/doc_c32photo.webp", "assets/ghost_c32.webp", "assets/jumpscare_c32.jpg", "assets/npc_c32_long.jpg", "assets/npc_c32_shui.jpg", "assets/pano_c32_alley.jpg", "assets/pano_c32_gate.jpg", "assets/pano_c32_temple.jpg", "assets/pano_c32_yard.jpg"], "c33": ["assets/av_c33.jpg", "assets/case_33.jpg", "assets/doc_c33note.webp", "assets/ghost_c33.webp", "assets/jumpscare_c33.jpg", "assets/npc_c33_fu.jpg", "assets/pano_c33_cabin.jpg", "assets/pano_c33_deck.jpg", "assets/pano_c33_port.jpg", "assets/pano_c33_temple.jpg"], "_ui": ["assets/ui_burn.png", "assets/ui_c10_chart.jpg", "assets/ui_clip.png", "assets/ui_clockface.png", "assets/ui_cork.jpg", "assets/ui_fu.png", "assets/ui_hand_h.png", "assets/ui_hand_m.png", "assets/ui_handprint.webp", "assets/ui_incense.png", "assets/ui_incense_v.png", "assets/ui_inkmask.png", "assets/ui_latch.png", "assets/ui_lock.png", "assets/ui_logo.png", "assets/ui_navchalk.webp", "assets/ui_nbicon.png", "assets/ui_notebook.webp", "assets/ui_paper.jpg", "assets/ui_phone_frame.png", "assets/ui_phone_frame2.png", "assets/ui_phoneicon.png", "assets/ui_pin.png", "assets/ui_plaque.png", "assets/ui_seal_open.png", "assets/ui_signboard.webp", "assets/ui_stamp.png", "assets/ui_talisman.png", "assets/ui_tape.png", "assets/ui_tear.png", "assets/ui_tear_rim.png", "assets/ui_tile.png"], "_hub": ["assets/av_ko.jpg", "assets/hub_office.jpg", "assets/pano_c21_sea.jpg", "assets/story_photo1994.jpg", "assets/title_bg.jpg", "assets/case_01.jpg", "assets/case_02.jpg", "assets/case_03.jpg", "assets/case_04.jpg", "assets/case_05.jpg", "assets/case_06.jpg", "assets/case_07.jpg", "assets/case_08.jpg", "assets/case_09.jpg", "assets/case_10.jpg", "assets/case_11.jpg", "assets/case_12.jpg", "assets/case_13.jpg", "assets/case_14.jpg", "assets/case_15.jpg", "assets/case_16.jpg", "assets/case_17.jpg", "assets/case_18.jpg", "assets/case_19.jpg", "assets/case_20.jpg", "assets/case_21.jpg", "assets/case_22.jpg", "assets/case_23.jpg", "assets/case_24.jpg", "assets/case_25.jpg", "assets/case_26.jpg", "assets/case_27.jpg", "assets/case_28.jpg", "assets/case_29.jpg", "assets/case_30.jpg", "assets/case_31.jpg", "assets/case_32.jpg", "assets/case_33.jpg", "assets/av_c02.jpg", "assets/av_c03.jpg", "assets/av_c04.jpg", "assets/av_c05.jpg", "assets/av_c06.jpg", "assets/av_c07.jpg", "assets/av_c08.jpg", "assets/av_c09.jpg", "assets/av_c10.jpg", "assets/av_c11.jpg", "assets/av_c12.jpg", "assets/av_c13.jpg", "assets/av_c14.jpg", "assets/av_c15.jpg", "assets/av_c16.jpg", "assets/av_c17.jpg", "assets/av_c18.jpg", "assets/av_c19.jpg", "assets/av_c20.jpg", "assets/av_c21.jpg", "assets/av_c22.jpg", "assets/av_c23.jpg", "assets/av_c24.jpg", "assets/av_c25.jpg", "assets/av_c26.jpg", "assets/av_c27.jpg", "assets/av_c28.jpg", "assets/av_c29.jpg", "assets/av_c30.jpg", "assets/av_c31.jpg", "assets/av_c32.jpg", "assets/av_c33.jpg", "assets/av_ko.jpg", "assets/av_lin.jpg"]};
+/* ======================= CASE 34 宮燈姐姐・淡江宮燈大道 ======================= */
+{
+const bad34=t=>{fear(18);provoke('quiet');AU.sting();say(t)};
+
+/* 紅光：貼著牆站在影子裡，不要被照到 */
+function red34(){const f=F();
+ trialHold({npc:'林正雄',title:'紅光',desc:'十二點整。宮燈一盞一盞暗下去，只剩第三盞還亮著——紅的。<br>紅光像有人提著燈籠，沿著大道慢慢掃過來。<br>林伯把你拉到宮燈教室的柱子後面：「莫予光照著。」',btn:'貼著柱子，站在影子裡',retry:'你的肩膀露出柱子外，紅光停了一下。',secs:6,during:'紅光從你腳邊掃過去，又掃回來。<br>高跟鞋的聲音，一步、一步，在大道上來回走。<br>有人在你耳邊很近的地方問：「……現在幾點？」',
+  ok(){f.red=1;persist();say('紅光退回第三盞燈下。<br>林伯擦著汗：「伊若照著你，就會一直問你幾點——問到你講出伊要聽的那個時間。」<br>「我答過一次『十一點四十』……隔天，大道的燈全暗了。」')},
+  fail(){bad34('紅光照到你的臉——<br>燈下站著一個長髮女孩，白衣服被紅光染成粉紅色。<br>她抬起手腕，給你看她的錶，錶面停在十一點四十。<br>「現在幾點？」<br>你張開嘴，發不出聲音。')}})}
+
+/* 大卷尾：不要伸手趕牠 */
+function crow34(){const f=F();
+ choiceBox({title:'大卷尾',desc:'情人道的樹梢，一隻黑色的鳥，尾巴分岔，一直盯著你。<br>學生叫牠「黑寡婦」——傳說牠專啄負心男子的頭。<br>牠的巢下面，卡著一個褪色的信封。',opts:[
+  {t:'揮手把牠趕開，伸手去拿信',dark:1,fn(){closeOv();bad34('你一揮手，大卷尾就俯衝下來，往你頭頂啄了一下。<br>情人道盡頭的路燈，同時閃成紅色。<br>你聽見很輕的笑聲：「……你嘛仝款。」')}},
+  {t:'站著不動，等牠飛走',fn(){closeOv();f.crow=1;persist();give('c34letter');say('大卷尾看了你很久，展翅飛到宮燈大道那邊去了。<br>你從巢下抽出那個信封。郵票是民國六十三年的。')}}]})}
+
+/* 撥錶：兩條線索＋假答案 */
+function watch34(){
+ clockLock({title:'她的錶',cls:'watch',face:'assets/ui_watchface.png',h0:11,m0:40,h:12,m:0,step:5,go:'把錶交還給她',
+  desc:'她把手腕伸給你。錶停在<b>十一點四十</b>。<br>她要的，不是現在的時間。',
+  fail:t=>t>1?'她搖頭。那不是她等的時間——信上約的是幾點？':'錶針「喀」一聲彈回去。',
+  ok(){ritStep(1,'你把錶撥到十二點整，戴回她的手腕。<br>錶，滴答滴答，走了起來。<br>她低頭看著錶，好像第一次聽見它在走。',AU.bell)}})}
+
+CASEDEF.c34={id:'c34',name:'宮燈姐姐',start:'avenue',ambience:'night',clock:'23:',jump:'assets/jumpscare_c34.jpg',behindFlag:'avIn',
+ voices:['……現在幾點……','……他會來……','……第三盞……','……再等一下……'],
+ npc:{'林正雄':'assets/av_c34.jpg','林伯':'assets/av_c34.jpg'},
+ memo:'她問的不是時間，是答案。——柯',
+ mail:{id:'m34',order:34,from:'林正雄',av:'assets/av_c34.jpg',time:'00:31',subj:'宮燈大道的第三盞燈，每晚十二點變紅',
+  body:'所長你好：\n\n我是林正雄，在淡水這間大學做夜班保全，二十幾年了。\n\n學生講的宮燈姐姐，我一直當作笑話。這個禮拜，每天晚上十二點，宮燈大道的第三盞燈都變成紅色，然後有一個長頭髮的女孩子走過來，問我：「現在幾點？」\n\n第一天我看了手錶，跟她講「十一點四十」——我的錶慢了。\n\n第二天晚上，大道上的燈全部不亮，只剩第三盞。她站在燈下，一直問、一直問。\n\n學校說是線路問題。可是我在這裡巡了二十幾年，從來沒有看過燈這樣紅。\n\n照片是我用手機拍的。\n\n林正雄',att:'assets/case_34.jpg',attName:'IMG_0004.jpg'},
+ accept:[{f:'b',t:'宮燈姐姐：淡江大學淡水校園流傳已久的校園傳說，淡江時報也收錄過。'},{f:'b',t:'傳說一對要分手的情侶，相約在宮燈大道第三盞燈下談判。男孩一直沒有來。'},{f:'b',t:'從此半夜十二點，女孩就出現在燈下，問路過的人：「現在幾點？」第三盞燈閃著特別的紅光。'},{f:'b',t:'另一則校園傳說：宮燈教室後面的大卷尾（學生叫牠「黑寡婦」），專門啄負心男子的頭。'},{f:'b',t:'林伯說，學長傳下來的話是：'},{f:'b',t:'一、十二點，不要站進紅光裡。'},{f:'b',t:'二、情人道的黑寡婦，不要趕牠。'},{f:'b',t:'三、她問幾點，不要看著自己的錶回答。'},{r:['出發']}],
+ intro:['淡水，晚上十一點半。山上起了霧，宮燈大道兩旁的燈籠一盞一盞亮著。','碧瓦紅牆的宮燈教室安安靜靜，走廊盡頭有一支手電筒的光在晃。','是林伯。他朝你揮手，手電筒的光照在他發白的臉上。'],
+ items:{c34letter:'沒寄出的信',c34note:'阿德的紙條'},
+ idesc:{c34letter:'情人道大卷尾巢下的信封，民國六十三年的郵票。',c34note:'宮燈教室講桌抽屜裡，一張摺得很小的紙條。'},
+ docs:['c34letter','c34note'],
+ diary:{
+  c34letter:{d:'沒寄出的信',img:'assets/doc_c34letter.webp',t:'信封上沒有寫地址，只寫「阿德收」，貼著民國六十三年的郵票。<br>信紙上：「明晚<b>十二點</b>，宮燈道<b>第三盞燈</b>下。你不來，我就一直等。——雯」'},
+  c34note:{d:'阿德的紙條',img:'assets/doc_c34note.webp',t:'鉛筆寫的，字很亂：<br>「我跑到第三盞燈，已經<b>十二點十分</b>了。她不在。——德」'}},
+ inspect:{},
+ scenes:{
+ avenue:{name:'淡水・宮燈大道',pano:'assets/pano_c34_avenue.jpg',start:[.5,.5],shadow:[1700,470,18,55],hs:[
+  {id:'lin',p:[540,500,150,170],f:[0,0,1,1],name:'林伯',act(){const f=F();
+   if(!f.lin){f.lin=1;persist();return say('林伯壓低聲音：<br>「伊問幾點，我看我的錶答伊，我的錶慢二十分。」<br>「伊聽著『十一點四十』，就一直等，等到現在。」<br>「十二點欲到矣。你先去教室內底看，十二點我叫你。」')}
+   if(!f.cls)return say('林伯說：「宮燈教室的門我開咧，你先去看。」');
+   if(!f.red)return red34();
+   say(f.crow?'林伯說：「信揣著矣？伊一直佇第三盞燈跤等。」':'林伯指著教室後面：「情人道彼爿，黑寡婦的岫，學生講有物件卡咧。」')}},
+  {id:'lamp',p:[925,287,137,162],f:[0,0,1,1],name:'第三盞燈',direct:true,act(){if(ritOn())return ritualUse();const f=F();
+   if(!f.red)return say('一盞六角宮燈，紙罩舊得發黃。<br>從牌樓那頭數過來，第三盞。');
+   say('第三盞燈的紅光，照著燈下一小塊地。<br>那裡什麼都沒有，只有一雙白色的高跟鞋印，濕濕的。')}},
+  {id:'under',p:[875,700,250,100],f:[0,0,1,1],name:'燈下',ritAlt:1,direct:true,act(){if(ritOn())return ritualUse();say('燈下的石板路，有一塊被磨得特別亮。<br>好像有人在這裡，站了很多很多年。')}},
+  {id:'arch',p:[250,400,175,150],f:[0,0,1,1],name:'牌樓',act(){say('大道入口的牌樓。從這裡往裡面數，兩旁的宮燈一盞一盞排過去。')}},
+  {id:'clsgo',p:[1125,387,312,162],f:[0,0,1,1],name:'宮燈教室',nav:'classroom'}
+ ]},
+ classroom:{name:'宮燈教室',pano:'assets/pano_c34_class.jpg',start:[.5,.5],shadow:[100,470,18,55],hs:[
+  {id:'desk',p:[825,537,425,212],f:[0,0,1,1],name:'講桌',act(){const f=F();if(f.cls)return say('講桌抽屜空了。');
+   digitLock({title:'講桌抽屜',desc:'講桌抽屜上了一個舊的四位數號碼鎖。<br>鎖上貼著一張發黃的膠帶，原子筆寫著：「<b>教室蓋好那年</b>」。',answer:'1954',
+    fail:t=>t>1?'這間教室是哪一年蓋的？教室裡應該有寫。':'鎖沒有開。',
+    ok(){f.cls=1;persist();give('c34note');say('抽屜最裡面，壓著一張摺得很小的紙條，鉛筆字很亂。<br>「……已經十二點十分了。她不在那裡。」')}})}},
+  {id:'plaque',p:[1220,350,130,100],f:[0,0,1,1],name:'牆上的銘牌',act(){say('牆上的銅銘牌：<br>「宮燈教室　民國四十三年（<b>一九五四</b>）落成　創校第一批校舍」')}},
+  {id:'seats',p:[250,575,325,187],f:[0,0,1,1],name:'木頭課桌',act(){say('一排排舊木頭課桌。<br>其中一張的桌面刻著兩個名字，被一道刀痕劃掉了一半：「雯……德」。')}},
+  {id:'window',p:[1375,312,287,187],f:[0,0,1,1],name:'窗外',act(){say('窗外是宮燈大道。<br>第三盞燈下，好像站著一個人。你眨了一下眼睛，又不見了。')}},
+  {id:'pathgo',p:[337,300,325,200],f:[0,0,1,1],name:'往情人道',act(){go('path')}},
+  {id:'out',p:[1812,312,187,250],f:[0,0,1,1],name:'回宮燈大道',nav:'avenue'}
+ ]},
+ path:{name:'宮燈教室後・情人道',pano:'assets/pano_c34_path.jpg',start:[.5,.5],shadow:[700,470,18,55],hs:[
+  {id:'crow',p:[1600,110,200,130],f:[0,0,1,1],name:'樹梢的黑鳥',act(){if(F().crow)return say('樹梢空了。');crow34()}},
+  {id:'bench',p:[1212,587,362,162],f:[0,0,1,1],name:'石椅',act(){say('長滿青苔的石椅。椅背上用立可白寫著很多名字，一層蓋一層。')}},
+  {id:'fog',p:[1000,500,250,75],f:[0,0,1,1],name:'草皮上的霧',act(){say('一層薄霧貼著草皮。<br>霧上有一行腳印，鞋跟很細，往宮燈大道的方向。')}},
+  {id:'back',p:[62,350,312,250],f:[0,0,1,1],name:'回宮燈教室',nav:'classroom'}
+ ]}}, enter(id){if(id==='avenue'&&!F().avIn){F().avIn=1;persist()}},
+ ritual:{scene:'avenue',ready:()=>F().red&&G.inv.includes('c34note')&&G.inv.includes('c34letter'),notReady:'第三盞燈下，紅光一閃一閃。<br>你還沒準備好。',steps:['壹・撥錶','貳・交信','參・回答'],call:'回答她',ghost:'assets/ghost_c34.webp',ghostPos:{mode:'pano',p:[1000,600],hdeg:20,ar:.299},
+  use(){
+   if(G.r===0){if(G.sel){fearSoft(3);return say('她只是把手腕伸向你。錶停在十一點四十。')}return watch34()}
+   if(sel('c34note')){if(G.r===1){take('c34note');return ritStep(2,'你把阿德的紙條放在她手上。<br>她看了很久。<br>「十二點十分……」<br>她轉頭看著大道的另一頭，好像在看一個跑得滿頭大汗的人。',AU.bell)}return say('紙條已經在她手上了。')}
+   if(sel('c34letter')){fearSoft(2);return say('她認得這封信。是她自己寫的。<br>她不要再看一次。')}
+   if(G.sel){fearSoft(3);return say(`${ITEMS[G.sel]}——現在用不到這個。`)}
+   say(G.r===1?'她在等什麼？給她看阿德的紙條。':'她看著你，在等你回答。')},
+  callTitle:'她又問了一次',callDesc:'錶在走。紙條在她手裡。<br>她抬起頭，最後一次問你：<br>「……現在幾點？」',
+  opts:['十一點四十。','現在三點了，妳該走了。','十二點了。他有來——只是晚了十分鐘。','他不會來了，忘了他吧。'],right:'十二點了。他有來——只是晚了十分鐘。',
+  wrong:{'十一點四十。':'錶「喀」地一聲，又停了。<br>她回到燈下，繼續等。','現在三點了，妳該走了。':'她搖頭。她要的不是現在幾點。','他不會來了，忘了他吧。':'紅光一下子變得刺眼。<br>他有來。你說謊。'}},
+ win:{voice:'宮燈姐姐',lines:['「十二點了。他有來——只是晚了十分鐘。」','她低頭看錶。秒針走過十二。','「……原來，他有來。」','第三盞燈的紅光，慢慢褪成暖黃色。','大道上的燈，從牌樓那頭開始，一盞一盞重新亮起來。'],
+  after:'林伯第二天把手錶調準了。<br>他說，十二點巡到第三盞燈的時候，會停一下，跟燈說一聲「十二點囉」。<br>宮燈大道的燈，再也沒有變紅過。',
+  boss:[{f:'b',t:'她等的不是那個人，是一個答案。'},{f:'b',t:'有時候，晚了十分鐘，就是一輩子。'}]},
+ hint(f){
+  if(!f.lin)return'先跟林伯說話。';
+  if(!f.cls)return'宮燈教室講桌抽屜：教室蓋好那年——牆上有銘牌。';
+  if(!f.red)return'回大道找林伯。十二點，紅光掃過來時，貼著柱子不要被照到。';
+  if(!f.crow)return'情人道的黑寡婦：不要趕牠，等牠飛走。';
+  if(G.r===0)return'點第三盞燈。她的錶停在十一點四十；信上約的是幾點？';
+  if(G.r===1)return'把阿德的紙條交給她。';
+  return'回答她：現在幾點？他有沒有來？'},
+ monster:{name:'宮燈姐姐',cls:'校園怪談',where:'新北・淡水　淡江大學宮燈大道（小雯、阿德、林正雄皆為所長手記中的化名）',feat:'淡江大學淡水校園流傳已久的校園傳說，淡江時報曾收錄：一對即將分手的情侶相約在宮燈大道第三盞燈下談判，男孩一直沒有出現，女孩在燈下心碎離世；從此半夜十二點，宮燈姐姐會在燈下詢問路人「現在幾點？」，第三盞燈閃著特別的紅光。宮燈教室建於 1954 年，是淡江創校時的第一批校舍。另一則校園傳說：宮燈教室旁小徑上的大卷尾（俗稱黑寡婦）專啄負心男子的頭。本案中的人物與信件皆為所長手記，未經證實。',why:'她等的人一直沒有出現；她問的「幾點」，其實是在問「他有沒有來」。',how:'林伯告知錶慢二十分。宮燈教室銘牌 1954 開講桌抽屜：阿德的紙條（十二點十分才到）。十二點紅光掃過時貼柱不被照到（被照到＝違規）。情人道黑寡婦不趕（趕＝違規）→ 信（約十二點、第三盞燈）。儀式：她的錶從 11:40 撥到 12:00（11:40、12:10 是假答案）→ 交紙條 →「十二點了。他有來——只是晚了十分鐘。」'}
+};
+}
+CASEDEF.c34.pin='千萬不要：十二點站進第三盞燈的紅光裡；趕情人道的黑寡婦；看著自己的錶回答她幾點。';
+
+/* ======================= CASE 35 蛇郎君・紅龜粿 ======================= */
+{
+const bad35=t=>{fear(18);provoke('quiet');AU.sting();say(t)};
+
+/* 井邊：拉井繩時不要往下看 */
+function well35(){const f=F();
+ trialStill({npc:'陳欣怡',title:'井',desc:'井繩的另一頭很重，像是吊著什麼。<br>你一把一把往上拉。欣怡在旁邊小聲說：「阿嬤講，拉井水的時陣，頭毋通𪐞落去看。」',secs:8,
+  lures:[{say:'井底傳來水聲，很輕。<br>有人在下面叫：「阿妹……」',btn:'低頭往井裡看'},{say:'繩子忽然一沉，好像有一隻手在下面拉住。',btn:'探身去看是什麼卡住'},{say:'水面反光照在你下巴上。<br>井裡的人，好像正抬頭看著你。',btn:'拿手機往下照'}],
+  ok(){f.mold=1;persist();give('c35mold');say('水桶拉上來了。<br>桶底沉著一塊木頭粿印，刻的是龜，可是龜殼上的紋，一片一片，像蛇鱗。<br>欣怡的手在抖：「阿嬤講的那塊……原來在井裡。」')},
+  fail(){bad35('你一低頭——<br>井水裡浮著一張臉，穿著紅色的嫁衫，臉被水泡得發白。<br>她不是在看你。她在看你身後。<br>繩子一鬆，水桶「咚」地掉回井底。')}})}
+
+/* 三張竹椅：兩條線索＋假答案 */
+function chairs35(){const f=F();
+ if(!f.stump||!f.cai)return say('三張竹椅並排靠牆，看起來都一樣。<br>這些椅子是誰做的？用哪裡的竹子？');
+ const C=(k,a,b)=>`<div class="ch35"><b>${k}</b><small>${a}<br>${b}</small></div>`;
+ choiceBox({title:'三張竹椅',desc:'新娘坐的那張是大紅漆的太師椅。牆邊靠著三張新做的竹椅。<br>哪一張，是用後院「那一叢」做的？',
+  html:`<div class="chs35">${C('左','竹節有紅點','四腳一樣長')}${C('中','竹節乾淨','一隻腳短一寸・紅索仔')}${C('右','竹節有紅點','一隻腳短一寸・紅索仔')}</div>`,opts:[
+  {t:'左邊那張',fn(p){fearSoft(4);p.querySelector('#lh').innerHTML='阿財師說，最後那叢做的椅，腳鋸短了一寸。'}},
+  {t:'中間那張',fn(p){fearSoft(4);p.querySelector('#lh').innerHTML='竹節上乾乾淨淨，沒有紅點。'}},
+  {t:'右邊那張',fn(){closeOv();ritStep(1,'你把右邊那張竹椅搬到太師椅旁邊。<br>新娘的頭紗動了一下。<br>她站起來，換坐到竹椅上——<br>「啊！」一聲，像被針刺到。<br>紅頭紗滑下來一角。底下那張臉，比照片上的新娘老，眼角有一顆痣。',AU.bell)}}]})}
+
+/* 印粿：揉、壓、敲；蒸的時候不可分給她 */
+function kue35(){const f=F();
+ if(!G.inv.includes('c35mold'))return say('木架上的粿印一塊一塊看過去，龜、桃、錢、壽……<br>都不是阿嬤筆記裡講的「那塊」。');
+ if(!G.inv.includes('c35leaf'))return say('紅龜粿要墊香蕉葉才能蒸。後院有香蕉。');
+ if(f.kue)return say('紅龜粿已經蒸好了。');
+ openOv(`<div class="lockbox kue35"><h2>印粿</h2><p id="st">紅麴揉進糯米糰，包好餡，放進粿印裡。<br>按住「壓」——太輕，龜紋印不出來；太重，粿會黏在印裡。</p><div class="mbar"><i id="fill"></i><em></em></div><button class="tal" id="pb">壓</button></div>`,p=>{
+  const st=p.querySelector('#st'),fl=p.querySelector('#fill'),pb=p.querySelector('#pb');let v=0,hold=false,raf=0,stage=0,tries=0;
+  const loop=()=>{if(hold){v=Math.min(100,v+1.6);fl.style.width=v+'%'}raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+  const down=e=>{e.preventDefault();if(stage)return;hold=true;v=0};
+  const up=e=>{if(!hold)return;hold=false;tries++;
+   if(v<62){st.innerHTML='太輕了，敲出來只有一團紅色的圓，看不到龜紋。<br>再揉一次。';v=0;fl.style.width='0';return}
+   if(v>80){st.innerHTML='太大力，粿黏在印裡，扯破了。<br>再揉一次。';v=0;fl.style.width='0';return}
+   stage=1;cancelAnimationFrame(raf);steam()};
+  pb.onpointerdown=down;pb.onpointerup=up;pb.onpointerleave=up;
+  const steam=()=>{p.querySelector('.mbar').remove();pb.remove();
+   st.innerHTML='「叩」一聲，粿從印裡脫出來。<br>龜殼上一片一片，是蛇鱗的紋。<br>你把它放在香蕉葉上，送進蒸籠。';
+   const w=document.createElement('div');w.className='stm35';w.innerHTML='<div class="sbar"><i></i></div><div id="lure"></div>';p.querySelector('.lockbox').appendChild(w);
+   const bar=w.querySelector('.sbar i'),lure=w.querySelector('#lure');let t=0,done=false;
+   const iv=setInterval(()=>{if(!document.body.contains(bar)){clearInterval(iv);return}t+=100;bar.style.width=Math.min(100,t/140)+'%';
+    if(t===4000){st.innerHTML='灶腳門口，站著一個穿紅衫的女人，頭紗遮著臉。<br>「好芳……予我食一塊，好無？」';
+     lure.innerHTML='<button class="tal small dark">掀開蒸籠，分她一塊</button>';lure.querySelector('button').onclick=()=>{done=true;clearInterval(iv);closeOv();bad35('你一掀開蒸籠——<br>她的手比你快。<br>指甲長長的，一把抓住那塊粿，粿在她手裡發出細細的哭聲。<br>欣怡尖叫，搶回來的只剩一半。<br>得重新再印一塊。')}}
+    if(t===9000){st.innerHTML='「阮是伊的阿姊呢……一塊就好。」<br>聲音越靠越近。';}
+    if(t>=14000&&!done){done=true;clearInterval(iv);closeOv();f.kue=1;persist();give('c35kue');say('蒸籠一打開，紅龜粿亮亮的，還在冒煙。<br>灶腳門口的人影不見了。<br>欣怡說：「阿嬤講，伊若轉來，就會佇粿內底。」')}},100);
+   window.T35={steam:()=>{done=true;clearInterval(iv);closeOv();f.kue=1;persist();give('c35kue')}}};
+  window.T35=window.T35||{};window.T35.press=()=>{stage=1;cancelAnimationFrame(raf);steam()}})}
+
+CASEDEF.c35={id:'c35',name:'蛇郎君',start:'kitchen',ambience:'night',clock:'23:',jump:'assets/jumpscare_c35.jpg',behindFlag:'hallIn',
+ voices:['……阿妹……','……予我食一塊……','……我才是新娘……','……坐阮的椅……'],
+ npc:{'陳欣怡':'assets/av_c35.jpg','欣怡':'assets/av_c35.jpg','阿財師':'assets/npc_c35_cai.jpg'},
+ memo:'故事裡被換掉的人，一直在想辦法讓人認出她。——柯',
+ mail:{id:'m35',order:35,from:'陳欣怡',av:'assets/av_c35.jpg',time:'23:52',subj:'阿嬤的古厝，正廳每晚坐著一個新娘',
+  body:'所長您好：\n\n我是陳欣怡，在南投山腳接手阿嬤留下來的粿店，店後面是阿嬤的古厝。\n\n阿嬤生前常講一句話：「後壁彼叢竹仔，毋通剉。」上禮拜整修，工班師傅不知道，把後院那叢竹子砍了。\n\n從那天起，後院每晚都有一隻鳥在叫，聽起來像在唱歌。正廳的太師椅上，半夜會坐著一個穿紅嫁衫、蓋頭紗的新娘，一動也不動。\n\n還有，蒸籠裡每天早上都多一塊紅龜粿，不是我做的。\n\n阿嬤以前睡前都講蛇郎君的故事給我聽。我一直以為那只是故事。\n\n照片是昨天半夜，從正廳門口拍的。\n\n陳欣怡',att:'assets/case_35.jpg',attName:'IMG_2352.jpg'},
+ accept:[{f:'b',t:'蛇郎君：台灣流傳很廣的民間故事。窮人家的父親答應把女兒嫁給蛇郎君，小女兒願意嫁過去。'},{f:'b',t:'蛇郎君很富有，大女兒眼紅。'},{f:'b',t:'各地版本結局不同。欣怡說，阿嬤講到這裡，總是叫她先睏。'},{f:'b',t:'欣怡轉述阿嬤交代過的事：'},{f:'b',t:'一、後院的鳥在唱的時候，不要趕牠。'},{f:'b',t:'二、拉井水的時候，頭不要往井裡看。'},{f:'b',t:'三、不管誰來討，阿嬤的粿不要分人吃。'},{r:['出發']}],
+ intro:['南投，山腳。晚上十一點，粿店的鐵門拉下一半。','灶腳的蒸籠還有餘溫，空氣裡是糯米和紅麴的味道。','後院傳來一隻鳥的叫聲，一聲長、兩聲短，好像在唱歌。'],
+ items:{c35note:'阿嬤的粿簿仔',c35mold:'蛇鱗龜粿印',c35leaf:'香蕉葉',c35kue:'紅龜粿'},
+ idesc:{c35note:'阿嬤用了五十年的食譜簿，最後一頁的字歪歪斜斜。',c35mold:'井裡撈起來的老粿印，龜殼刻的是蛇鱗。',c35leaf:'從後院香蕉樹割下來的葉子，擦乾淨，墊粿用。',c35kue:'剛蒸好的紅龜粿，龜殼上是一片一片的蛇鱗。'},
+ docs:['c35note'],
+ diary:{
+  c35note:{d:'阿嬤的粿簿仔',img:'assets/doc_c35note.webp',t:'阿嬤的食譜簿，最後一頁用原子筆寫著：<br>「紅龜粿：糯米、紅麴、土豆仁。」<br>「後壁竹，毋通剉。」<br>「伊若轉來，用<b>井內彼塊印</b>。」<br>「<b>莫予阿姊食。</b>」'}},
+ inspect:{},
+ scenes:{
+ kitchen:{name:'粿店・灶腳',pano:'assets/pano_c35_kitchen.jpg',start:[.5,.5],shadow:[700,470,18,55],hs:[
+  {id:'xin',p:[810,640,140,150],f:[0,0,1,1],name:'陳欣怡',act(){const f=F();
+   if(!f.xin){f.xin=1;persist();return say('欣怡擦著手：<br>「蒸籠裡多出來的粿，我都不敢吃，也不敢丟。」<br>「阿嬤的粿簿仔在抽屜。她說過，有一塊粿印，她一輩子只用過一次。」')}
+   if(!f.mold)return say('欣怡說：「後院有一口古井，阿嬤不准我靠近。」');
+   say('欣怡說：「粿印、香蕉葉都齊了，就在灶上印。阿嬤說的——莫予阿姊食。」')}},
+  {id:'drawer',p:[800,525,187,112],f:[0,0,1,1],name:'抽屜',act(){const f=F();if(f.note)return say('抽屜裡只剩幾條橡皮筋和一把剪刀。');f.note=1;persist();give('c35note');say('抽屜裡有一本油漬斑斑的食譜簿。最後一頁的字歪歪斜斜。')}},
+  {id:'rack',p:[900,350,462,112],f:[0,0,1,1],name:'粿印架',act(){say('牆上掛著一排木頭粿印：龜、桃、錢、壽。<br>最邊邊有一個空掛勾，下面寫著「龜（井）」。')}},
+  {id:'stove',p:[12,412,475,287],f:[0,0,1,1],name:'灶與蒸籠',direct:true,act(){kue35()}},
+  {id:'steamer',p:[1310,570,170,90],f:[0,0,1,1],name:'多出來的粿',act(){say('蒸籠裡有一塊不是欣怡做的紅龜粿。<br>龜紋已經糊掉了，只看得出一圈一圈的，像一張臉的輪廓。<br>摸起來，是溫的。')}},
+  {id:'hallgo',p:[1512,312,150,275],f:[0,0,1,1],name:'往正廳',act(){if(!F().xin)return say('先跟欣怡說話。');go('hall')}},
+  {id:'yardgo',p:[1850,350,150,300],f:[0,0,1,1],name:'往後院',act(){if(!F().xin)return say('先跟欣怡說話。');go('yard')}}
+ ]},
+ hall:{name:'古厝・正廳',pano:'assets/pano_c35_hall.jpg',start:[.5,.5],shadow:[300,470,18,55],hs:[
+  {id:'bride',p:[875,537,262,312],f:[0,0,1,1],name:'太師椅上的新娘',direct:true,act(){if(ritOn())return ritualUse();const f=F();
+   if(!f.hall1){f.hall1=1;persist();return say('大紅漆的太師椅上，坐著一個穿紅嫁衫、蓋頭紗的新娘。<br>她一動也不動。頭紗底下，有很輕的呼吸聲。<br>她的鞋，一隻是新的，一隻沾滿了泥。')}
+   say('新娘一動也不動。<br>你覺得她在頭紗底下看著你。')}},
+  {id:'chairs',p:[1400,537,337,212],f:[0,0,1,1],name:'三張竹椅',ritAlt:1,direct:true,act(){if(ritOn())return ritualUse();say('牆邊靠著三張新的竹椅，竹皮還是青的。<br>是誰做的？')}},
+  {id:'photo',p:[937,300,137,150],f:[0,0,1,1],name:'祖先的照片',act(){say('牆上掛著一張很舊的結婚照。<br>新郎穿長袍，臉被水漬暈開了。新娘很年輕，眼角乾乾淨淨，<b>沒有痣</b>。')}},
+  {id:'altar',p:[775,487,100,225],f:[0,0,1,1],name:'神明桌',act(){say('神明桌上香爐冷了，供著一盤發霉的水果。')}},
+  {id:'kitgo',p:[1775,312,125,375],f:[0,0,1,1],name:'回灶腳',nav:'kitchen'}
+ ]},
+ yard:{name:'古厝・後院',pano:'assets/pano_c35_yard.jpg',start:[.5,.5],shadow:[1000,470,18,55],hs:[
+  {id:'bird',p:[410,120,160,110],f:[0,0,1,1],name:'竹梢的鳥',act(){const f=F();
+   choiceBox({title:'鳥',desc:'竹梢停著一隻灰色的小鳥，一聲長、兩聲短。<br>你聽著聽著，好像聽懂了：<br><span class="tw">「梳阮的頭，穿阮的衫，坐阮的椅——阿姊、阿姊，你敢袂見笑？」</span>',opts:[
+    {t:'撿一顆石頭，把牠趕走',dark:1,fn(){closeOv();bad35('石頭還沒丟出去，鳥就不叫了。<br>整片竹林一下子靜下來。<br>正廳那邊，傳來椅子被拖動的聲音，很慢、很長。')}},
+    {t:'安靜地聽牠唱完',fn(){closeOv();f.bird=1;persist();say('牠唱完了，歪著頭看你，然後飛到古井的井欄上，又叫了一聲。')}}]})}},
+  {id:'stump',p:[187,637,462,187],f:[0,0,1,1],name:'被砍的竹頭',act(){const f=F();f.stump=1;persist();say('一排剛砍斷的竹頭。<br>最裡面那一叢，切口的竹節上，滲出一點一點<b>紅色的斑</b>，像胭脂。')}},
+  {id:'cai',p:[700,625,150,150],f:[0,0,1,1],name:'阿財師',act(){const f=F();f.cai=1;persist();say('工班的阿財師蹲在竹頭旁邊抽菸：<br>「竹仔我做做三張椅仔，囥佇正廳。」<br>「最尾彼叢上歹剉，我鋸較短，<b>一支腳短一寸</b>，閣用<b>紅索仔</b>縛咧。」<br>「……我毋知影毋通剉啦。」')}},
+  {id:'banana',p:[650,250,300,300],f:[0,0,1,1],name:'香蕉樹',act(){if(G.inv.includes('c35leaf')||F().kue)return say('香蕉葉在風裡沙沙響。');give('c35leaf');say('你割下一片完整的香蕉葉。')}},
+  {id:'well',p:[1437,600,312,225],f:[0,0,1,1],name:'古井',act(){const f=F();if(f.mold)return say('井口蓋著木板。井繩濕濕的。');if(!f.bird)return say('一口長滿青苔的古井，井繩垂在井裡。<br>欣怡站得遠遠的。');well35()}},
+  {id:'back',p:[1310,440,140,160],f:[0,0,1,1],name:'回灶腳',nav:'kitchen'}
+ ]}}, enter(id){if(id==='hall'&&!F().hallIn){F().hallIn=1;persist()}},
+ ritual:{scene:'hall',ready:()=>F().stump&&F().cai&&G.inv.includes('c35kue'),notReady:'新娘一動也不動。<br>你還沒準備好。',steps:['壹・請椅','貳・獻粿','參・認人'],call:'對蛇郎君說',ghost:'assets/ghost_c35.webp',ghostPos:{mode:'pano',p:[1006,640],hdeg:22,ar:.436},
+  use(){
+   if(G.r===0){if(G.sel){fearSoft(3);return say('新娘不理你。牆邊的竹椅，吱地響了一聲。')}return chairs35()}
+   if(sel('c35kue')){if(G.r===1){take('c35kue');return ritStep(2,'你把紅龜粿放在竹椅前的地上。<br>坐在竹椅上的人往後縮了一下。<br>粿裂開一道縫，裡面不是土豆仁——是一縷很細的頭髮，和一聲很小的「阿姊」。<br>正廳的門，被風吹開了。門外站著一個很高的人影，長袍上的花紋，像鱗。',AU.bell)}return say('粿已經放下了。')}
+   if(sel('c35note')){fearSoft(2);return say('「伊若轉來……莫予阿姊食。」')}
+   if(G.sel){fearSoft(3);return say(`${ITEMS[G.sel]}——現在用不到這個。`)}
+   say(G.r===1?'把阿嬤的紅龜粿拿出來。':'門外的人影在等。')},
+  callTitle:'對門外的人影說',callDesc:'門外的人沒有進來。<br>他看著竹椅上的人，又看著地上的粿。<br>他在等人告訴他。',
+  opts:['阿姊，妳緊走，莫閣轉來。','小妹，妳家己起來，轉去伊身邊。','蛇郎君，看予清楚——椅頂的是阿姊，粿內的才是你的新娘。','蛇郎君，共這个假新娘食掉。'],right:'蛇郎君，看予清楚——椅頂的是阿姊，粿內的才是你的新娘。',
+  wrong:{'阿姊，妳緊走，莫閣轉來。':'竹椅上的人笑了一聲。<br>她哪裡也不會去。她要的是那個位子。','小妹，妳家己起來，轉去伊身邊。':'粿輕輕動了一下，又不動了。<br>她沒辦法自己回去。要有人認出她。','蛇郎君，共這个假新娘食掉。':'門外的人影沒有動。<br>竹椅上的人，哭了起來。這不是你要的結局。'}},
+ win:{voice:'阿姊',lines:['「蛇郎君，看予清楚——椅頂的是阿姊，粿內的才是你的新娘。」','門外的人影跨進門檻，彎下腰，雙手捧起那塊紅龜粿。','粿在他手裡，慢慢暖了起來。','竹椅上的人站起來，把紅嫁衫一件一件脫下，疊好，放在椅子上。','她低著頭，從後門走了出去，往古井的方向。沒有人攔她。'],
+  after:'天亮的時候，太師椅上空空的，只有一件疊好的紅嫁衫。<br>蒸籠裡不再多出紅龜粿。<br>後院砍斷的竹頭旁邊，冒出一枝新筍。<br>欣怡把那塊蛇鱗粿印洗乾淨，掛回空掛勾上，旁邊多寫了一行字：「毋通剉。」',
+  boss:[{f:'b',t:'被換掉的人，會一直變——變成鳥、變成竹、變成椅、變成粿——直到有人認出她。'},{f:'b',t:'要她的位子的人，最後也只是想被當成新娘一次。'}]},
+ hint(f){
+  if(!f.xin)return'先跟欣怡說話。';
+  if(!f.note)return'灶腳的抽屜。';
+  if(!f.bird)return'後院的鳥在唱。不要趕牠，聽牠唱完。';
+  if(!f.mold)return'鳥飛到古井上了。拉井繩，頭不要往下看。';
+  if(!G.inv.includes('c35leaf')&&!f.kue)return'紅龜粿要墊香蕉葉。後院有香蕉樹。';
+  if(!f.kue)return'回灶腳，用井裡的粿印印粿。壓的力道要剛好；蒸的時候，誰來討都不要給。';
+  if(!f.stump||!f.cai)return'後院：被砍的竹頭、做椅子的阿財師。';
+  if(G.r===0)return'點新娘或竹椅。用那一叢做的竹椅：竹節有紅點、一隻腳短一寸、綁紅索仔。';
+  if(G.r===1)return'把紅龜粿獻上。';
+  return'告訴門外的人，誰才是他的新娘。'},
+ monster:{name:'假新娘',cls:'民間故事・變形',where:'南投山腳某古厝（陳欣怡、阿財師、古厝與粿店皆為所長手記中的化名）',feat:'蛇郎君是流傳全台的民間故事：窮人家的父親（台灣版本常是撿豬屎的）答應把女兒嫁給蛇郎君，小女兒自願出嫁；蛇郎君富有，引起大女兒嫉妒，害死妹妹、頂替她的位子。妹妹死後連續變形（鳥、竹木、器物等，各地不同），台灣的版本最後常變成紅龜粿，終於被認出。研究者指出，故事的核心是姊妹之間的嫉妒與相爭。本案中後院的竹叢、井裡的粿印、正廳的新娘，皆為所長手記，未經證實。',why:'被頂替的人一直在變形，想讓人認出她；頂替的人坐在新娘的位子上，不肯走。',how:'灶腳抽屜取阿嬤的粿簿仔。後院：聽鳥唱完不趕（趕＝違規）→ 鳥飛到古井 → 拉井繩不往下看（看＝違規）→ 蛇鱗粿印；香蕉樹割葉。灶上印粿：壓的力道在中間；蒸的時候紅衫女人來討，不能給（給＝違規）→ 紅龜粿。竹頭有紅點、阿財師說腳短一寸綁紅索。正廳儀式：請椅（右邊那張）→ 獻粿 →「蛇郎君，看予清楚——椅頂的是阿姊，粿內的才是你的新娘。」'}
+};
+}
+CASEDEF.c35.pin='千萬不要：趕後院的鳥；拉井水時往井裡看；把阿嬤的粿分給來討的人。';
+
+const CASE_ASSETS={"c01": ["assets/av_lin.jpg", "assets/doc_contract.webp", "assets/doc_diary1.webp", "assets/doc_diary2.webp", "assets/doc_diary3.webp", "assets/ghost_c01.png", "assets/ghost_c01_well.jpg", "assets/jumpscare_c01.jpg", "assets/pano_courtyard.jpg", "assets/pano_courtyard_open.jpg", "assets/pano_hall.jpg", "assets/pano_hall_open.jpg", "assets/pano_room.jpg", "assets/pano_room_open.jpg", "assets/phone_frame2.jpg", "assets/scene_courtyard.jpg", "assets/scene_hall.jpg", "assets/scene_room.jpg", "assets/scene_well.jpg", "assets/ui_phone_cracked_ov.png"], "c02": ["assets/av_c02.jpg", "assets/ghost_c02.png", "assets/jumpscare_c02.jpg", "assets/pano_c02_fork.jpg", "assets/pano_c02_rock.jpg", "assets/pano_c02_trail.jpg", "assets/pano_c02_trail_open.jpg", "assets/ui_tv.webp", "assets/vhs_c02_1.jpg", "assets/vhs_c02_2.jpg"], "c03": ["assets/att_c03_money.jpg", "assets/av_c03.jpg", "assets/doc_c03iou.webp", "assets/doc_c03letter.webp", "assets/docb_c03money.webp", "assets/ghost_c03.png", "assets/jumpscare_c03.jpg", "assets/pano_c03_dock.jpg", "assets/pano_c03_house.jpg", "assets/pano_c03_house_open.jpg", "assets/pano_c03_stall.jpg"], "c04": ["assets/av_c04.jpg", "assets/case_04.jpg", "assets/doc_c04lot.webp", "assets/doc_c04page.webp", "assets/ghost_c04.png", "assets/jumpscare_c04.jpg", "assets/pano_c04_house.jpg", "assets/pano_c04_house_open.jpg", "assets/pano_c04_room.jpg", "assets/pano_c04_shrine.jpg", "assets/pano_c04_shrine_open.jpg", "assets/pano_c04_temple.jpg", "assets/ui_c04_pins.jpg"], "c05": ["assets/av_c05.jpg", "assets/case_05.jpg", "assets/doc_c05log.webp", "assets/docb_c05note.webp", "assets/ghost_c05.png", "assets/jumpscare_c05.jpg", "assets/pano_c05_cab.jpg", "assets/pano_c05_hall.jpg", "assets/pano_c05_mouth.jpg", "assets/pano_c05_tunnel.jpg", "assets/ui_c05_radio.png"], "c06": ["assets/av_c06.jpg", "assets/case_06.jpg", "assets/doc_c06card.webp", "assets/doc_c06letter.webp", "assets/doc_c06memo.webp", "assets/docb_c06card.webp", "assets/ghost_c06.png", "assets/jumpscare_c06.jpg", "assets/pano_c06_bridge.jpg", "assets/pano_c06_bridge_open.jpg", "assets/pano_c06_dorm.jpg", "assets/pano_c06_grove.jpg", "assets/scene_c06_bridge.jpg"], "c07": ["assets/av_c07.jpg", "assets/case_07.jpg", "assets/doc_c07photo.webp", "assets/ghost_c07.png", "assets/jumpscare_c07.jpg", "assets/pano_c07_cliff.jpg", "assets/pano_c07_lodge.jpg", "assets/pano_c07_lodge_open.jpg", "assets/pano_c07_slope.jpg", "assets/scene_c07_fog.jpg"], "c08": ["assets/av_c08.jpg", "assets/case_08.jpg", "assets/doc_c08diary.webp", "assets/ghost_c08.png", "assets/jumpscare_c08.jpg", "assets/pano_c08_hall.jpg", "assets/pano_c08_hall_open.jpg", "assets/pano_c08_room.jpg", "assets/pano_c08_room_open.jpg", "assets/pano_c08_yard.jpg", "assets/ui_c08_chair.jpg"], "c09": ["assets/av_c09.jpg", "assets/case_09.jpg", "assets/doc_c09env.webp", "assets/doc_c09letter.webp", "assets/doc_c09page.webp", "assets/ghost_c09.png", "assets/item_c09jiao_lg.webp", "assets/jumpscare_c09.jpg", "assets/pano_c09_home.jpg", "assets/pano_c09_home_open.jpg", "assets/pano_c09_road.jpg", "assets/pano_c09_temple.jpg"], "c10": ["assets/av_c10.jpg", "assets/case_10.jpg", "assets/doc_c10phone.webp", "assets/ghost_c10.png", "assets/jumpscare_c10.jpg", "assets/pano_c10_hall.jpg", "assets/pano_c10_room.jpg", "assets/pano_c10_stair.jpg", "assets/pano_c10_store.jpg", "assets/ui_c10_board.jpg", "assets/ui_c10_dish.png"], "c11": ["assets/av_c11.jpg", "assets/case_11.jpg", "assets/doc_c11log.webp", "assets/doc_c11note.webp", "assets/ghost_c11.png", "assets/jumpscare_c11.jpg", "assets/pano_c11_kitchen.jpg", "assets/pano_c11_market.jpg", "assets/pano_c11_market_open.jpg", "assets/pano_c11_pond.jpg"], "c12": ["assets/av_c12.jpg", "assets/case_12.jpg", "assets/doc_c12list.webp", "assets/ghost_c12.png", "assets/jumpscare_c12.jpg", "assets/pano_c12_ditch.jpg", "assets/pano_c12_dorm.jpg", "assets/pano_c12_stage.jpg", "assets/pano_c12_stage_lit.jpg"], "c13": ["assets/av_c13.jpg", "assets/case_13.jpg", "assets/ghost_c13.png", "assets/jumpscare_c13.jpg", "assets/pano_c13_cave.jpg", "assets/pano_c13_cliff.jpg", "assets/pano_c13_ridge.jpg", "assets/pano_c13_trail.jpg", "assets/ui_c13_valve.jpg", "assets/ui_c13_wheel.png"], "c14": ["assets/av_c14.jpg", "assets/case_14.jpg", "assets/doc_c14note.webp", "assets/doc_c14rub.webp", "assets/ghost_c14.png", "assets/jumpscare_c14.jpg", "assets/pano_c14_hut.jpg", "assets/pano_c14_pass.jpg", "assets/pano_c14_slope.jpg", "assets/pano_c14_trail.jpg", "assets/ui_c14_rub.jpg", "assets/ui_c14_tiger.jpg"], "c15": ["assets/av_c15.jpg", "assets/case_15.jpg", "assets/doc_c15id.webp", "assets/doc_c15roster.webp", "assets/docb_c15id.webp", "assets/ghost_c15.png", "assets/jumpscare_c15.jpg", "assets/pano_c15_b4.jpg", "assets/pano_c15_b4_open.jpg", "assets/pano_c15_lift.jpg", "assets/pano_c15_lift_b4.jpg", "assets/pano_c15_lobby.jpg", "assets/pano_c15_lobby_open.jpg"], "c16": ["assets/av_c16.jpg", "assets/case_16.jpg", "assets/doc_c16book.webp", "assets/doc_c16card.webp", "assets/docb_c16book.webp", "assets/docb_c16card.webp", "assets/ghost_c16.png", "assets/jumpscare_c16.jpg", "assets/pano_c16_lake.jpg", "assets/pano_c16_pavi.jpg", "assets/pano_c16_reading.jpg"], "c17": ["assets/av_c17.jpg", "assets/case_17.jpg", "assets/doc_c17book.webp", "assets/doc_c17manual.webp", "assets/ghost_c17.png", "assets/jumpscare_c17.jpg", "assets/monster_c17.jpg", "assets/pano_c17_kiln.jpg", "assets/pano_c17_summit.jpg", "assets/pano_c17_summit_clear.jpg", "assets/pano_c17_tunnel.jpg", "assets/pano_c17_tunnel_open.jpg", "assets/ui_c17_quad.png", "assets/ui_hand_m.png"], "c18": ["assets/av_c18.jpg", "assets/case_18.jpg", "assets/doc_c18nl.webp", "assets/ghost_c18.png", "assets/jumpscare_c18.jpg", "assets/pano_c18_channel.jpg", "assets/pano_c18_channel_1.jpg", "assets/pano_c18_channel_2.jpg", "assets/pano_c18_temple.jpg", "assets/pano_c18_tree.jpg", "assets/pano_c18_tree_cut.jpg"], "c19": ["assets/av_c19.jpg", "assets/case_19.jpg", "assets/doc_c19photo.webp", "assets/docb_c19photo.webp", "assets/ghost_c19.png", "assets/jumpscare_c19.jpg", "assets/pano_c19_head.jpg", "assets/pano_c19_pier.jpg", "assets/pano_c19_tunnel.jpg"], "c20": ["assets/av_c20.jpg", "assets/case_20.jpg", "assets/doc_c20log.webp", "assets/ghost_c20.png", "assets/jumpscare_c20.jpg", "assets/pano_c20_alley.jpg", "assets/pano_c20_house.jpg", "assets/pano_c20_station.jpg", "assets/pano_c20_summit.jpg", "assets/ui_c20_baro.jpg", "assets/ui_c20_eye.jpg", "assets/ui_c20_needle.png"], "c21": ["assets/av_c21.jpg", "assets/case_21.jpg", "assets/doc_c21note.webp", "assets/doc_c21phone.webp", "assets/ghost_c21.webp", "assets/item_c21fish_lg.webp", "assets/jumpscare_c21.jpg", "assets/pano_c21_gate.jpg", "assets/pano_c21_peak.jpg", "assets/pano_c21_rail.jpg", "assets/pano_c21_sea.jpg", "assets/ui_c21_cat.jpg"], "c22": ["assets/av_c22.jpg", "assets/case_22.jpg", "assets/doc_c22book.webp", "assets/doc_c22card.webp", "assets/ghost_c22.webp", "assets/item_c22pork_lg.webp", "assets/jumpscare_c22.jpg", "assets/pano_c22_grave.jpg", "assets/pano_c22_house.jpg", "assets/pano_c22_market.jpg", "assets/pano_c22_path.jpg", "assets/ui_c22_beam.webp", "assets/ui_c22_poise.webp", "assets/ui_c22_shoes.jpg"], "c23": ["assets/av_c23.jpg", "assets/case_23.jpg", "assets/doc_c23photo.webp", "assets/docb_c23photo.webp", "assets/ghost_c23.webp", "assets/jumpscare_c23.jpg", "assets/pano_c23_kitchen.jpg", "assets/pano_c23_room.jpg", "assets/pano_c23_tree.jpg", "assets/pano_c23_yard.jpg", "assets/ui_c23_pot.jpg"], "c24": ["assets/av_c24.jpg", "assets/case_24.jpg", "assets/doc_c24roster.webp", "assets/ghost_c24.webp", "assets/jumpscare_c24.jpg", "assets/pano_c24_forest.jpg", "assets/pano_c24_hut.jpg", "assets/pano_c24_path.jpg", "assets/pano_c24_tree.jpg"], "c25": ["assets/av_c25.jpg", "assets/case_25.jpg", "assets/doc_c25ticket.webp", "assets/docb_c25ticket.webp", "assets/fx_c25_bamboo.png", "assets/ghost_c25.png", "assets/jumpscare_c25.jpg", "assets/pano_c25_bridge.jpg", "assets/pano_c25_grove.jpg", "assets/pano_c25_well.jpg", "assets/scene_c25_path.jpg", "assets/ui_watchface.png"], "c26": ["assets/av_c26.jpg", "assets/case_26.jpg", "assets/doc_c26deed.webp", "assets/doc_c26note.webp", "assets/ghost_c26.webp", "assets/jumpscare_c26.jpg", "assets/npc_c26_axiong.jpg", "assets/pano_c26_house.jpg", "assets/pano_c26_night.jpg", "assets/pano_c26_office.jpg", "assets/pano_c26_shrine.jpg", "assets/ui_c26_amulets.jpg"], "c27": ["assets/av_c27.jpg", "assets/case_27.jpg", "assets/doc_c27notice.webp", "assets/ghost_c27.webp", "assets/jumpscare_c27.jpg", "assets/pano_c27_grave.jpg", "assets/pano_c27_temple.jpg", "assets/pano_c27_top.jpg", "assets/pano_c27_village.jpg", "assets/ui_c27_tray.jpg"], "c28": ["assets/av_c28.jpg", "assets/case_28.jpg", "assets/doc_c28clip.webp", "assets/ghost_c28.webp", "assets/jumpscare_c28.jpg", "assets/npc_c28_fisher.jpg", "assets/pano_c28_cabin.jpg", "assets/pano_c28_deck.jpg", "assets/pano_c28_harbor.jpg", "assets/pano_c28_sea.jpg", "assets/ui_c28_far.jpg", "assets/ui_c28_light.webp"], "c29": ["assets/av_c29.jpg", "assets/case_29.jpg", "assets/doc_c29news.webp", "assets/doc_c29note.webp", "assets/ghost_c29.webp", "assets/jumpscare_c29.jpg", "assets/pano_c29_back.jpg", "assets/pano_c29_grave.jpg", "assets/pano_c29_shop.jpg", "assets/pano_c29_street.jpg", "assets/ui_c29_shadow.webp", "assets/ui_c29_wall.jpg"], "c30": ["assets/av_c30.jpg", "assets/case_30.jpg", "assets/doc_c30diary.webp", "assets/doc_c30letter.webp", "assets/doc_c30tele.webp", "assets/ghost_c30.webp", "assets/jumpscare_c30.jpg", "assets/pano_c30_bridge.jpg", "assets/pano_c30_cart.jpg", "assets/pano_c30_house.jpg"], "c31": ["assets/av_c31.jpg", "assets/case_31.jpg", "assets/doc_c31log.webp", "assets/doc_c31note.webp", "assets/doc_c31zhi.webp", "assets/ghost_c31.webp", "assets/jumpscare_c31.jpg", "assets/npc_c31_feng.jpg", "assets/pano_c31_light.jpg", "assets/pano_c31_minsu.jpg", "assets/pano_c31_tomb.jpg"], "c32": ["assets/av_c32.jpg", "assets/case_32.jpg", "assets/doc_c32photo.webp", "assets/ghost_c32.webp", "assets/jumpscare_c32.jpg", "assets/npc_c32_long.jpg", "assets/npc_c32_shui.jpg", "assets/pano_c32_alley.jpg", "assets/pano_c32_gate.jpg", "assets/pano_c32_temple.jpg", "assets/pano_c32_yard.jpg"], "c33": ["assets/av_c33.jpg", "assets/case_33.jpg", "assets/doc_c33note.webp", "assets/ghost_c33.webp", "assets/jumpscare_c33.jpg", "assets/npc_c33_fu.jpg", "assets/pano_c33_cabin.jpg", "assets/pano_c33_deck.jpg", "assets/pano_c33_port.jpg", "assets/pano_c33_temple.jpg"], "c34": ["assets/av_c34.jpg", "assets/case_34.jpg", "assets/doc_c34letter.webp", "assets/doc_c34note.webp", "assets/ghost_c34.webp", "assets/jumpscare_c34.jpg", "assets/pano_c34_avenue.jpg", "assets/pano_c34_class.jpg", "assets/pano_c34_path.jpg", "assets/ui_watchface.png"], "c35": ["assets/av_c35.jpg", "assets/case_35.jpg", "assets/doc_c35note.webp", "assets/ghost_c35.webp", "assets/jumpscare_c35.jpg", "assets/npc_c35_cai.jpg", "assets/pano_c35_hall.jpg", "assets/pano_c35_kitchen.jpg", "assets/pano_c35_yard.jpg"], "_ui": ["assets/ui_burn.png", "assets/ui_c10_chart.jpg", "assets/ui_clip.png", "assets/ui_clockface.png", "assets/ui_cork.jpg", "assets/ui_fu.png", "assets/ui_hand_h.png", "assets/ui_hand_m.png", "assets/ui_handprint.webp", "assets/ui_incense.png", "assets/ui_incense_v.png", "assets/ui_inkmask.png", "assets/ui_latch.png", "assets/ui_lock.png", "assets/ui_logo.png", "assets/ui_navchalk.webp", "assets/ui_nbicon.png", "assets/ui_notebook.webp", "assets/ui_paper.jpg", "assets/ui_phone_frame.png", "assets/ui_phone_frame2.png", "assets/ui_phoneicon.png", "assets/ui_pin.png", "assets/ui_plaque.png", "assets/ui_seal_open.png", "assets/ui_signboard.webp", "assets/ui_stamp.png", "assets/ui_talisman.png", "assets/ui_tape.png", "assets/ui_tear.png", "assets/ui_tear_rim.png", "assets/ui_tile.png"], "_hub": ["assets/av_ko.jpg", "assets/hub_office.jpg", "assets/pano_c21_sea.jpg", "assets/story_photo1994.jpg", "assets/title_bg.jpg", "assets/case_01.jpg", "assets/case_02.jpg", "assets/case_03.jpg", "assets/case_04.jpg", "assets/case_05.jpg", "assets/case_06.jpg", "assets/case_07.jpg", "assets/case_08.jpg", "assets/case_09.jpg", "assets/case_10.jpg", "assets/case_11.jpg", "assets/case_12.jpg", "assets/case_13.jpg", "assets/case_14.jpg", "assets/case_15.jpg", "assets/case_16.jpg", "assets/case_17.jpg", "assets/case_18.jpg", "assets/case_19.jpg", "assets/case_20.jpg", "assets/case_21.jpg", "assets/case_22.jpg", "assets/case_23.jpg", "assets/case_24.jpg", "assets/case_25.jpg", "assets/case_26.jpg", "assets/case_27.jpg", "assets/case_28.jpg", "assets/case_29.jpg", "assets/case_30.jpg", "assets/case_31.jpg", "assets/case_32.jpg", "assets/case_33.jpg", "assets/case_34.jpg", "assets/case_35.jpg", "assets/case_36.jpg", "assets/av_c02.jpg", "assets/av_c03.jpg", "assets/av_c04.jpg", "assets/av_c05.jpg", "assets/av_c06.jpg", "assets/av_c07.jpg", "assets/av_c08.jpg", "assets/av_c09.jpg", "assets/av_c10.jpg", "assets/av_c11.jpg", "assets/av_c12.jpg", "assets/av_c13.jpg", "assets/av_c14.jpg", "assets/av_c15.jpg", "assets/av_c16.jpg", "assets/av_c17.jpg", "assets/av_c18.jpg", "assets/av_c19.jpg", "assets/av_c20.jpg", "assets/av_c21.jpg", "assets/av_c22.jpg", "assets/av_c23.jpg", "assets/av_c24.jpg", "assets/av_c25.jpg", "assets/av_c26.jpg", "assets/av_c27.jpg", "assets/av_c28.jpg", "assets/av_c29.jpg", "assets/av_c30.jpg", "assets/av_c31.jpg", "assets/av_c32.jpg", "assets/av_c33.jpg", "assets/av_c34.jpg", "assets/av_c35.jpg", "assets/av_c36.jpg", "assets/av_ko.jpg", "assets/av_lin.jpg"]};
 /* ======================= CASE LIST（案件板） ======================= */
 const CASES=[
  {id:'c01',no:'01',title:'民雄鬼屋',sub:'井底的第三個人',place:'嘉義・民雄 劉家古樓',type:'靈異・地縛',threat:4,playable:true,
@@ -5608,7 +5845,9 @@ const CASES=[
  {id:'c30',no:'30',title:'冥錢買粽女鬼',place:'臺北・東門外',type:'靈異・女鬼',threat:2,legend:'明治四十三年（1910）《臺灣日日新報》刊出的怪談：賣肉粽的小販在東門外石橋仔頭，被一名少年婦人招手買了四粒粽，她付的「金幣」隔天變成冥紙；小販的兒子在池邊找到那四粒粽，和用粽葉蓋著的九十二錢。'},
  {id:'c31',no:'31',title:'七美人塚',place:'澎湖・七美',type:'靈異・守護',threat:1,legend:'澎湖最南端的七美嶼，島名由來的傳說：明代倭寇登島，七名女子不願受辱，相偕投井。鄉人填井為塚，井畔長出七棵香楸樹。民國三十八年，大嶼鄉因此改名七美鄉。'},
  {id:'c32',no:'32',title:'風獅爺',place:'金門・金沙',type:'玄怪・煞',threat:2,legend:'金門林木在煮鹽、戰火與伐木造船後幾乎砍盡，東北季風一年吹九個月，風沙埋田蓋屋。村民在迎風的村口立石獅「風獅爺」，鎮風，也鎮跟著風進來的煞。'},
- {id:'c33',no:'33',title:'划水仙',place:'澎湖・馬公',type:'玄怪・海',threat:2,legend:'清代討海人遇上風浪、船隻失控，最後的辦法是「划水仙」：全船的人口念鑼鼓、手拿匙箸作划船狀，向水仙尊王求救。'}
+ {id:'c33',no:'33',title:'划水仙',place:'澎湖・馬公',type:'玄怪・海',threat:2,legend:'清代討海人遇上風浪、船隻失控，最後的辦法是「划水仙」：全船的人口念鑼鼓、手拿匙箸作划船狀，向水仙尊王求救。'},
+ {id:'c34',no:'34',title:'宮燈姐姐',place:'新北・淡水',type:'校園怪談',threat:2,legend:'淡江大學的校園傳說：一對要分手的情侶相約在宮燈大道第三盞燈下，男孩一直沒來。半夜十二點，宮燈姐姐會在燈下問路人：「現在幾點？」第三盞燈閃著特別的紅光。'},
+ {id:'c35',no:'35',title:'蛇郎君',place:'南投・山腳古厝',type:'民間故事・變形',threat:2,legend:'窮人家的女兒嫁給蛇郎君，姊姊眼紅，害死妹妹、頂替她的位子。妹妹死後一次又一次變形，台灣的版本裡，最後常變成一塊紅龜粿。'}
 ];
 /* 合併各案資料 */
 Object.values(CASEDEF).forEach(d=>{Object.assign(ITEMS,d.items||{});Object.assign(IDESC,d.idesc||{});Object.assign(DIARY,d.diary||{});(d.docs||[]).forEach(x=>DOCS.add(x))});
