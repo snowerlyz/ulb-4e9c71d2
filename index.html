@@ -1175,13 +1175,31 @@ body:has(#ov.on) #sub{opacity:0!important;pointer-events:none!important}
 .dossier h2,.dossier>.sub{padding-left:44px}
 @media (max-width:430px){.dossier .clipi{width:32px;left:6px}}
 /* 新考驗：聽呼喚、背對 */
-.trial .call{min-height:3.6em;margin:10px auto 12px;font:500 17px/1.8 var(--serif);color:#f4ecdf;text-shadow:0 0 6px #000}
-.trial .call .tw{color:var(--tal)}
+.trial .tcall{min-height:3.6em;margin:10px auto 12px;padding:8px 10px;font:500 17px/1.8 var(--serif);color:#f4ecdf;text-shadow:0 0 6px #000;background:rgba(0,0,0,.35);border-radius:6px}
+.trial .tcall .tw{color:var(--tal)}
 .turnb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 #cb.on{filter:brightness(1.4)}
 /* 手機橫放：限時考驗要一眼看完，不用捲動 */
-@media (max-height:520px){.trial .npchd{display:none}.trial h2{margin:0 0 2px;font-size:20px}.trial #st{font-size:14px;line-height:1.5;margin:2px 0}.trial .call{min-height:2.4em;margin:4px auto 6px;font-size:15px;line-height:1.5}.trial .tbar{margin:4px auto}.lockbox.trial .tal{padding-top:6px;padding-bottom:6px}}
+@media (max-height:520px){.trial .npchd{display:none}.trial h2{margin:0 0 2px;font-size:20px}.trial #st{font-size:14px;line-height:1.5;margin:2px 0}.trial .tcall{min-height:2.4em;margin:4px auto 6px;font-size:15px;line-height:1.5}.trial .tbar{margin:4px auto}.lockbox.trial .tal{padding-top:6px;padding-bottom:6px}}
 @media (max-height:520px){#ritual{top:calc(40px + env(safe-area-inset-top));transform:translateX(-50%) scale(.8);transform-origin:top center}body.focusing #sub{bottom:calc(150px + env(safe-area-inset-bottom))}#focusTag{bottom:calc(92px + env(safe-area-inset-bottom))}}
+
+/* 複驗後修正 */
+/* 喊名按鈕出現時，字幕移到按鈕上方，不再蓋住、攔截按鈕 */
+body.calling #sub,body.calling.focusing #sub{bottom:calc(266px + env(safe-area-inset-bottom))}
+@media (max-height:520px){body.calling #sub,body.calling.focusing #sub{bottom:calc(150px + env(safe-area-inset-bottom))}}
+/* 標題頁免責聲明不擋「推門進入」 */
+.t-note{pointer-events:none}
+@media (max-height:520px){.t-note{font-size:14px!important;line-height:1.4;padding:0 12px}}
+/* 彈窗打開時，物件名稱標籤也先藏起來 */
+body:has(#ov.on) #focusTag{opacity:0!important}
+/* 放大鏡：背景不透明、圖片置中 */
+#zoomL{background:#000}
+#zoomL .zs{display:flex}
+#zoomL .zs img{margin:auto}
+/* 手機介面的小字也至少 14px */
+.msg .t,.scrn.s-chat .msg .t,.notif small,.scrn.s-chat .msg .nm,.app .bdg,.bdg{font-size:14px!important}
+@media (max-height:520px){.t-wrap{padding-bottom:70px}.t-wrap .logo img{max-height:36vh;width:auto;max-width:80vw}.t-sub{margin:8px 0 12px;line-height:1.6}}
+.turnb{flex-wrap:nowrap}.turnb .tal{flex:1 1 0;min-width:0;max-width:240px;white-space:nowrap}
 
 </style>
 </head>
@@ -1511,6 +1529,8 @@ let SUBP=[],SUBW='',SUBTS=0;
 function subStale(){if(performance.now()-SUBTS>400){SUBP=[];$('#sub').classList.remove('on')}}
 function subPages(t){const seg=[];let d=0,last=0;const re=/<\/?span\b[^>]*>|<br\s*\/?>/g;let m;while((m=re.exec(t))){const x=m[0];if(x.startsWith('<span'))d++;else if(x.startsWith('</span'))d--;else if(d===0){seg.push(t.slice(last,m.index));last=m.index+x.length}}seg.push(t.slice(last));const out=[];let cur=[],len=0;for(const x of seg){const n=x.replace(/<[^>]+>/g,'').length;const lines=Math.max(1,Math.ceil(n/22));if(cur.length&&(len+lines>3)){out.push(cur.join('<br>'));cur=[];len=0}cur.push(x);len+=lines}if(cur.length)out.push(cur.join('<br>'));return out}
 function subShow(){const m=$('#sub');const pg=SUBP.shift();m.innerHTML=(SUBW?`<span class="who">${SUBW}</span>`:'')+`<span class="tx">${pg}</span>`+(SUBP.length?'<span class="more">▼</span>':'');m.classList.add('on')}
+/* 接在目前字幕後面當下一頁；沒有字幕時才直接說 */
+function sayAfter(t){const m=$('#sub');if(SUBP.length&&m.classList.contains('on')){SUBP.push(t);return}if(m.classList.contains('on')&&performance.now()-SUBTS<6000){SUBP.push(t);if(!m.querySelector('.more'))m.insertAdjacentHTML('beforeend','<span class="more">▼</span>');return}say(t)}
 function say(t,who){if(!who){const k=npcOf(t);if(k)who=npcTag(k)}if(CU){CU.querySelector('.tx').insertAdjacentHTML('beforeend',`<p>${t}</p>`);return}clearTimeout(subT);SUBTS=performance.now();SUBW=who||'';SUBP=subPages(t);subShow()}
 $('#sub').addEventListener('click',e=>{const tw=e.target.closest('.tw');if(tw){tw.classList.toggle('open');return}if(SUBP.length)subShow();else $('#sub').classList.remove('on')});
 document.addEventListener('click',e=>{const tw=e.target.closest('.tw');if(tw&&!tw.closest('#sub')){e.stopPropagation();tw.classList.toggle('open')}},true);
@@ -1537,6 +1557,7 @@ function showStory(lines,gap,done){const s=$('#story');s.innerHTML='<div>'+lines
 /* ======================= PHONE (player) ======================= */
 const BOSS={name:'柯所長',av:'柯'};
 const CHAT_SCRIPTS={
+ introRecap:[{f:'b',t:'剛剛話還沒講完。'},{f:'b',t:'我們不是去抓鬼。\n每一則傳說裡，都有一個被丟下、被忘記的人。\n找到他，叫出他的名字，傳說就會結束。'},{f:'b',t:'每個案子出發前，我都會交代幾件千萬不能做的事。記住它們。'}],
  intro:[{f:'b',t:'到了？'},{f:'b',t:'燈不用開，我們這行習慣暗一點。'},{f:'b',t:'會所只接一種案子：那些大家都聽過、卻沒有人真的去查的傳說。'},{f:'b',t:'我們不是去抓鬼。\n每一則傳說裡，都有一個被丟下、被忘記的人。\n找到他，叫出他的名字，傳說就會結束。'},{f:'b',t:'結束之後，把它收進桌上那本筆記本。那是我們欠它們的。'},{r:['收到','……真的有鬼嗎？'],by:{'收到':[{f:'b',t:'很好。這行話不用多，記得住就行。'}],'……真的有鬼嗎？':[{f:'b',t:'有。但只要守規矩，她們不會理你。'}]}},{f:'b',t:'每個案子出發前，我都會交代幾件千萬不能做的事。'},{f:'b',t:'記住它們。壞了規矩，會發生很可怕的事。'},{f:'b',t:'去看牆上的案件板。信箱裡有幾封委託，民雄那封最急，先從那裡開始。'}]
 };
 /* 所長的訊息依案件分開：在哪個案子裡，手機就只看得到那個案子的對話 */
@@ -1620,9 +1641,9 @@ async function bossSay(seq,notify,force){
   await sleep(Math.min(2200,600+m.t.length*35));
   if(tok!==bossTok){const ty=document.getElementById('typ');if(ty)ty.remove();break}
   chatPush({...m,time:m.time||tnow()});AU.pop&&AU.pop();
-  if(phoneOpen)renderPhone();else{notify!==false&&notif(BOSS.name,m.t);$('#phoneBtn').classList.add('new')}
+  if(phoneOpen&&phoneTab==='chat')renderPhone();else if(phoneOpen){notif(BOSS.name,m.t)}else{notify!==false&&notif(BOSS.name,m.t);$('#phoneBtn').classList.add('new')}
  }
- playing=false;if(!phoneOpen)talkedThisOpen=false;if(seq===CHAT_SCRIPTS.intro){SAVE.introDone=1;save()}if(phoneOpen)renderPhone()}
+ const full=tok===bossTok;playing=false;if(!phoneOpen)talkedThisOpen=false;if(seq===CHAT_SCRIPTS.intro){if(full){SAVE.introDone=1;SAVE.introCut=0}else SAVE.introCut=1;save()}if(seq===CHAT_SCRIPTS.introRecap&&full){SAVE.introDone=1;SAVE.introCut=0;save()}if(phoneOpen&&phoneTab==='chat')renderPhone();return full}
 let nT=0;function notif(t,b,onc){const n=$('#notif');n.innerHTML=`${avHtml('assets/av_ko.jpg')}<div class="tx"><b>${esc(t)}</b>${esc(b.slice(0,60))}</div><small style="color:#888;font-size:11px">現在</small>`;n.classList.add('on');AU.pop&&AU.pop();try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}n.onclick=()=>{n.classList.remove('on');onc?onc():openPhone('chat')};clearTimeout(nT);nT=setTimeout(()=>n.classList.remove('on'),4200)}
 /* 委託信：每個可玩案件一封 */
 const MAILS=()=>SAVE.met>=1?[...Object.values(CASEDEF).map(d=>({...d.mail,cid:d.id})),...(typeof storyMails==='function'?storyMails():[])].sort((a,b)=>a.order-b.order):[];
@@ -1744,7 +1765,7 @@ function provoke(why){if(!G||fainting)return;if(why==='soft'){if((G.wrath||0)>=1
   else if(w===2){shadowEvent(true)}
   else if(w===3){AU.voice((CD.voices||['……'])[0],0.1);armBehind()}
   else{fear(18);jumpscare();G.wrath=2;wrathShow();persist()}
-  if(first)setTimeout(()=>say('（你好像驚動了什麼。……所長交代過的事，最好別再犯。）'),1600)},why==='quiet'?0:900)}
+  if(first)setTimeout(()=>sayAfter('（你好像驚動了什麼。……所長交代過的事，最好別再犯。）'),1600)},why==='quiet'?0:900)}
 setInterval(()=>{if(!G||fainting||!$('#screen-case').classList.contains('on'))return;sceneStateCheck();const busy=$('#ov').classList.contains('on')||phoneOpen;
  if(G.fear>55&&Date.now()-AU.hbT>(G.fear>80?650:1100)){AU.hbT=Date.now();AU.heart()}
  const rit=ritOn();ritSync();
@@ -1824,7 +1845,7 @@ function ritOn(){if(!G||!CD)return false;const R=CD.ritual;return G.scene===R.sc
 let ritShown=null;
 function ritSync(){const on=ritOn();if(on===ritShown)return;ritShown=on;$('#ritual').style.display=on?'flex':'none';updateRitual();
  if(on){fill($('#ghost'),CD.ritual.riseImg||CD.ritual.ghost,ART.ghostFig());ghostSet(G.rise);if(CD.ritual.onReady&&!F().ritReady){F().ritReady=1;persist();setTimeout(()=>CD.ritual.onReady(),900)}}else $('#ghost').style.opacity=0}
-function updateRitual(){if(!G)return;['r1','r2','r3'].forEach((id,i)=>{const e=$('#'+id);e.textContent=CD.ritual.steps[i];e.classList.toggle('ok',G.r>i)});const cb=$('#callBtn');cb.textContent=CD.ritual.call;cb.style.display=(ritOn()&&G.r===2&&$('#screen-case').classList.contains('on'))?'inline-flex':'none'}
+function updateRitual(){if(!G)return;['r1','r2','r3'].forEach((id,i)=>{const e=$('#'+id);e.textContent=CD.ritual.steps[i];e.classList.toggle('ok',G.r>i)});const cb=$('#callBtn');cb.textContent=CD.ritual.call;const show=ritOn()&&G.r===2&&$('#screen-case').classList.contains('on');cb.style.display=show?'inline-flex':'none';document.body.classList.toggle('calling',!!show)}
 function ghostSet(p){const g=$('#ghost');const gs=CD.ritual.ghostPos||{};
  /* 全景場景（例如計程車內）：她坐在場景裡固定的位置，跟著你轉頭的視角走 */
  if(gs.mode==='pano'){g.classList.remove('emerge');g.classList.add('panog');g.style.transition='opacity 1.2s linear,--gb2 1.2s linear';g.style.opacity=p<=0?0:Math.min(1,.25+p*.85);g.style.setProperty('--gb2',(Math.max(0,1-p)*9).toFixed(1)+'px');ghostPano();return}
@@ -1858,7 +1879,7 @@ function revealGhost(g){const img=g.querySelector('img,svg');if(!img)return;g.cl
   img.style.opacity=op.toFixed(3);img.style.filter=(dz>0.05?'url(#wobf) ':'')+`blur(${bl.toFixed(2)}px) brightness(${(0.8+op*.25).toFixed(2)}) contrast(1.02)`;
   if(t<1)requestAnimationFrame(step);else{img.style.filter=g.classList.contains('emerge')?'brightness(1.05)':'brightness(.92) saturate(.85)';img.style.opacity=1}};
  img.style.opacity=0;requestAnimationFrame(step)}
-async function win(){const W=CD.win;G.r=3;updateRitual();$('#callBtn').style.display='none';AU.voice(W.voice,0.6);F().done=1;persist();
+async function win(){const W=CD.win;G.r=3;updateRitual();$('#callBtn').style.display='none';document.body.classList.remove('calling');AU.voice(W.voice,0.6);F().done=1;persist();
  {const gp=CD.ritual.ghostPos;if(gp&&gp.mode==='pano'&&MODE==='pano'&&PANO.ok){unfocus&&unfocus(true);PANO.vu=PANO.vv=0;PANO.tu=gp.p[0]/2000;PANO.tv=Math.max(.27,Math.min(.75,gp.p[1]/1000))}}
  const g=$('#ghost');g.style.transition='transform 7s ease-out,width 7s ease-out';ghostSet(CD.ritual.ghostPos&&CD.ritual.ghostPos.mode==='emerge'?1.15:.75);g.style.transition='transform 7s ease-out,width 7s ease-out';g.style.opacity=1;revealGhost(g);await sleep(1600);AU.stopAmb();AU.calm();
  {const sb=$('#sub');if(sb){sb.classList.remove('on');sb.innerHTML=''}}document.body.classList.add('ending');$('#story').classList.add('overscene');showStory(W.lines,2600,async()=>{$('#story').classList.remove('overscene');document.body.classList.remove('ending');g.style.opacity=0;g.classList.remove('revealing');{const im=g.querySelector('img');if(im){im.style.filter='';im.style.opacity=''}}$('#fade').classList.add('on','white');await sleep(1500);$('#fade').classList.remove('on','white');
@@ -1884,7 +1905,9 @@ let HP=0;function hubLayout(){const W=innerWidth,H=innerHeight,s=Math.max(W/1600
 {let hd=null;const sh=$('#screen-hub');sh.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')hd={x:e.clientX,m:0}});sh.addEventListener('pointermove',e=>{if(!hd)return;const dx=e.clientX-hd.x;hd.x=e.clientX;hd.m+=Math.abs(dx);if(hd.m>8){HP+=dx;hubLayout()}});sh.addEventListener('pointerup',()=>{if(hd&&hd.m>8){const k=e=>{e.stopPropagation();e.preventDefault()};sh.addEventListener('click',k,{capture:true,once:true})}hd=null})}
 function toHub(quiet){G=null;CHATC=null;CD=null;SUBP=[];$('#sub').classList.remove('on');setTimeout(plHub,800);closeOv();closePhone();show('screen-hub');fill($('#hubImg'),hubImgSrc(),ART.hub());hubLayout();AU.stopAmb();AU.ambience('rain');$('#phoneBtn').classList.add('on');$('#inv').innerHTML='';$('#ritual').style.display='none';$('#callBtn').style.display='none';
  $('#hubWrap').classList.add('hub-hint');setTimeout(()=>$('#hubWrap').classList.remove('hub-hint'),2600);
- if(!SAVE.met){SAVE.met=1;save();setTimeout(()=>bossSay(CHAT_SCRIPTS.intro),quiet?2400:1400)}}
+ if(!SAVE.met){SAVE.met=1;save();setTimeout(()=>bossSay(CHAT_SCRIPTS.intro),quiet?2400:1400)}
+ /* 開場被接案打斷：回到會所時，所長把沒講完的重點補說一次 */
+ else if(SAVE.introCut){setTimeout(()=>{if(!G&&SAVE.introCut&&!playing)bossSay(CHAT_SCRIPTS.introRecap)},2200)}}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
 addEventListener('resize',()=>{if($('#screen-hub').classList.contains('on'))hubLayout();if($('#screen-case').classList.contains('on'))layout()});
 $('#bStart').onclick=()=>{AU.init();try{AU.ctx&&AU.ctx.resume()}catch(e){}$('#fade').classList.add('on');setTimeout(()=>{toHub();$('#fade').classList.remove('on')},900)};
@@ -1896,7 +1919,7 @@ function openDossier(c){AU.paper&&AU.paper();if(c.playable&&!SAVE.solved[c.id])L
  openOv(`<div class="dossier"><img class="clipi" src="assets/ui_clip.png" alt=""><div class="photo"><img class="tp" src="assets/ui_tape.png" alt=""><img class="p" src="assets/case_${c.no}.jpg" alt=""></div><h2>${c.title}</h2><div class="sub">CASE ${c.no}${c.sub?'　──'+c.sub:''}</div><dl><dt>地點</dt><dd>${c.place}</dd><dt>類型</dt><dd>${c.type}</dd><dt>危險度</dt><dd style="color:#9c1f16">${'●'.repeat(c.threat)}${'○'.repeat(5-c.threat)}</dd></dl><h3>坊間流傳</h3><p>${c.legend}</p>
  ${c.playable?`<h3>所長批註</h3><p class="hand">${SAVE.solved[c.id]?'結案了。想再走一次，就再打開委託信。——柯':d.memo||'委託信在信箱裡。看完再決定要不要接。——柯'}</p><div class="acts">${run?'<button class="tal" id="cont">繼續調查</button>':''}<button class="tal" id="mail">${SAVE.solved[c.id]?'重新調查':'打開委託信'}</button></div>`:`<h3>所長批註</h3><p class="hand">資料還在整理，先別碰。——柯</p>`}</div>`,p=>{
   const m=p.querySelector('#mail');if(m)m.onclick=()=>{if(SAVE.solved[c.id]){store.del(runKey(c.id));chatReset(c.id,d.accept);return startCase(c.id,false)}closeOv();MAILFOCUS=c.id;openPhone('mail')};const k=p.querySelector('#cont');if(k)k.onclick=()=>startCase(c.id,true)})}
-async function acceptFlow(cid){if(G)return;CHATC=cid;chatReset(cid);talkedThisOpen=true;openPhone('chat');await bossSay(CASEDEF[cid].accept,undefined,true);closePhone();startCase(cid,false)}
+async function acceptFlow(cid){if(G)return;CHATC=cid;chatReset(cid);talkedThisOpen=true;openPhone('chat');const done=await bossSay(CASEDEF[cid].accept,undefined,true);if(!done||G)return;closePhone();startCase(cid,false)}
 function startCase(cid,cont){closeOv();closePhone();CD=CASEDEF[cid];SCENES=CD.scenes;plCase(cid,true);applyHSO(cid);G=cont?store.get(runKey(cid),newRun(cid)):newRun(cid);G.cid=cid;G.view=G.view||{};if(!cont)persist();$('#fade').classList.add('on');AU.stopAmb();
  setTimeout(async()=>{show('screen-case');$('#caseName').textContent=CD.name;await renderScene();renderInv();fear(0);AU.ambience(CD.ambience||'night');$('#fade').classList.remove('on');
   if(!cont)showStory(CD.intro,1800,()=>{CD.onStart&&CD.onStart();$('#panhint').classList.add('on');setTimeout(()=>$('#panhint').classList.remove('on'),4500)})},900)}
@@ -1957,7 +1980,7 @@ function trialStill(cfg){const secs=(cfg.secs||6)*1000;
 
 /* 操作型考驗（新）：聽呼喚——一句一句傳過來，只有該回應的那一句才按，其他都不要動 */
 function trialCalls(cfg){const gap=cfg.gap||2600;
- openOv(`<div class="lockbox trial calls">${cfg.npc&&CD.npc&&(cfg.npc in CD.npc)?`<div class="npchd">${npcTag(cfg.npc)}</div>`:''}<h2>${cfg.title}</h2><p id="st">${cfg.desc}</p><div class="tbar"><i></i></div><p class="call" id="cl">……</p><button class="tal" id="cb">${cfg.btn}</button></div>`,p=>{
+ openOv(`<div class="lockbox trial calls">${cfg.npc&&CD.npc&&(cfg.npc in CD.npc)?`<div class="npchd">${npcTag(cfg.npc)}</div>`:''}<h2>${cfg.title}</h2><p id="st">${cfg.desc}</p><div class="tbar"><i></i></div><p class="tcall" id="cl">……</p><button class="tal" id="cb">${cfg.btn}</button></div>`,p=>{
   const cl=p.querySelector('#cl'),bar=p.querySelector('.tbar i'),cb=p.querySelector('#cb');let i=-1,done=0,acted=false,tm=0;const C=cfg.calls,read=Math.max(1800,Math.min(5000,String(cfg.desc).replace(/<[^>]+>/g,'').length*60));
   const end=(ok,t)=>{if(done)return;done=1;clearTimeout(tm);closeOv();ok?cfg.ok():cfg.fail(t)};
   TRIAL.pass=()=>{done=1;clearTimeout(tm);closeOv();cfg.ok()};
@@ -1967,7 +1990,7 @@ function trialCalls(cfg){const gap=cfg.gap||2600;
   tm=setTimeout(next,read)})}
 /* 操作型考驗（新）：背對——聲音從哪一邊來，就把臉轉向另一邊；轉錯或來不及，就會看見 */
 function trialTurn(cfg){const per=(cfg.per||3.2)*1000;
- openOv(`<div class="lockbox trial turn">${cfg.npc&&CD.npc&&(cfg.npc in CD.npc)?`<div class="npchd">${npcTag(cfg.npc)}</div>`:''}<h2>${cfg.title}</h2><p id="st">${cfg.desc}</p><div class="tbar"><i></i></div><p class="call" id="cl">……</p><div class="chopts turnb"><button class="tal" data-s="L">⟵　臉轉向左邊</button><button class="tal" data-s="R">臉轉向右邊　⟶</button></div></div>`,p=>{
+ openOv(`<div class="lockbox trial turn">${cfg.npc&&CD.npc&&(cfg.npc in CD.npc)?`<div class="npchd">${npcTag(cfg.npc)}</div>`:''}<h2>${cfg.title}</h2><p id="st">${cfg.desc}</p><div class="tbar"><i></i></div><p class="tcall" id="cl">……</p><div class="chopts turnb"><button class="tal" data-s="L">⟵　臉轉向左邊</button><button class="tal" data-s="R">臉轉向右邊　⟶</button></div></div>`,p=>{
   const cl=p.querySelector('#cl'),bar=p.querySelector('.tbar i');let i=-1,done=0,t0=0,need=null,raf=0;const R=cfg.rounds,read=Math.max(1800,Math.min(5000,String(cfg.desc).replace(/<[^>]+>/g,'').length*60));
   const end=(ok,t)=>{if(done)return;done=1;cancelAnimationFrame(raf);closeOv();ok?cfg.ok():cfg.fail(t)};
   TRIAL.pass=()=>{done=1;cancelAnimationFrame(raf);closeOv();cfg.ok()};
@@ -3694,8 +3717,8 @@ CASEDEF.c16={id:'c16',refill:{c16lamp:'lamp'},name:'醉月湖',start:'lake',ambi
    if(sel('c16lamp')){if(G.r===0){ritWrong('你點了水燈放進湖裡——水燈一碰到水就熄了，被吸進湖底。<br>書還沒還，她的事還沒了。',14);return}if(G.r===1){take('c16lamp');ritStep(2,'你劃亮火柴，點著紙蓮花，輕輕放上湖面。<br>水燈自己往湖心漂。燈光照到的水面上，一個穿白衫的女子慢慢浮現，抬起頭看著你。<br>「……他來了嗎？」');return}return say('水燈已經漂到湖心了。')}
    if(G.sel){fearSoft(4);provoke('soft');return say(`${ITEMS[G.sel]}掉進湖裡，又被浪推了回來。`)}
    if(G.r===0)say('還書箱的投遞口積著灰。');else if(G.r===1)say('書還了。湖面還是黑的。');else say('水燈停在湖面上。她在等你回答。')},
-  callTitle:'回答她',callDesc:'白衫女子站在水燈的光裡，頭髮滴著水。<br>「……他來了嗎？」',opts:['他快到了，妳在這裡再等一下就好','現在八點十五分','他不會來了，但妳該上岸了','我陪妳一起等'],right:'他不會來了，但妳該上岸了',
-  wrong:{'他快到了，妳在這裡再等一下就好':'她點點頭，又轉身面向湖心。<br>水燈熄了。湖面上的霧越來越濃。','現在八點十五分':'「……八點十五分……」她低下頭，一直重複：「……還沒到……還沒到……」','我陪妳一起等':'她笑了，伸出手。你的腳踝忽然一冷——湖水已經漫到了你的鞋子。'}},
+  callTitle:'回答她',callDesc:'白衫女子站在水燈的光裡，頭髮滴著水。<br>「……他來了嗎？」',opts:['他快到了，妳在這裡再等一下就好','現在八點十五分','他不會來了，但妳該上岸了','我陪妳一起等，等到他來為止'],right:'他不會來了，但妳該上岸了',
+  wrong:{'他快到了，妳在這裡再等一下就好':'她點點頭，又轉身面向湖心。<br>水燈熄了。湖面上的霧越來越濃。','現在八點十五分':'「……八點十五分……」她低下頭，一直重複：「……還沒到……還沒到……」','我陪妳一起等，等到他來為止':'她笑了，伸出手。你的腳踝忽然一冷——湖水已經漫到了你的鞋子。'}},
  win:{voice:'她',lines:['「他不會來了。但妳該上岸了。」','白衫女子看了你很久。然後，她慢慢點了點頭。','她踩著水面走過來，經過水燈，經過你身邊，走上岸。走過還書箱的時候，她伸手摸了一下投遞口。','她沿著步道往舊圖書館的方向走，走進霧裡。遠遠的，傳來一段很短的簫聲，然後停了。','湖心亭裡，周芷涵趴在石桌上睡著了，手機還開著相機。小船靜靜地漂在亭子旁邊。'],
   after:'芷涵說，她在湖邊聽見簫聲，回過頭，就已經坐在湖心亭裡了。一個學姊坐在她旁邊，一直問她：「現在幾點了？他是不是快來了？」<br>她說，學姊最後跟她說了一句：「妳先回去吧。我也要回去了。」',
   boss:[{f:'b',t:'芷涵回宿舍了。'},{f:'b',t:'有些人等的不是一個人，是一句「不用等了」。'}]},
@@ -3905,8 +3928,8 @@ CASEDEF.c18={id:'c18',refill:{c18incense:'incense'},name:'劍潭',start:'tree',a
    if(G.sel){fearSoft(4);provoke('soft');return say(`${ITEMS[G.sel]}放不進劍形的凹槽。`)}
    if(G.r===0)say('先來的那一把，先歸位。');else if(G.r===1)say('還有一道凹槽空著，刻著「明」。');else say('兩把劍都歸位了。水底下的那個東西，還醒著。對牠說句話吧。')},
   callTitle:'對牠說',callDesc:'兩把劍都回到石台上了。水底下，那片紅光慢慢浮上來，一隻比水路還寬的大魚影，背上的傷口還在發亮。<br>你要對牠說——',
-  opts:['兩把劍都回來了，你睡吧','國姓爺來斬你了','這裡已經沒有潭了','荷蘭人的劍還給你了，你睡吧'],right:'兩把劍都回來了，你睡吧',
-  wrong:{'國姓爺來斬你了':'水面「轟」地炸開，魚影整個翻上來，一口咬向石台。<br>所長說過：別說要斬牠。','這裡已經沒有潭了':'魚影停住了。水路兩邊的磚牆，開始一塊一塊往下掉。<br>牠不知道。你不該這樣告訴牠。','荷蘭人的劍還給你了，你睡吧':'魚影背上的傷口亮了一下。牠要的不是劍。'}},
+  opts:['兩把劍都回來了，你睡吧','國姓爺帶著劍來斬你了，你緊走','這裡已經沒有潭了，你不用再守了','荷蘭人的劍還給你了，你睡吧'],right:'兩把劍都回來了，你睡吧',
+  wrong:{'國姓爺帶著劍來斬你了，你緊走':'水面「轟」地炸開，魚影整個翻上來，一口咬向石台。<br>所長說過：別說要斬牠。','這裡已經沒有潭了，你不用再守了':'魚影停住了。水路兩邊的磚牆，開始一塊一塊往下掉。<br>牠不知道。你不該這樣告訴牠。','荷蘭人的劍還給你了，你睡吧':'魚影背上的傷口亮了一下。牠要的不是劍。'}},
  win:{voice:'劍潭',lines:['「兩把劍都回來了。你睡吧。」','水底的紅光，一點一點暗下去。魚影在石台底下轉了一圈，慢慢沉進黑暗裡，像一個終於翻過身的人。','漩渦平了。水開始順著流。','阿德打了一個噴嚏，抬起頭：「……我怎麼在這裡？」','你們爬上鐵梯的時候，茄苳樹下的積水已經退了。天邊有一點點亮。'],
   after:'阿德說，他一直聽到有人在水底翻身，翻來翻去睡不著，很吵。<br>張家豪後來在涵洞的鐵柵門上綁了一條紅布。他說，下雨的晚上，再也沒看過紅光。<br>劍潭古寺延平郡王的神像，隔天被廟方發現手上的木劍不見了。香案上多了一對擲過的筊杯，一平一凸。',
   boss:[{f:'b',t:'阿德平安回家了。'},{f:'b',t:'鎮住，不一定要打死。讓牠睡回去，也是一種結束。'}]},
@@ -4007,8 +4030,8 @@ CASEDEF.c19={id:'c19',refill:{c19incense:'incense'},name:'龜山島',start:'pier
    if(G.sel){fearSoft(4);provoke('soft');return say(`${ITEMS[G.sel]}——海水把它推了回來。`)}
    if(G.r===0)say('海還在滾。先跟對岸的觀音說一聲。');else if(G.r===1)say('把牠在找的東西，還給牠。');else say('海靜了。牠在聽。')},
   callTitle:'對牠說',callDesc:'整座龜首在你腳下輕輕起伏，像一隻很老很老的龜，在呼吸。<br>海面下，一隻比島還大的眼睛，慢慢張開，看著你。你要對牠說——',
-  opts:['卵回來了，你可以睡了','妖怪，快退下','國姓爺來了','這裡已經沒有人住了，你睡吧'],right:'卵回來了，你可以睡了',
-  wrong:{'妖怪，快退下':'整座島猛地一沉，海水灌上龜首。<br>所長說過：別叫牠妖怪。','國姓爺來了':'海面下的眼睛眨了一下，海又開始滾。<br>牠已經被「國姓爺」轟過一次了。','這裡已經沒有人住了，你睡吧':'龜首的岩石裂開一道縫，白煙噴了出來。<br>陳伯伯哭了。'}},
+  opts:['卵回來了，你可以睡了','妖怪，快退下','國姓爺來了，你快睡回海裡去','這裡已經沒有人住了，你睡吧'],right:'卵回來了，你可以睡了',
+  wrong:{'妖怪，快退下':'整座島猛地一沉，海水灌上龜首。<br>所長說過：別叫牠妖怪。','國姓爺來了，你快睡回海裡去':'海面下的眼睛眨了一下，海又開始滾。<br>牠已經被「國姓爺」轟過一次了。','這裡已經沒有人住了，你睡吧':'龜首的岩石裂開一道縫，白煙噴了出來。<br>陳伯伯哭了。'}},
  win:{voice:'龜山',lines:['「卵回來了。你可以睡了。」','海面下那隻眼睛，慢慢閉上。','白煙一縷一縷地散了。龜首的岩石，涼了下來。','遠遠的，沙洲的尾端擺了一下，像一隻龜，終於把頭縮回殼裡。','陳伯伯站起來，對著海拜了三拜：「多謝。阮轉來看你啊。」'],
   after:'怡君說，她阿公說的是「轉來」，不是「來」。他說他一輩子都覺得自己是龜山島的人，搬到頭城以後，每天早上都要看一眼島。<br>天亮的時候，從頭城看過去，龜山島戴了一頂白白的雲帽子。老人家說，那是要下雨了。',
   boss:[{f:'b',t:'陳伯伯回家了。'},{f:'b',t:'牠不是在作怪。牠只是一直在找一樣東西。'}]},
@@ -4128,8 +4151,8 @@ CASEDEF.c20={id:'c20',refill:{c20lamp:'lamp'},name:'蟾蜍山',start:'alley',amb
    if(G.sel){fearSoft(4);provoke('soft');return say(`${ITEMS[G.sel]}——石頭上的疣，一顆一顆地鼓了起來。`)}
    if(G.r===0)say('牠還在吐霧。蟾蜍貪錢。');else if(G.r===1)say('燈要點在頭上。');else say('霧散了。牠在聽。')},
   callTitle:'對牠說',callDesc:'石頭底下，兩隻黃色的大眼睛慢慢睜開。<br>牠咬著錢串，頭頂點著燈，看著山腳那一片剛亮起來的眷村。<br>你要對牠說——',
-  opts:['天晴了，回去當山吧','妖怪，退散','國姓爺的砲來了','錢都給你了，回去當山吧'],right:'天晴了，回去當山吧',
-  wrong:{'妖怪，退散':'牠鼓起喉嚨，「咯——」地一聲，霧又從嘴角漏了出來。','國姓爺的砲來了':'牠眨了眨眼睛，好像在笑。<br>國姓爺從來沒有來過這裡。','錢都給你了，回去當山吧':'牠把錢串吞了下去，張開嘴，看著你。<br>牠還想要更多。'}},
+  opts:['天晴了，回去當山吧','妖怪，退散','國姓爺的砲來了，回去當山吧','錢都給你了，回去當山吧'],right:'天晴了，回去當山吧',
+  wrong:{'妖怪，退散':'牠鼓起喉嚨，「咯——」地一聲，霧又從嘴角漏了出來。','國姓爺的砲來了，回去當山吧':'牠眨了眨眼睛，好像在笑。<br>國姓爺從來沒有來過這裡。','錢都給你了，回去當山吧':'牠把錢串吞了下去，張開嘴，看著你。<br>牠還想要更多。'}},
  win:{voice:'蟾蜍山',lines:['「天晴了，回去當山吧。」','那兩隻黃色的眼睛，看了你很久，然後慢慢閉上。','石頭上的疣一顆一顆地涼下去，變回了石頭。','山腳的霧散了。煥民新村的路燈，一盞一盞亮回來。','遠遠的南邊，仙跡岩的山頭上，好像有人點了一下頭。'],
   after:'雅琳說，書店的門自己開了。巷口的阿伯手背上的疣，第二天早上就消了。<br>她後來在里民活動室找到一張照片：民國五十年，一群年輕的氣象兵站在山頂那塊大石頭前面，每個人手上都提著一盞燈。<br>照片背面寫著：「每年起霧那天，上山點燈。」<br>村子空了十幾年，沒有人上山點燈了。',
   boss:[{f:'b',t:'村子的燈，都亮了。'},{f:'b',t:'牠被收服的時候，答應過要當一座山。'}]},
@@ -4540,8 +4563,8 @@ CASEDEF.c23={id:'c23',name:'虎姑婆',start:'room',ambience:'night',clock:'02:'
    if(G.sel){fearSoft(4);provoke('soft');return say(`${ITEMS[G.sel]}——樹下的她咯咯笑了起來，爪子在樹皮上刮出一道一道白痕。`)}
    if(G.r===0)say('那鍋熱油還在樹下。');else if(G.r===1)say('她在樹下繞圈。得讓她仰起頭。');else say('她仰著臉，看著你。在等你下去。')},
   callTitle:'對她說',callDesc:'她仰著臉，嘴角一直咧到耳邊，聲音又甜又啞：「下來啦，乖，姑婆揹你。」<br>熱油就在你手邊。你要對她說——',
-  opts:['姑婆，嘴張開——龍眼丟給妳吃','好，姑婆，妳等我——我這就下去給妳揹','妳根本不是我姑婆！','救命啊——'],right:'姑婆，嘴張開——龍眼丟給妳吃',
-  wrong:{'好，姑婆，妳等我——我這就下去給妳揹':'你一隻腳才往下探，她就整個撲上樹幹，爪子離你的腳跟只有一個手掌——<br>你死命縮回來。<br>所長說過：她叫你下樹，不要下來。','妳根本不是我姑婆！':'她不笑了。<br>「那又怎樣？」她說，開始往上爬。','救命啊——':'聲音一出口，就被山谷吞掉了。<br>樹下的她笑得更開心：「這裡沒有人啦。」'}},
+  opts:['姑婆，嘴張開——龍眼丟給妳吃','好，姑婆，我這就下去給妳揹','妳根本不是我姑婆！','救命啊——'],right:'姑婆，嘴張開——龍眼丟給妳吃',
+  wrong:{'好，姑婆，我這就下去給妳揹':'你一隻腳才往下探，她就整個撲上樹幹，爪子離你的腳跟只有一個手掌——<br>你死命縮回來。<br>所長說過：她叫你下樹，不要下來。','妳根本不是我姑婆！':'她不笑了。<br>「那又怎樣？」她說，開始往上爬。','救命啊——':'聲音一出口，就被山谷吞掉了。<br>樹下的她笑得更開心：「這裡沒有人啦。」'}},
  win:{voice:'虎姑婆',lines:['「姑婆，嘴張開——龍眼丟給妳吃。」','她仰起頭，把嘴張得大大的，大到不像一個人的嘴。','你把整鍋熱油倒了下去。','一聲虎嘯震得龍眼樹整棵在抖，葉子嘩啦啦往下掉。','黑影在地上翻滾，撞開竹籬笆，往山上的黑暗裡逃去，一路上還聽得到牠的哀嚎。','東邊的山稜線，慢慢亮起來了。'],
   after:'天亮以後，雅婷在穀倉裡找到志豪。他裹著一張草蓆睡在穀堆上，身上沒有一點傷，只是怎麼叫都叫到太陽出來才醒。<br>他說他只記得，有個老太太牽著他的手，說要帶他去山頂看姑婆的家。<br>那天下午，姊弟倆把阿嬤的老照片重新裱好，擺回梳妝桌上；房門下緣的爪痕，他們決定不補。<br>雅婷說，留著，下次有人半夜敲門，她就知道該怎麼回答。',
   boss:[{f:'b',t:'門，從來就不該從裡面打開。'},{f:'b',t:'她會再來的。可是這家人，已經知道答案了。'}]},
@@ -5113,8 +5136,8 @@ CASEDEF.c28={id:'c28',name:'海棘獸',start:'harbor',ambience:'night',clock:'20
    if(G.sel){fearSoft(4);provoke('soft');return say(`${ITEMS[G.sel]}——海面上的刺沉下去一點，又浮起來。`)}
    if(G.r===0)say('船頭的集魚燈還亮著。');else if(G.r===1)say('整片海全黑。牠在找光。');else say('水燈漂在海上。牠跟著那一點光。')},
   callTitle:'送行',callDesc:'水燈在海上漂，那排刺跟在後面。<br>許船長握著竹篙，可以把水燈推往一個方向。<br>他問你：「欲推去佗位？」',
-  opts:['推回港口那邊','推去淺礁那邊，那裡浪比較小','推往黑水溝，深海那邊','推到金順發旁邊'],right:'推往黑水溝，深海那邊',
-  wrong:{'推回港口那邊':'許船長的竹篙停在半空：「港口？你欲予伊綴入去村內？」','推去淺礁那邊，那裡浪比較小':'「淺礁？伊彼號身軀擱淺落去，規个北海攏毋免掠魚矣。」','推到金順發旁邊':'那排刺一下子貼到金順發旁邊，整艘船被頂得斜了起來。<br>許船長大喊：「毋通！」'}},
+  opts:['推回港口那邊','推去淺礁那邊，那裡浪比較小','推往黑水溝，深海那邊','推到金順發旁邊，讓伊做伴'],right:'推往黑水溝，深海那邊',
+  wrong:{'推回港口那邊':'許船長的竹篙停在半空：「港口？你欲予伊綴入去村內？」','推去淺礁那邊，那裡浪比較小':'「淺礁？伊彼號身軀擱淺落去，規个北海攏毋免掠魚矣。」','推到金順發旁邊，讓伊做伴':'那排刺一下子貼到金順發旁邊，整艘船被頂得斜了起來。<br>許船長大喊：「毋通！」'}},
  win:{voice:'海棘獸',lines:['許船長用竹篙輕輕一推，水燈往西南邊的黑暗漂過去。','那排刺跟在後面，一根一根，慢慢沉下去。','海面上隆起一道很長很長的水痕——兩百呎長。','水燈的光越來越小，最後在黑水溝那一帶，熄了。','海，又是平的了。'],
   after:'金順發的魚艙裡，許文德跟他兒子縮在冰塊中間，凍得嘴唇發紫，可是都還活著。<br>許文德說，那天半暝他們開著集魚燈，那排刺就一直繞著船，越繞越近。他想起阿公講的話，把燈全關了，躲進魚艙，一躲就是一天一夜。<br>回港的路上，許船長沒有開集魚燈。<br>他說，這一季，北海的火船，晚一點出去。',
   boss:[{f:'b',t:'一百多年前，英國船長只畫下了牠的背。'},{f:'b',t:'沒有人看過牠的臉。也許，牠也不想讓人看。'}]},
@@ -5353,8 +5376,8 @@ CASEDEF.c30={id:'c30',name:'冥錢買粽女鬼',start:'cart',ambience:'night',cl
    if(G.sel){fearSoft(4);provoke('soft');return say(`${ITEMS[G.sel]}——她沒有回頭。`)}
    if(G.r===0)say('橋頭空空的。');else if(G.r===1)say('她在等人。有一樣東西，一百多年前就該送到她手上。');else say('她在等一句話。')},
   callTitle:'告訴她',callDesc:'電報在她腳邊打開了。<br>她慢慢轉過頭，第一次正面看著你。<br>她在等你說——',
-  opts:['莫閣等矣，伊早就無愛你矣。','阿土無辜負你——伊等一下就到矣，你閣等一下。','阿土無辜負你——伊毋是無轉來，是轉袂來矣。','錢還你，粽免錢。'],right:'阿土無辜負你——伊毋是無轉來，是轉袂來矣。',
-  wrong:{'莫閣等矣，伊早就無愛你矣。':'她的臉一下子白得透明。<br>那是林投姐的故事。<br>她的翁，沒有辜負她。','阿土無辜負你——伊等一下就到矣，你閣等一下。':'她又轉回去，面朝橋的那一頭。<br>她已經等了一百多年了。','錢還你，粽免錢。':'她看都沒看你。<br>她從來就不是為了錢。'}},
+  opts:['莫閣等矣，伊早就無愛你矣，你嘛家己好好仔過。','阿土無辜負你——伊等一下就到矣，你閣等一下。','阿土無辜負你——伊毋是無轉來，是轉袂來矣。','錢還你，粽免錢——你明仔暗，莫閣來石橋仔頭買粽矣。'],right:'阿土無辜負你——伊毋是無轉來，是轉袂來矣。',
+  wrong:{'莫閣等矣，伊早就無愛你矣，你嘛家己好好仔過。':'她的臉一下子白得透明。<br>那是林投姐的故事。<br>她的翁，沒有辜負她。','阿土無辜負你——伊等一下就到矣，你閣等一下。':'她又轉回去，面朝橋的那一頭。<br>她已經等了一百多年了。','錢還你，粽免錢——你明仔暗，莫閣來石橋仔頭買粽矣。':'她看都沒看你。<br>她從來就不是為了錢。'}},
  win:{voice:'冥錢買粽女鬼',lines:['「阿土無辜負你——伊毋是無轉來，是轉袂來矣。」','她低頭看著那張電報，看了很久。','然後她蹲下來，把橋頭那四粒粽子抱進懷裡，像抱著四個人。','池水輕輕地響了一聲。','橋頭只剩下四片粽葉，兩兩疊好。'],
   after:'阿德說，那天晚上以後，她就沒有再來了。<br>阿祖鐵盒裡那張「金壹圓」變成的冥紙，阿德拿去龍山寺燒了。<br>長屋拆掉的前一天，他去把門楣上那把乾艾草拔下來，夾進阿祖的簿仔裡。<br>每年五月節，他收擔以後，都會在石橋仔頭擺四粒粽子。',
   boss:[{f:'b',t:'她不是來討債的。她只是在等一個說好要回家的人。'},{f:'b',t:'她不是林投姐。她的翁，沒有辜負她。'}]},
@@ -5595,8 +5618,8 @@ CASEDEF.c32={id:'c32',name:'風獅爺',start:'alley',ambience:'night',clock:'00:
    if(G.sel){fearSoft(3);return say(`${ITEMS[G.sel]}——風獅爺不需要這個。`)}
    if(G.r===0)say('風獅爺的方向是歪的。點香看煙，轉祂。');else if(G.r===1)say('祂身上還少了一樣東西。');else say('祂在等你交代一句話。')},
   callTitle:'對風獅爺說',callDesc:'紅披風在風裡揚起來，胸前的鈴輕輕地響。<br>巷子那頭，那個沙做的影子停在轉角，不動了。<br>你要對風獅爺說——',
-  opts:['風煞，你緊走！','風啊，毋通閣吹矣。','風獅爺，轉來沙尾囉——北風若來，就交予你顧。','風獅爺，你看你欲顧佗一庄，就顧佗一庄——北風若來，攏交予你。'],right:'風獅爺，轉來沙尾囉——北風若來，就交予你顧。',
-  wrong:{'風煞，你緊走！':'轉角的沙影一下子轉過來，朝你走了兩步。<br>你不該跟它講話。','風啊，毋通閣吹矣。':'風反而更大了。<br>金門的風一年吹九個月，誰也擋不住。風獅爺擋的不是風。','風獅爺，你看你欲顧佗一庄，就顧佗一庄——北風若來，攏交予你。':'鈴響了一聲，很悶。<br>祂是沙尾的風獅爺。'}},
+  opts:['風煞，你緊走！','風啊，毋通閣吹矣——沙尾的人，今暝攏欲好好仔睏。','風獅爺，轉來沙尾囉——北風若來，就交予你顧。','風獅爺，你看你欲顧佗一庄，就顧佗一庄——北風若來，攏交予你。'],right:'風獅爺，轉來沙尾囉——北風若來，就交予你顧。',
+  wrong:{'風煞，你緊走！':'轉角的沙影一下子轉過來，朝你走了兩步。<br>你不該跟它講話。','風啊，毋通閣吹矣——沙尾的人，今暝攏欲好好仔睏。':'風反而更大了。<br>金門的風一年吹九個月，誰也擋不住。風獅爺擋的不是風。','風獅爺，你看你欲顧佗一庄，就顧佗一庄——北風若來，攏交予你。':'鈴響了一聲，很悶。<br>祂是沙尾的風獅爺。'}},
  win:{voice:'風煞',lines:['「風獅爺，轉來沙尾囉——北風若來，就交予你顧。」','胸前的鈴「叮——」地響了很長一聲。','轉角那個沙做的影子，從頭頂開始散掉，像一座沙堆被風吹平。','沙落在地上，就只是沙了。','風還在吹。可是巷子裡，聽不到腳步聲了。'],
   after:'吳詠晴的報導，標題是〈沙尾的風獅爺回家了〉。<br>她說，縣府後來把拓路的設計改了，路在村口繞了一個小彎，讓風獅爺留在原地。<br>金水伯說，那件紅披風，明年端午再換新的。<br>村裡的古井，再也沒有淘出沙。',
   boss:[{f:'b',t:'風煞不是誰變的。它只是跟著風，從沒有人顧的地方進來。'},{f:'b',t:'風獅爺守的不是風，是一個村子的門口。'}]},
@@ -6060,8 +6083,8 @@ CASEDEF.c36={id:'c36',name:'九彎十八拐',start:'cab',ambience:'wind',clock:'
    if(G.sel){fearSoft(3);return say(`${ITEMS[G.sel]}——現在用不到這個。`)}
    say(G.r===1?'這段路的規矩：撒冥紙。':'她站在老茶樹下，回頭看你。')},
   callTitle:'阿婆回頭看你',callDesc:'阿婆站在老茶樹下，把倒在地上的竹桌扶起來。<br>她回頭，好像還在等你說一句話。',
-  opts:['阿婆，我叫——','阿婆，茶亭佇遮，莫閣佇路邊問人矣，緊去投胎。','阿婆，到位矣。茶亭佇遮，你慢慢仔擺——路，我會家己認。','阿婆，到位矣。茶亭佇遮，你慢慢仔擺——明仔載我閣載你一擺。'],right:'阿婆，到位矣。茶亭佇遮，你慢慢仔擺——路，我會家己認。',
-  wrong:{'阿婆，我叫——':'你差一點說出口。<br>她的眼睛亮了一下。文彬一把摀住你的嘴。','阿婆，茶亭佇遮，莫閣佇路邊問人矣，緊去投胎。':'她的笑容不見了。<br>你在趕她。她只是在等人說一聲「到了」。','阿婆，到位矣。茶亭佇遮，你慢慢仔擺——明仔載我閣載你一擺。':'她又打開了車門。<br>你答應了，就得一直載下去。'}},
+  opts:['阿婆，我叫——','阿婆，到位矣。茶亭佇遮，莫閣佇路邊攔車問人矣，緊去投胎。','阿婆，到位矣。茶亭佇遮，你慢慢仔擺——路，我會家己認。','阿婆，到位矣。茶亭佇遮，你慢慢仔擺——明仔載我閣載你一擺。'],right:'阿婆，到位矣。茶亭佇遮，你慢慢仔擺——路，我會家己認。',
+  wrong:{'阿婆，我叫——':'你差一點說出口。<br>她的眼睛亮了一下。文彬一把摀住你的嘴。','阿婆，到位矣。茶亭佇遮，莫閣佇路邊攔車問人矣，緊去投胎。':'她的笑容不見了。<br>你在趕她。她只是在等人說一聲「到了」。','阿婆，到位矣。茶亭佇遮，你慢慢仔擺——明仔載我閣載你一擺。':'她又打開了車門。<br>你答應了，就得一直載下去。'}},
  win:{voice:'阿婆',lines:['「阿婆，到位矣。茶亭佇遮，你慢慢仔擺——路，我會家己認。」','阿婆點點頭，在竹桌後面坐下來。','她提起一只看不見的茶壺，倒了一杯，推到桌邊。','霧散了。第三彎的老茶樹下，什麼都沒有。','只有竹桌上，一小包包種茶，和一杯還在冒煙的茶。'],
   after:'文彬之後還是走北宜。<br>每次經過第三彎，他會在土地公廟前停一下，放一小包茶葉。<br>他說，半夜再也沒有人在那裡招手了。<br>有一次，他好像聽見霧裡有人說：「少年仔，慢慢仔駛。」',
   boss:[{f:'b',t:'她問的三個問題，生前是怕人迷路；死後，卻會把人留下來。'},{f:'b',t:'不說真名、不給地址，但也不冷落她——這是對路上的人，也是對自己的分寸。'}]},
@@ -6361,8 +6384,8 @@ CASEDEF.c39={id:'c39',name:'沒寫完的信',start:'office',ambience:'wind',cloc
    if(G.sel){fearSoft(3);return say(`${ITEMS[G.sel]}——現在用不到這個。`)}
    say(G.r===0?'他不知道自己是誰了。把名字還給他。':G.r===1?'他的信，還沒寫完。':'他在等一句話。')},
   callTitle:'對他說',callDesc:'信寫完了。他把信摺好，遞給由美，又看著你。<br>他好像在問：我可以走了嗎？',
-  opts:['健一，信寫完了。你是為了國家，光榮的——你妹妹一直以你為榮，你安心吧。','戰爭結束很久了，你們輸了。','健一，信寫完了，會寄到鹿兒島。你妹妹一直在等——你可以回家了。','健一，信寫完了，會寄到你的部隊——回去部隊報到吧。'],right:'健一，信寫完了，會寄到鹿兒島。你妹妹一直在等——你可以回家了。',
-  wrong:{'健一，信寫完了。你是為了國家，光榮的——你妹妹一直以你為榮，你安心吧。':'他搖頭，眼眶紅了。<br>他信上寫的是「我很害怕」。','戰爭結束很久了，你們輸了。':'他愣了很久。<br>這句話是真的，可是不是他要聽的。','健一，信寫完了，會寄到你的部隊——回去部隊報到吧。':'他又舉起手，對著海敬禮。<br>他會一直站在這裡。'}},
+  opts:['健一，信寫完了。你是為了國家，光榮的——你安心吧。','戰爭結束很久了，你們輸了。','健一，信寫完了，會寄到鹿兒島。你妹妹一直在等——你可以回家了。','健一，信寫完了，會寄到你的部隊——回去部隊報到吧。'],right:'健一，信寫完了，會寄到鹿兒島。你妹妹一直在等——你可以回家了。',
+  wrong:{'健一，信寫完了。你是為了國家，光榮的——你安心吧。':'他搖頭，眼眶紅了。<br>他信上寫的是「我很害怕」。','戰爭結束很久了，你們輸了。':'他愣了很久。<br>這句話是真的，可是不是他要聽的。','健一，信寫完了，會寄到你的部隊——回去部隊報到吧。':'他又舉起手，對著海敬禮。<br>他會一直站在這裡。'}},
  win:{voice:'佐藤健一',lines:['「健一，信寫完了，會寄到鹿兒島。你妹妹一直在等——你可以回家了。」','他放下敬禮的手，對由美深深一鞠躬。','由美也鞠躬，鞠得好久好久。','再抬頭的時候，欄杆邊只剩松針，被風吹得一直轉。','海上，花蓮港的燈，一盞一盞亮著。'],
   after:'由美把信帶回鹿兒島，念給九十五歲的祖母聽。<br>祖母聽完，只說了一句：「哥哥的字，還是那麼醜。」然後笑著哭了。<br>那封信，現在和那一撮頭髮放在一起。',
   boss:[{f:'b',t:'他不是英雄，也不是怪物。他只是一個很怕的年輕人，想跟媽媽說一句話。'},{f:'b',t:'有些信寄不出去，不是因為沒寫，是因為沒有人把它找出來。'}]},
@@ -6630,8 +6653,8 @@ CASEDEF.c41={id:'c41',name:'不要說出名字',start:'top',ambience:'wind',cloc
    if(G.sel){fearSoft(3);return say(`${ITEMS[G.sel]}——現在用不到這個。`)}
    say(G.r===0?'他的名字還在牆上。':G.r===1?'他聽不到本名。要用別的叫他。':'坑道深處，她在等你回答。')},
   callTitle:'回答她',callDesc:'建良站起來了，扶著你的肩膀。<br>你們身後的坑道深處，那個女聲又問了一次，跟第一句一模一樣：<br><span class="tw">「……你們是來玩的？」</span>',
-  get opts(){return['我們是來玩的，玩夠了，要走了。',`我叫${PN()}，我們是來找人的。`,'我們不是來玩的。這裡不是妳的地方——放他走！','我們不是來玩的。我們來帶他回家——打擾了。']},right:'我們不是來玩的。我們來帶他回家——打擾了。',
-  get wrong(){return{[`我叫${PN()}，我們是來找人的。`]:`「……${PN()}。」她輕輕唸了一次，像把什麼東西收進口袋。<br>建良扶著你的手，忽然變得很冷。`,'我們是來玩的，玩夠了，要走了。':'「……還沒玩夠呢。」<br>坑道兩邊的牆，同時傳來指甲刮水泥的聲音。','我們不是來玩的。這裡不是妳的地方——放他走！':'那個聲音笑了。<br>「……這裡，是誰的地方？」<br>建良的手，又抬起來摸向牆壁。'}}},
+  get opts(){return['我們是來玩的，玩夠了，現在要帶他走了，打擾了。',`我叫${PN()}，我們是來找人的。`,'我們不是來玩的。這裡不是妳的地方——放他走！','我們不是來玩的。我們來帶他回家——打擾了。']},right:'我們不是來玩的。我們來帶他回家——打擾了。',
+  get wrong(){return{[`我叫${PN()}，我們是來找人的。`]:`「……${PN()}。」她輕輕唸了一次，像把什麼東西收進口袋。<br>建良扶著你的手，忽然變得很冷。`,'我們是來玩的，玩夠了，現在要帶他走了，打擾了。':'「……還沒玩夠呢。」<br>坑道兩邊的牆，同時傳來指甲刮水泥的聲音。','我們不是來玩的。這裡不是妳的地方——放他走！':'那個聲音笑了。<br>「……這裡，是誰的地方？」<br>建良的手，又抬起來摸向牆壁。'}}},
  win:{voice:'坑道深處',lines:['「我們不是來玩的。我們來帶他回家——打擾了。」','坑道深處安靜了很久。','然後，那個聲音說：「……那你們，走吧。」','你拉了繩子三下。上面傳來婉如的聲音：「收到！」','繩子繃緊。往上爬的時候，你一次都沒有回頭。'],
   after:'洞口外，天快亮了。建良坐在相思樹下，喝了半瓶水，第一句話是：「我剛剛在下面……有測到 △08 嗎？」<br>他不記得自己回答過什麼。<br>婉如在普查報告的「口述傳說」那一欄，多寫了一行：坑道作業，頻道上一律使用呼號。',
   boss:[{f:'b',t:'有些東西，你一報上名字，就跟你有了關係。'},{f:'b',t:'在那種地方，最好的禮貌是：不說名字、不久留、走之前打聲招呼。'}]},
@@ -7006,8 +7029,8 @@ CASEDEF.c44={id:'c44',name:'工課做完矣',start:'hall',ambience:'night',clock
    if(G.r===1)return demo44(()=>ritStep(2,'你把竹掃帚倒過來，立在門後。<br>在水盆裡洗手。<br>然後坐下來，端起靜宜放在桌上的一碗飯。<br>大廳另一頭，有一個很瘦的影子，照著你的樣子：倒掃帚、洗手——坐下來。',AU.bell));
    say(G.r===0?'她還被那張契綁著。':G.r===1?'點牌位：做給她看，一天的工做完了。':'她坐下來了。她在等一句話。')},
   callTitle:'對她說',callDesc:'大廳的燈亮了一點。<br>八仙桌的另一頭，一個綁著髮髻的女孩坐著，手放在膝蓋上，不知道該不該動。',
-  opts:['金魅，工課做了真好——以後嘛拜託你，共阮規間厝內掃予清氣。','金綢，工課攏做完矣。今仔日起，毋免閣做矣——好好仔歇睏。','金魅，這不是你的家，請你離開。','金綢，工課攏做完矣——頭家娘講，你會使去歇睏矣。'],right:'金綢，工課攏做完矣。今仔日起，毋免閣做矣——好好仔歇睏。',
-  wrong:{'金魅，工課做了真好——以後嘛拜託你，共阮規間厝內掃予清氣。':'她馬上站起來，去拿掃帚。<br>——你剛剛撕掉的那張契，你又親手寫了一張。','金魅，這不是你的家，請你離開。':'她低著頭，往門口走。<br>可是她沒有地方可以去。她只會做工。','金綢，工課攏做完矣——頭家娘講，你會使去歇睏矣。':'聽到「頭家娘」，她整個人縮了一下。<br>她一輩子最怕的，就是這三個字。'}},
+  opts:['金魅，工課做了真好——以後嘛拜託你，共阮掃予清氣。','金綢，工課攏做完矣。今仔日起，毋免閣做矣——好好仔歇睏。','金魅，這不是你的家，請你離開。','金綢，工課攏做完矣——頭家娘講，你會使去歇睏矣。'],right:'金綢，工課攏做完矣。今仔日起，毋免閣做矣——好好仔歇睏。',
+  wrong:{'金魅，工課做了真好——以後嘛拜託你，共阮掃予清氣。':'她馬上站起來，去拿掃帚。<br>——你剛剛撕掉的那張契，你又親手寫了一張。','金魅，這不是你的家，請你離開。':'她低著頭，往門口走。<br>可是她沒有地方可以去。她只會做工。','金綢，工課攏做完矣——頭家娘講，你會使去歇睏矣。':'聽到「頭家娘」，她整個人縮了一下。<br>她一輩子最怕的，就是這三個字。'}},
  win:{voice:'大廳',lines:['「金綢，工課攏做完矣。今仔日起，毋免閣做矣——好好仔歇睏。」','她看著你，很久。','然後，她把手從膝蓋上拿起來，第一次，端起了桌上的碗。','雞叫了。八仙桌那一頭，只剩一個空碗，筷子擺得很正。','灶腳傳來阿翔的聲音：「欸？我怎麼睡在床底下？」'],
   after:'靜宜把牌位留在大廳的牆裡，旁邊多做了一塊小小的木牌：「金綢　工課做完　好好歇睏」。<br>那片翻面的地磚，她決定不翻回來了。旅宿開幕以後，每個客人都會問那一片地磚為什麼是反的。<br>阿翔說他只記得有一個小女生一直跟他說：「這片抹予清氣。」',
   boss:[{f:'b',t:'養金魅被老人家當成最缺德的事。因為那是把一個人的苦，變成自己的方便。'},{f:'b',t:'她什麼都學得會。只是從來沒有人教過她：休息。'}]},
@@ -7223,8 +7246,8 @@ CASEDEF.c46={id:'c46',name:'下課鐘',start:'front',ambience:'room',clock:'23:'
    if(G.sel){fearSoft(3);return say(`${ITEMS[G.sel]}——現在用不到這個。`)}
    say(G.r===0?'他不知道這是哪一班。':G.r===1?'黑板上還是紅字。':'他在等下課。')},
   callTitle:'對講台說',callDesc:'講桌上，手搖鐘的膠帶自己鬆開了。<br>講台前站著一個戴粗框眼鏡的人影，手上的紅粉筆，只剩一小截。',
-  opts:['方老師，你已經過世了，不要再來了。','方老師，時間到了——作業我們都交了，請把名字擦掉。','方老師，時間到了——下課。這班的學生，攏畢業矣。','老師好！'],right:'方老師，時間到了——下課。這班的學生，攏畢業矣。',
-  wrong:{'方老師，你已經過世了，不要再來了。':'講台上的人影沒有動。<br>他知道。他只是還沒下課。','方老師，時間到了——作業我們都交了，請把名字擦掉。':'「交了？」<br>他翻開點名簿，那一頁還是紅圈。<br>當年那五個學生，從來沒有交。','老師好！':'「坐好。」<br>他好像很高興，又拿起了粉筆。<br>——這樣他永遠不會下課。'}},
+  opts:['方老師，你已經過世二十幾年了，這班的學生，不要再等你了。','方老師，時間到了——作業我們都交了，請把名字擦掉。','方老師，時間到了——下課。這班的學生，攏畢業矣。','老師好！'],right:'方老師，時間到了——下課。這班的學生，攏畢業矣。',
+  wrong:{'方老師，你已經過世二十幾年了，這班的學生，不要再等你了。':'講台上的人影沒有動。<br>他知道。他只是還沒下課。','方老師，時間到了——作業我們都交了，請把名字擦掉。':'「交了？」<br>他翻開點名簿，那一頁還是紅圈。<br>當年那五個學生，從來沒有交。','老師好！':'「坐好。」<br>他好像很高興，又拿起了粉筆。<br>——這樣他永遠不會下課。'}},
  win:{voice:'三號教室',lines:['「方老師，時間到了——下課。這班的學生，攏畢業矣。」','講桌上的手搖鐘，自己響了。噹——噹——噹——','人影把那一小截紅粉筆，輕輕放回粉筆槽。','他對著空空的教室，點了一下頭。','日光燈一排一排熄了。黑板上的白字，在黑暗裡亮了一下。'],
   after:'隔天早上，被寫到名字的四個學生都退燒了。<br>黃老闆娘把方老師的桌子清乾淨，把那個手搖鐘擺在三號教室的講桌上。<br>現在每天最後一堂課，怡萱都會搖一次鐘，大聲說：「下課！」',
   boss:[{f:'b',t:'紅筆寫名字不祥，是因為紅字是寫給走了的人的。'},{f:'b',t:'他不是在詛咒誰。他只是一個沒有聽到下課鐘的老師。'}]},
@@ -7331,8 +7354,8 @@ CASEDEF.c47={id:'c47',name:'多出來的那一位',start:'post',ambience:'night'
    if(G.sel){fearSoft(3);return say(`${ITEMS[G.sel]}——現在用不到這個。`)}
    say(G.r===0?'他還沒下哨。':G.r===1?'他的退伍令，還沒發給他。':'他在等一句話。')},
   callTitle:'對哨亭說',callDesc:'哨亭旁邊，站著一個穿舊式軍服、戴舊鋼盔的年輕人，立正，手裡拿著那張退伍令。<br>他沒有回頭。他在等命令。',
-  opts:['陳志強，你已經死了，不要再來了。','陳志強學長，交接完畢——換我上哨，你去寢室休息。','陳志強，交接完畢——你的兵當完了。退伍，回家。','稍息！'],right:'陳志強，交接完畢——你的兵當完了。退伍，回家。',
-  wrong:{'陳志強，你已經死了，不要再來了。':'他沒有動。<br>他不知道自己怎麼了。他只知道，還沒有人來交接。','陳志強學長，交接完畢——換我上哨，你去寢室休息。':'「好。」<br>他把鋼盔摘下來，遞給你。<br>——你接了他的哨，現在換你下不了哨了。','稍息！':'他稍息了。<br>然後又立正。他還在等。'}},
+  opts:['陳志強，你已經死了五十幾年了，不要再來這裡站哨了。','陳志強學長，交接完畢——換我上哨，你去寢室休息。','陳志強，交接完畢——你的兵當完了。退伍，回家。','陳志強！全體注意——稍息！今晚的哨，到此解散，回寢室！'],right:'陳志強，交接完畢——你的兵當完了。退伍，回家。',
+  wrong:{'陳志強，你已經死了五十幾年了，不要再來這裡站哨了。':'他沒有動。<br>他不知道自己怎麼了。他只知道，還沒有人來交接。','陳志強學長，交接完畢——換我上哨，你去寢室休息。':'「好。」<br>他把鋼盔摘下來，遞給你。<br>——你接了他的哨，現在換你下不了哨了。','陳志強！全體注意——稍息！今晚的哨，到此解散，回寢室！':'他稍息了。<br>然後又立正。他還在等。'}},
  win:{voice:'大門哨亭',lines:['「陳志強，交接完畢——你的兵當完了。退伍，回家。」','他立正，敬了一個很標準的禮。','然後他轉身，往大門外的山路走。','探照燈照過去，山路上只有一排腳印，這次是往外走的。','中山室裡，張士官長站了起來，對著窗外，也敬了一個禮。'],
   after:'那天晚點名，答「有」的是二十四聲。<br>哨所的登記簿上，兩點到四點那一格，只有冠霖的名字。<br>營區裁撤那一天，張士官長把那張照片和退伍證書一起裱起來，帶走了。',
   boss:[{f:'b',t:'營區裡的鬼話，很多都是同一句：還沒下哨、還沒退伍。'},{f:'b',t:'他要的不是誰來趕他走。他要的是一個命令：可以回家了。'}]},
@@ -7452,8 +7475,8 @@ CASEDEF.c48={id:'c48',name:'最後一單',start:'counter',ambience:'hum',clock:'
    if(G.r===1)return sing48(()=>{take('c48slip');ritStep(2,'歌唱完了。<br>最後一句「多謝，慢走」，包廂裡多了一個男聲，唱得很小聲，很準。<br>螢幕上跳出：「本曲結束」。',AU.bell)});
    say(G.r===0?'用點單或點歌本點點歌機：點他的那首歌。':G.r===1?'點點歌機：大家一起把這首歌唱完。':'按服務鈴，替他結單。')},
   callTitle:'按鈴說',callDesc:'你按下服務鈴。<br>廁所門開了，那個穿舊制服的服務生走出來，手上拿著一張點單，等你。<br>「請問，要什麼？」',
-  opts:['單攏結矣，請你共阮的學弟還來！','阿忠，你可以消失了。','單攏結矣，你會使下班矣。多謝你。','單先免結，阮閣點一首——你陪阮唱煞。'],right:'單攏結矣，你會使下班矣。多謝你。',
-  wrong:{'單攏結矣，請你共阮的學弟還來！':'他微微彎腰：「好的，還沒結。」<br>他又走回廁所。單沒有結，他走不了，學弟也回不來。','阿忠，你可以消失了。':'聽到名字，他的臉一下子變得好白。<br>螢幕上的字全部變成：「阿忠阿忠阿忠阿忠」。','單先免結，阮閣點一首——你陪阮唱煞。':'「好的。」<br>他很高興地拿起點單——這樣他永遠下不了班。'}},
+  opts:['單攏結矣，請你共阮的學弟還來，阮欲轉去矣！','阿忠，你可以消失了。','單攏結矣，你會使下班矣。多謝你。','單先免結，阮閣點一首——你陪阮唱煞。'],right:'單攏結矣，你會使下班矣。多謝你。',
+  wrong:{'單攏結矣，請你共阮的學弟還來，阮欲轉去矣！':'他微微彎腰：「好的，還沒結。」<br>他又走回廁所。單沒有結，他走不了，學弟也回不來。','阿忠，你可以消失了。':'聽到名字，他的臉一下子變得好白。<br>螢幕上的字全部變成：「阿忠阿忠阿忠阿忠」。','單先免結，阮閣點一首——你陪阮唱煞。':'「好的。」<br>他很高興地拿起點單——這樣他永遠下不了班。'}},
  win:{voice:'412 包廂',lines:['「單攏結矣，你會使下班矣。多謝你。」','他低頭看著手上的點單，在「已結」那一格，打了一個勾。','然後他直起腰，第一次沒有彎著，對你們點點頭：「多謝光臨。」','他走進廁所，門關上了。','門再打開的時候，學弟站在裡面，一臉茫然：「……我剛剛是不是在裡面睡著了？」'],
   after:'林經理把那件被刮掉名牌的舊制服洗乾淨，掛回員工休息室，名牌上重新寫了「阿忠」。<br>老廚師說，那首《夜班》，他後來每次收工都會點一次。<br>412 包廂的點歌機上，31207 這個歌號，按鍵比其他的亮。',
   boss:[{f:'b',t:'不要隨便叫他的名字，也不要隨便回答「要你」——在那種地方，話會被當成點單。'},{f:'b',t:'他沒有要害誰。他只是還在等最後一單結帳。'}]},
@@ -7651,8 +7674,8 @@ CASEDEF.c50={id:'c50',name:'漁寮的酒伴',start:'shed',ambience:'night',clock
    if(G.r===1)return spare50(()=>ritStep(2,'三擺。<br>阿水放過了高中生、阿嬤，還有阿土伯。<br>他把阿土伯推回岸上的時候，整個人在水裡發抖：<br>「我……我閣愛等幾年？」',AU.bell));
    say(G.r===0?'先陪他喝一杯。':G.r===1?'點板凳：陪他等明天中午。':'他在等一句話。')},
   callTitle:'對阿水說',callDesc:'漁寮的燈泡忽然變得很亮。<br>溪的上游，有一排燈籠沿著水面漂過來，燈籠上寫著字，你看不清楚。<br>阿水站起來，全身還在滴水，不知道該往哪裡去。',
-  opts:['阿水，你放過三擺人，天公攏有看著——趕緊走，莫閣轉來。','阿水，你放過三擺人，天公攏有看著。你毋免閣揣替身矣。','阿水，你放過三擺人，真辛苦——我替你揣一个替身。','阿水，你已經死了。'],right:'阿水，你放過三擺人，天公攏有看著。你毋免閣揣替身矣。',
-  wrong:{'阿水，你放過三擺人，天公攏有看著——趕緊走，莫閣轉來。':'阿水看著你，好像被趕的狗。<br>他沒有地方可以去。','阿水，你放過三擺人，真辛苦——我替你揣一个替身。':'阿水的臉一下子變得好白：「毋通……」<br>他放了三擺人，不是為了讓你替他抓。','阿水，你已經死了。':'「我知。」<br>他很平靜。<br>他早就知道了。他要的不是這句話。'}},
+  opts:['阿水，你放過三擺人，天公有看著——緊走，莫閣轉來。','阿水，你放過三擺人，天公攏有看著。你毋免閣揣替身矣。','阿水，你放過三擺人，真辛苦——我替你揣一个替身。','阿水，你已經死了。'],right:'阿水，你放過三擺人，天公攏有看著。你毋免閣揣替身矣。',
+  wrong:{'阿水，你放過三擺人，天公有看著——緊走，莫閣轉來。':'阿水看著你，好像被趕的狗。<br>他沒有地方可以去。','阿水，你放過三擺人，真辛苦——我替你揣一个替身。':'阿水的臉一下子變得好白：「毋通……」<br>他放了三擺人，不是為了讓你替他抓。','阿水，你已經死了。':'「我知。」<br>他很平靜。<br>他早就知道了。他要的不是這句話。'}},
  win:{voice:'溪邊',lines:['「阿水，你放過三擺人，天公攏有看著。你毋免閣揣替身矣。」','上游的燈籠漂到漁寮前面，停住了。','燈籠中間，有人捧著一套官服，對阿水彎腰。','阿水愣了很久，然後把濕透的衣服整理好，接過官服，對阿土伯拱了拱手：「阿土兄，酒，下擺閣飲。」','燈籠往下游漂走了。水面上，一滴水都沒有濺起來。'],
   after:'後來，橋頭那間小廟的香爐旁邊，多了一尊很小的城隍爺，穿著官服，頭髮還是有一點濕。<br>阿土伯每天晚上還是帶兩個杯子去溪邊。他說，城隍爺很忙，可是有時候，還是會來陪他飲一杯。<br>那座便橋，再也沒有人落水。',
   boss:[{f:'b',t:'抓交替是規矩。放過別人，是選擇。'},{f:'b',t:'五十個案子。很多鬼都只是在等一個人，替他把話說完。這一個，是自己選了做好人。'}]},
