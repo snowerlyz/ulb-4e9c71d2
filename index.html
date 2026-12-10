@@ -1200,6 +1200,10 @@ body:has(#ov.on) #focusTag{opacity:0!important}
 .msg .t,.scrn.s-chat .msg .t,.notif small,.scrn.s-chat .msg .nm,.app .bdg,.bdg{font-size:14px!important}
 @media (max-height:520px){.t-wrap{padding-bottom:70px}.t-wrap .logo img{max-height:36vh;width:auto;max-width:80vw}.t-sub{margin:8px 0 12px;line-height:1.6}}
 .turnb{flex-wrap:nowrap}.turnb .tal{flex:1 1 0;min-width:0;max-width:240px;white-space:nowrap}
+/* 手機狀態列電池：數字放得下（各平台字寬不同，電池框隨內容撐開，不再擠出框外） */
+.sb .bb{width:auto!important;min-width:25px;padding:0 3px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.sb .bb em{position:relative!important;inset:auto!important;line-height:12px;white-space:nowrap;font-variant-numeric:tabular-nums;font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;font-size:9.5px!important}
+.sb .bat{align-items:center}.sb .bn{align-self:center}
 
 </style>
 </head>
