@@ -1222,6 +1222,15 @@ body.p2 #inv{padding-left:calc(var(--abw,0px) + 20px + env(safe-area-inset-left)
 #lampm.low .fl{opacity:.35}
 @keyframes lampfl{to{filter:drop-shadow(0 0 9px #ffc066) brightness(1.15)}}
 body.yin #stage::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;box-shadow:inset 0 0 120px 40px rgba(20,40,30,.55)}
+/* 2026-12-15 底部遮罩改成全寬柔和漸層（原本掛在 #inv，右側留邊、上緣有硬邊） */
+#inv{background:none!important}
+#screen-case::after{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(clamp(96px,18vh,160px) + env(safe-area-inset-bottom));pointer-events:none;z-index:19;background:linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(0,0,0,.06) 15%,rgba(0,0,0,.2) 32%,rgba(0,0,0,.42) 52%,rgba(0,0,0,.64) 72%,rgba(0,0,0,.8) 90%,rgba(0,0,0,.86) 100%)}
+/* 右下手機：螢幕微亮＋邊框受光，暗場景裡也看得到 */
+#phoneBtn{width:40px!important;height:78px!important;right:calc(18px + env(safe-area-inset-right))!important}
+#phoneBtn img{filter:brightness(1.7) drop-shadow(0 0 1px rgba(240,222,195,.85)) drop-shadow(0 0 9px rgba(255,220,170,.4)) drop-shadow(0 5px 10px #000)!important}
+#phoneBtn::before{content:'';position:absolute;left:7%;right:7%;top:12%;bottom:13%;border-radius:6%;pointer-events:none;z-index:1;background:radial-gradient(ellipse 90% 70% at 50% 38%,rgba(200,218,236,.5),rgba(130,150,170,.24) 55%,rgba(70,80,90,.1) 100%);mix-blend-mode:screen;animation:phglow 4.5s ease-in-out infinite}
+@keyframes phglow{0%,100%{opacity:.85}50%{opacity:1}}
+#phoneBtn i{z-index:2}
 
 </style>
 </head>
