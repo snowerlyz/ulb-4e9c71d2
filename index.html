@@ -1245,6 +1245,7 @@ body.yin #stage::after{content:'';position:absolute;inset:0;pointer-events:none;
     <div class="logo"><img src="assets/ui_logo.webp" alt="台灣都市傳說調查會所"></div>
     <div class="t-sub">每一則傳說裡，都有一個沒被找到的人。</div>
     <button class="tal" id="bStart">推門進入</button>
+    <button class="ghostbtn" id="bBak" style="margin-top:14px">存檔備份</button>
   </div>
   <div class="t-note">建議戴耳機、關燈遊玩　｜　本作為虛構創作，取材自台灣流傳的都市傳說；現實中的廢墟多為危樓或私人土地，請勿夜探。</div>
 </div>
@@ -1650,9 +1651,9 @@ async function sendReply(o,after){if(sending)return;sending=true;const r=$('#rep
  if(f){f.classList.remove('ph');f.textContent='';const step=Math.max(18,Math.min(60,900/o.length));for(const ch of o){f.textContent+=ch;await sleep(step)}
   if(sb){sb.innerHTML=IC.send;sb.classList.add('go')}await sleep(260)}
  chatPush({f:'me',t:o,time:tnow()});AU.tap&&AU.tap();sending=false;renderPhone();after&&after()}
-function renderReplies(){const r=$('#reps');if(!r)return;r.innerHTML='';const opts=pendingReplies?pendingReplies.opts:(G?['所長，我卡住了','現在怎麼辦？']:[]);
+function renderReplies(){const r=$('#reps');if(!r)return;r.innerHTML='';const opts=pendingReplies?pendingReplies.opts:(G?['所長，給我一點方向','直接告訴我下一步']:[]);
  r.classList.toggle('on',opts.length>0);
- opts.forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{if(pendingReplies){const pr=pendingReplies;pendingReplies=null;sendReply(o,()=>pr.res(o))}else sendReply(o,()=>bossSay([{f:'b',t:hintText()}]))};r.appendChild(b)})}
+ opts.forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{if(pendingReplies){const pr=pendingReplies;pendingReplies=null;sendReply(o,()=>pr.res(o))}else sendReply(o,()=>bossSay([{f:'b',t:o.startsWith('直接')?hintText():hint1Text()}]))};r.appendChild(b)})}
 const lastT=()=>{const V=chatView();const L=V[V.length-1];return L&&L.time};
 function tnow(){const pre=G?(CD.clock||'01:'):'00:';let base=lastT(),bump=1;if(!base||!base.startsWith(pre)){base=pre+(G?'07':'47');bump=0}
  let[h,m]=base.split(':').map(Number);m+=bump&&Math.random()<.55?1:0;if(m>59){m=59}return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')}
@@ -1675,13 +1676,13 @@ async function bossSay(seq,notify,force){
   if(phoneOpen&&phoneTab==='chat')renderPhone();else if(phoneOpen){notif(BOSS.name,m.t)}else{notify!==false&&notif(BOSS.name,m.t);$('#phoneBtn').classList.add('new')}
  }
  const full=tok===bossTok;playing=false;if(!phoneOpen)talkedThisOpen=false;if(seq===CHAT_SCRIPTS.intro){if(full){SAVE.introDone=1;SAVE.introCut=0}else SAVE.introCut=1;save()}if(seq===CHAT_SCRIPTS.introRecap&&full){SAVE.introDone=1;SAVE.introCut=0;save()}if(phoneOpen&&phoneTab==='chat')renderPhone();return full}
-let nT=0;function notif(t,b,onc){const n=$('#notif');n.innerHTML=`${avHtml('assets/av_ko.jpg')}<div class="tx"><b>${esc(t)}</b>${esc(b.slice(0,60))}</div><small style="color:#888;font-size:11px">現在</small>`;n.classList.add('on');AU.pop&&AU.pop();try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}n.onclick=()=>{n.classList.remove('on');onc?onc():openPhone('chat')};clearTimeout(nT);nT=setTimeout(()=>n.classList.remove('on'),4200)}
+let nT=0;function notif(t,b,onc,av){const n=$('#notif');n.innerHTML=`${avHtml(av===undefined?'assets/av_ko.jpg':av,(t||' ')[0])}<div class="tx"><b>${esc(t)}</b>${esc(b.slice(0,60))}</div><small style="color:#888;font-size:11px">現在</small>`;n.classList.add('on');AU.pop&&AU.pop();try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}n.onclick=()=>{n.classList.remove('on');onc?onc():openPhone('chat')};clearTimeout(nT);nT=setTimeout(()=>n.classList.remove('on'),4200)}
 /* 委託信：每個可玩案件一封 */
 const MAILS=()=>SAVE.met>=1?[...Object.values(CASEDEF).filter(d=>d.mail).map(d=>({...d.mail,cid:d.id})),...(typeof storyMails==='function'?storyMails():[])].sort((a,b)=>a.order-b.order):[];
 function openMail(id){const m=MAILS().find(x=>x.id===id)||fillersFor(MAILFOCUS).find(x=>x.id===id)||FILLERS.find(x=>x.id===id);if(!m)return;SAVE.mails[id]=1;save();const s=$('#scrn');
- s.innerHTML=sbar()+`<div class="ahdr"><button class="bk" id="mb">‹</button><b>郵件</b></div><div class="mview"><h3>${esc(m.subj)}</h3><div class="from">${avHtml(m.av,m.from[0])}<div><b>${esc(m.from)}</b><br>寄給：都市傳說調查會所　${m.time}</div></div><div class="body">${esc(m.body)}${typeof namePS==='function'?namePS(m):''}</div>${m.att?`<div class="att"><img src="${m.att}"><div>📎 ${esc(m.attName)}</div></div>`:''}<div class="act">${m.story||m.filler||!m.cid||SAVE.solved[m.cid]||G?'':'<button id="macc">回覆：接下委託</button>'}</div></div>`+tabs();
+ s.innerHTML=sbar()+`<div class="ahdr"><button class="bk" id="mb">‹</button><b>郵件</b></div><div class="mview"><h3>${esc(m.subj)}</h3><div class="from">${avHtml(m.av,m.from[0])}<div><b>${esc(m.from)}</b><br>寄給：都市傳說調查會所　${m.time}</div></div><div class="body">${esc(m.body)}${typeof namePS==='function'?namePS(m):''}</div>${m.att?`<div class="att"><img src="${m.att}"><div>📎 ${esc(m.attName)}</div></div>`:''}<div class="act">${m.story||m.filler||!m.cid||SAVE.solved[m.cid]||G?'':'<button id="macc">回覆：接下委託</button>'}${typeof flip6Btn==='function'&&!G?flip6Btn(m):''}</div></div>`+tabs();
  $('#mb').onclick=()=>{phoneTab='mail';renderPhone()};s.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{phoneTab=b.dataset.tab;renderPhone()});
- const a=$('#macc');if(a)a.onclick=()=>acceptFlow(m.cid)}
+ const a=$('#macc');if(a)a.onclick=()=>acceptFlow(m.cid);const fl=$('#mflip');if(fl)fl.onclick=()=>flip6(m)}
 
 /* ======================= HOTSPOT OVERRIDES (edit mode) ======================= */
 const HSO=store.get('tulib_hs2',{});
@@ -1958,6 +1959,23 @@ function toHub(quiet){clearInterval(lampT);G=null;CHATC=null;CD=null;document.bo
  else if(SAVE.introCut){setTimeout(()=>{if(!G&&SAVE.introCut&&!playing)bossSay(CHAT_SCRIPTS.introRecap)},2200)}}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
 addEventListener('resize',()=>{if($('#screen-hub').classList.contains('on'))hubLayout();if($('#screen-case').classList.contains('on'))layout()});
+/* 存檔備份：匯出成一段文字（可下載、可複製），匯入前先檢查格式並請玩家確認；壞掉的檔案不會動到現有進度 */
+function bakKeys(){const o={};try{Object.keys(localStorage).filter(k=>/^tulib/.test(k)&&k!=='tulib_hs2').forEach(k=>o[k]=localStorage.getItem(k))}catch(e){}return o}
+function bakSummary(sv){const n=Object.keys(sv.solved||{}).length;return `已收錄 ${n} 案${sv.ch?`，主線第 ${sv.ch} 章`:''}${sv.pname?`，調查員：${esc(sv.pname)}`:''}`}
+function bakExport(){const txt='TULIB1:'+btoa(unescape(encodeURIComponent(JSON.stringify({game:'tulib',v:1,t:Date.now(),keys:bakKeys()}))));
+ const d=new Date(),fn=`調查會所存檔_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.txt`;
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}catch(e){}
+ openOv(`<div class="lockbox bak"><h2>存檔備份</h2><p>${bakSummary(SAVE)}<br>已下載「${fn}」。<br>如果下載不了，也可以把下面整段文字複製起來，存在記事本裡。</p><textarea id="bkt" readonly rows="5" style="width:100%;font:14px monospace;background:#0e0c0a;color:#cbb;border:1px solid #444;padding:6px">${txt}</textarea><div class="chopts"><button class="tal" id="bkc">複製文字</button></div><div class="hintline" id="lh"></div></div>`,p=>{
+  p.querySelector('#bkc').onclick=()=>{const t=p.querySelector('#bkt');t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}try{navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>p.querySelector('#lh').textContent='已複製。')}catch(e){}if(ok)p.querySelector('#lh').textContent='已複製。'}})}
+function bakParse(txt){txt=(txt||'').trim();if(!txt.startsWith('TULIB1:'))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(txt.slice(7)))));
+ if(!o||o.game!=='tulib'||!o.keys||typeof o.keys!=='object')throw 0;const sv=JSON.parse(o.keys.tulib_save2||'null');if(!sv||typeof sv.solved!=='object')throw 0;
+ Object.entries(o.keys).forEach(([k,v])=>{if(!/^tulib/.test(k)||typeof v!=='string')throw 0;JSON.parse(v)});return{o,sv}}
+function bakImport(){openOv(`<div class="lockbox bak"><h2>匯入存檔</h2><p>選擇之前下載的存檔檔案，或把存檔文字貼在下面。</p><input type="file" id="bkf" accept=".txt,text/plain" style="font-size:14px;margin:6px 0"><textarea id="bkt" rows="5" placeholder="TULIB1:……" style="width:100%;font:14px monospace;background:#0e0c0a;color:#cbb;border:1px solid #444;padding:6px"></textarea><div class="chopts"><button class="tal" id="bkg">讀取</button></div><div class="hintline" id="lh"></div></div>`,p=>{
+  const t=p.querySelector('#bkt'),lh=p.querySelector('#lh');
+  p.querySelector('#bkf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{t.value=r.result};r.readAsText(f)};
+  p.querySelector('#bkg').onclick=()=>{let res;try{res=bakParse(t.value)}catch(e){lh.textContent='這不是可以讀的存檔，或檔案已經損毀。目前的進度沒有任何改變。';return}
+   choiceBox({title:'覆蓋目前的進度？',desc:`存檔內容：${bakSummary(res.sv)}<br>目前進度：${bakSummary(SAVE)}<br><br>讀取後，目前的進度會被換掉。`,opts:[{t:'確定讀取',fn(){try{Object.keys(localStorage).filter(k=>/^tulib/.test(k)&&k!=='tulib_hs2').forEach(k=>localStorage.removeItem(k));Object.entries(res.o.keys).forEach(([k,v])=>localStorage.setItem(k,v))}catch(e){}location.reload()}},{t:'算了',dark:true,fn(){closeOv()}}]})}})}
+$('#bBak').onclick=()=>choiceBox({title:'存檔備份',desc:`進度存在這台裝置的瀏覽器裡。清除瀏覽器資料、換瀏覽器、換電腦，或搬動離線版的資料夾，進度都可能不見。<br>建議偶爾備份一次。<br><br>目前進度：${bakSummary(SAVE)}`,opts:[{t:'匯出存檔',fn(){bakExport()}},{t:'匯入存檔',fn(){bakImport()}},{t:'算了',dark:true,fn(){closeOv()}}]});
 $('#bStart').onclick=()=>{AU.init();try{AU.ctx&&AU.ctx.resume()}catch(e){}$('#fade').classList.add('on');setTimeout(()=>{toHub();$('#fade').classList.remove('on')},900)};
 
 function openBoard(){AU.paper&&AU.paper();const rr=rng(5);
@@ -1966,9 +1984,9 @@ function openBoard(){AU.paper&&AU.paper();const rr=rng(5);
 function open51(){AU.paper&&AU.paper();const n=Object.keys(SAVE.solved).length;if(n>=50&&storyCh()>=10&&!(SAVE.sp||{}).s10){closeOv();return startCase('s10',!!store.get(runKey('s10'),null))}paper(`<div class="date">CASE 51　委託人　柯秉燈</div>委託內容只有一句：<br><b>「請幫我找回我的名字。」</b><br><br>檔案背面，是一九九九年的字跡：「給下一個人。查完五十案再打開。」${n>=50?'':`<br><br><small>（已收錄 ${n}／50）</small>`}`)}
 function openDossier(c){AU.paper&&AU.paper();if(c.playable&&!SAVE.solved[c.id])LASTDOS=c.id;if(c.playable)setTimeout(()=>plCase(c.id),50);const run=c.playable?store.get(runKey(c.id),null):null;const d=CASEDEF[c.id];
  openOv(`<div class="dossier"><img class="clipi" src="assets/ui_clip.png" alt=""><div class="photo"><img class="tp" src="assets/ui_tape.png" alt=""><img class="p" src="assets/case_${c.no}.jpg" alt=""></div><h2>${c.title}</h2><div class="sub">CASE ${c.no}${c.sub?'　──'+c.sub:''}</div><dl><dt>地點</dt><dd>${c.place}</dd><dt>類型</dt><dd>${c.type}</dd><dt>危險度</dt><dd style="color:#9c1f16">${'●'.repeat(c.threat)}${'○'.repeat(5-c.threat)}</dd></dl><h3>坊間流傳</h3><p>${c.legend}</p>
- ${c.playable?`<h3>所長批註</h3><p class="hand">${SAVE.solved[c.id]?'結案了。想再走一次，就再打開委託信。——柯':d.memo||'委託信在信箱裡。看完再決定要不要接。——柯'}</p><div class="acts">${run?'<button class="tal" id="cont">繼續調查</button>':''}<button class="tal" id="mail">${SAVE.solved[c.id]?'重新調查':'打開委託信'}</button></div>`:`<h3>所長批註</h3><p class="hand">資料還在整理，先別碰。——柯</p>`}</div>`,p=>{
-  const m=p.querySelector('#mail');if(m)m.onclick=()=>{if(SAVE.solved[c.id]){store.del(runKey(c.id));chatReset(c.id,d.accept);return startCase(c.id,false)}closeOv();MAILFOCUS=c.id;openPhone('mail')};const k=p.querySelector('#cont');if(k)k.onclick=()=>startCase(c.id,true)})}
-async function acceptFlow(cid){if(G)return;CHATC=cid;chatReset(cid);talkedThisOpen=true;openPhone('chat');const done=await bossSay(CASEDEF[cid].accept,undefined,true);if(!done||G)return;closePhone();startCase(cid,false)}
+ ${c.playable?`<h3>所長批註</h3><p class="hand">${SAVE.solved[c.id]?'結案了。委託信隨時可以再讀；想再走一次，就重新調查。——柯':d.memo||'委託信在信箱裡。看完再決定要不要接。——柯'}</p><div class="acts">${run?'<button class="tal" id="cont">繼續調查</button>':''}${SAVE.solved[c.id]?'<button class="tal" id="rdm">讀原委託信</button>':''}<button class="tal${SAVE.solved[c.id]?' dark':''}" id="mail">${SAVE.solved[c.id]?'重新調查':'打開委託信'}</button></div>`:`<h3>所長批註</h3><p class="hand">資料還在整理，先別碰。——柯</p>`}</div>`,p=>{
+  const m=p.querySelector('#mail');if(m)m.onclick=()=>{if(SAVE.solved[c.id]){const go=()=>{store.del(runKey(c.id));chatReset(c.id,d.accept);startCase(c.id,false)};if(!run)return go();return choiceBox({title:'重新調查',desc:`「${c.title}」重玩到一半的進度會清掉，從頭開始。<br>（結案紀錄和筆記本不受影響。）`,opts:[{t:'確定，從頭開始',fn(){closeOv();go()}},{t:'算了',dark:true,fn(){closeOv()}}]})}closeOv();MAILFOCUS=c.id;openPhone('mail')};const k=p.querySelector('#cont');if(k)k.onclick=()=>startCase(c.id,true);const r=p.querySelector('#rdm');if(r)r.onclick=()=>{closeOv();MAILFOCUS=c.id;openPhone('mail');openMail(d.mail.id)}})}
+async function acceptFlow(cid){if(G)return;markFirst(cid);CHATC=cid;chatReset(cid);talkedThisOpen=true;openPhone('chat');const done=await bossSay(CASEDEF[cid].accept,undefined,true);if(!done||G)return;closePhone();startCase(cid,false)}
 function startCase(cid,cont){closeOv();closePhone();CD=CASEDEF[cid];SCENES=CD.scenes;plCase(cid,true);applyHSO(cid);G=cont?store.get(runKey(cid),newRun(cid)):newRun(cid);G.cid=cid;G.view=G.view||{};abilReset();if(!cont)persist();$('#fade').classList.add('on');AU.stopAmb();
  setTimeout(async()=>{show('screen-case');$('#caseName').textContent=CD.name;await renderScene();renderInv();fear(0);AU.ambience(CD.ambience||'night');$('#fade').classList.remove('on');
   if(!cont)showStory(CD.intro,1800,()=>{CD.onStart&&CD.onStart();$('#panhint').classList.add('on');setTimeout(()=>$('#panhint').classList.remove('on'),4500)})},900)}
@@ -1981,7 +1999,17 @@ $('#bExit').onclick=()=>{if(!G)return;if(performance.now()-(window.OVCLOSED||0)<
   {t:'回到標題畫面',fn(){closeOv();toHub(true);show('screen-title')}},
   {t:'重置整個遊戲',dark:true,fn(){choiceBox({title:'重置整個遊戲',desc:'所有案件進度、筆記本、所長的對話都會清除，回到第一次打開遊戲的樣子。<br>這個動作不能復原。',opts:[{t:'確定重置',fn(){try{Object.keys(localStorage).filter(k=>/^tulib/.test(k)&&k!=='tulib_hs2').forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}},{t:'算了',dark:true,fn(){closeOv()}}]})}}]})};
 $('#bNoteC').onclick=()=>openNotebook();
+/* 推理頁：一題一題回答「她是誰／要去哪裡／要什麼」。答對但還沒拿到證據＝「你憑什麼這樣說」；答錯只指出矛盾，不扣心神 */
+function deduceBox(cfg,k,got){k=k||0;got=got||[];if(k>=cfg.qs.length){AU.paper&&AU.paper();closeOv();
+  paper(`<div class="date">${cfg.title}</div>${got.map(g=>`<b>${g.q}</b>　${g.a}<br><small style="color:#6a4b30">我憑什麼知道：${g.ev}</small>`).join('<br><br>')}`);cfg.done&&cfg.done();return}
+ const q=cfg.qs[k];choiceBox({title:cfg.title,desc:`${k===0&&cfg.intro?cfg.intro+'<br><br>':''}<b>${q.q}</b>　<small>（${k+1}／${cfg.qs.length}）</small>`,opts:q.opts.map(o=>({t:o.t,fn(p){const lh=p.querySelector('#lh');
+  if(!o.ok){AU.paper&&AU.paper();lh.innerHTML=o.why;return}
+  if(o.need&&!o.need()){AU.paper&&AU.paper();lh.innerHTML='你憑什麼這樣說？<br>你還沒有親眼看到證據。';return}
+  AU.tap&&AU.tap();got.push({q:q.q,a:o.t,ev:o.ev});setTimeout(()=>deduceBox(cfg,k+1,got),300)}}))})}
 function hintText(){return G?CD.hint(F()):'先看看信箱裡的委託信。'}
+/* 第一級提示：只給方向。有寫 hint1 的案子用自己的；沒寫的給通用的方向，不給答案 */
+function hint1Text(){if(!G)return '先看看信箱裡的委託信。';const h=CD.hint1&&CD.hint1(F());if(h)return h;
+ return G.r>0?'儀式已經開始了。照你找到的東西想一想，下一步該拿出什麼。':'先別急。把撿到的東西拿出來再讀一次，說明裡常常藏著下一步。還有沒去過、沒點過的地方嗎？'}
 
 /* ======================= NOTEBOOK ======================= */
 function openNotebook(focus,fresh){AU.paper&&AU.paper();const rr=rng(9);const n=Object.keys(SAVE.solved).length;let cur=focus||Object.keys(SAVE.solved)[0]||null;
@@ -2173,10 +2201,10 @@ const STORY=[
   mail:{id:'s5',from:'（沒有寄件人）',time:'03:33',subj:'（無主旨）',body:'他早就不在了。\n\n你一直在跟誰說話？'},
   get rec(){return (SAVE.sp||{}).s05?'所長的訊息把我叫回了一九九九年九月二十日凌晨的會所。<br>抽屜裡的名片，名字一個字一個字在褪色，只剩第一個字：<b>柯</b>。<br>背包裡有一卷錄音帶「給下一個人」：那天凌晨，所長知道自己的名字已經被記上去了。他背起背包上山，沒有回來。<br><b>這幾個月每天晚上傳訊息給我的人，從一九九九年起，就已經不在了。</b><br>我跟他說，我會繼續查下去。':'檯燈熄了，所長要我去「那天晚上的會所」。<br>（點會所的檯燈，回到一九九九年九月二十日。）'}},
  {n:6,at:30,title:'阿鳳',gate:()=>!!SAVE.k2,
-  lines:['凌晨三點零三分。','窗邊那台從來沒有接線的傳真機，自己響了。','「嗶——」一張熱感紙慢慢吐出來，紙上的字是手寫的，很潦草：','「我打電話給你的那個時間，我寫信也在那個時間。」','「第二十六到三十案裡，有一封信是我寫的。找到它。——鳳」'],
+  lines:['凌晨三點零三分。','窗邊那台從來沒有接線的傳真機，自己響了。','「嗶——」一張熱感紙慢慢吐出來，紙上的字是手寫的，很潦草：','「我打電話給你的那個時間，我寫信也在那個時間。」','「編號二十六到三十的卷宗裡，有一封信是我寫的。找到它。——鳳」'],
   chat:[{f:'b',t:'傳真機響了？'},{f:'b',t:'那是阿鳳。'},{f:'b',t:'她以前寫東西，最後一定押上時間。她說，時間是會說謊的人最常忘記改的東西。'},{r:['她打電話來是三點零三分','我去翻那五封信']},{f:'b',t:'……去找。'}],
   mail:{id:'s6',from:'（沒有寄件人）',time:'03:33',subj:'（無主旨）',body:'她找了他二十七年。\n\n你猜，她找到的會是誰？'},
-  get rec(){return SAVE.k2?'凌晨三點零三分，沒有接線的傳真機吐出一張紙，是阿鳳的字：第二十六到三十案裡，有一封信是她寫的。<br>郭雅雯的那封委託信，寄件時間是<b>凌晨三點零三分</b>——阿鳳打電話來的時間。<br>我再看一次那封信，信紙最下面，浮出一行很淡的鉛筆字：「<b>秉</b>，燈不要關。——鳳」<br>她叫他「秉」。第二個字。':'沒有接線的傳真機吐出一張紙：第二十六到三十案裡，有一封信是阿鳳寫的。<br>（點窗邊的傳真紙。）'}},
+  get rec(){return SAVE.k2?'凌晨三點零三分，沒有接線的傳真機吐出一張紙，是阿鳳的字：編號二十六到三十的卷宗裡，有一封信是她寫的。<br>郭雅雯的那封委託信，寄件時間是<b>凌晨三點零三分</b>——阿鳳打電話來的時間。<br>我再看一次那封信，信紙最下面，浮出一行很淡的鉛筆字：「<b>秉</b>，燈不要關。——鳳」<br>她叫他「秉」。第二個字。':'沒有接線的傳真機吐出一張紙：編號二十六到三十的卷宗裡，有一封信是阿鳳寫的。<br>（到案件板打開這五本卷宗，讀原委託信。寄件時間會說話。）'}},
  {n:7,at:35,title:'無面',gate:()=>!!SAVE.k7,
   lines:['凌晨三點三十三分。','手機亮了。是所長。','「你在嗎？」','你回了一句「在」。','「你叫什麼名字？」','你看著那行字，手指停在螢幕上。','所長從來沒有問過你的名字。'],
   chat:[],
@@ -2186,7 +2214,7 @@ const STORY=[
   lines:['你打開筆記本，封面上的署名，變成了兩個黑色的方塊。','名冊最後一行，你簽的名字，也變成了「▒▒」。','你試著念出自己的名字。','嘴巴張開了，聲音出來了，可是你聽不見那兩個字。'],
   chat:[{f:'b',t:'它拿走你的名字了。'},{f:'b',t:'不要慌。名字被拿走，不是不見了，是別人都忘了。'},{f:'b',t:'去找你接的第一案。委託人寫信給你的時候，還記得你。'},{r:['第一案的委託信？','我現在就去找']},{f:'b',t:'找到以後，在名冊上重新簽一次。一個字都不能錯。'}],
   mail:{id:'s8',from:'（沒有寄件人）',time:'03:33',subj:'▒▒ 您好',body:'謝謝你的名字。\n\n很好吃。'},
-  get rec(){return SAVE.k3?'它拿走了我的名字：筆記本的署名、名冊上的簽名，全變成了「▒▒」。<br>我在第一案的委託信最下面，找到一行鉛筆小字，委託人寫著謝謝我——那裡還記得我的名字。<br>我在名冊上重新簽名，一個字都沒有錯。名字回來了。<br>名冊夾著的剪報背面，多了一行所長的字：「查完這一案，<b>燈</b>就可以關了。」——燈。第三個字。<br>柯、秉、燈。':'我的名字被拿走了。所長說，去找第一案的委託信，再到名冊上重新簽名。'}},
+  get rec(){return SAVE.k3?'它拿走了我的名字：筆記本的署名、名冊上的簽名，全變成了「▒▒」。<br>我在第一案的委託信最下面，找到一行鉛筆小字，委託人寫著謝謝我——那裡還記得我的名字。<br>我在名冊上重新簽名，一個字都沒有錯。名字回來了。<br>名冊夾著的剪報背面，多了一行所長的字：「查完這一案，<b>燈</b>就可以關了。」——燈。第三個字。<br>柯、秉、燈。':'我的名字被拿走了。所長說，去找我接的第一案——到案件板打開那本卷宗，讀原委託信——再到名冊上重新簽名。'}},
  {n:9,at:45,title:'會所的傳說',
   lines:['你在網路上看到一篇文章。','標題是：「深夜收到委託信的調查會所」。','「凌晨三點，信箱會收到一封委託信。回信的人，會被叫去查一個傳說。查到第五十案的人，名字就會不見。」','底下有兩百多則留言。','你回到會所，案件板上多了一張檔案。沒有照片。委託人：柯秉燈。'],
   chat:[{f:'b',t:'你看到第五十一張檔案了。'},{f:'b',t:'那是我寫的。一九九九年，我寫給下一個人的。'},{r:['請幫我找回我的名字。','我會接這一案']},{f:'b',t:'先把五十案查完。'},{f:'b',t:'到時候，換我在那一頭等你。'}],
@@ -2208,13 +2236,17 @@ const LEDGER=()=>`<table class="ledger"><tr><th>姓名</th><th>到職</th><th>�
  <tr class="me"><td>${SAVE.nameLost?'<span class="blot">▒▒</span>':esc(SAVE.pname||'（空白）')}</td><td>民國115年</td><td>${Object.keys(SAVE.solved).length}</td><td></td></tr></table>
  <div class="clip"><b>民俗調查員入山失聯</b><br><small>民國八十八年九月二十日　地方版</small><br>一名柯姓男子（44）日前獨自前往中部山區調查地方傳說，至今未歸。家屬表示，柯男出門前在辦公室留了一張紙條：「查完這一案，燈就可以關了。」搜救單位表示，將持續搜尋。</div>`;
 const storyCh=()=>SAVE.ch||0;
-const storyMails=()=>STORY.filter(s=>storyCh()>=s.n).map(s=>({...s.mail,order:100+s.n,story:true,av:null}));
+const HOOK1={id:'h1',from:'房東 林伯',time:'00:58',subj:'剛才是你嗎',body:'樓梯的燈我換好了。\n\n剛才是你在門口嗎？我在樓下聽到有人一步一步上樓，上去看，又沒有人。\n\n柯先生最近都沒看到人。他交代的事，你照做就好。'};
+const storyMails=()=>[...(SAVE.hook1?[{...HOOK1,order:100,story:true,av:null}]:[]),...STORY.filter(s=>storyCh()>=s.n).map(s=>({...s.mail,order:100+s.n,story:true,av:null}))];
+/* 第一次結案後的小異常：不說破，只讓玩家起疑（第一章在結案 5 件時才正式揭幕） */
+function hook1(){AU.steps&&AU.steps(6);hubTip('樓梯間傳來腳步聲，一步一步上來，停在會所門口。<br>沒有人敲門。<br>過了很久，腳步聲才往樓下去。');
+ setTimeout(()=>{if(!phoneOpen)notif(HOOK1.from,HOOK1.body.split('\n')[0],()=>{openPhone('mail');openMail('h1')},null);$('#phoneBtn').classList.add('new')},7000)}
 const HUB_CH_MAX=9,HUB_END=true;
 function hubImgSrc(){if((SAVE.sp||{}).s10&&HUB_END)return 'assets/hub_office_end.jpg';let c=Math.min(storyCh(),HUB_CH_MAX);if(c===5&&!(SAVE.sp||{}).s05)c=4;return c?`assets/hub_office_ch${c}.jpg`:'assets/hub_office.jpg'}
 /* 名冊簽名：第二章 */
-function signLedger(done){openOv(`<div class="lockbox sign"><h2>調查員名冊</h2><p>名冊最後一行是空的。<br>你拿起桌上的鋼筆，在「姓名」那一格寫下——</p><input id="pn" maxlength="8" placeholder="你的名字" autocomplete="off"><div class="chopts"><button class="tal" id="pok">簽名</button></div><div class="hintline" id="lh"></div></div>`,p=>{const i=p.querySelector('#pn');i.focus();
-  p.querySelector('#pok').onclick=()=>{const v=i.value.trim();if(!v){p.querySelector('#lh').textContent='名冊上不能是空白。';return}SAVE.pname=v.slice(0,8);save();AU.paper&&AU.paper();closeOv();done&&done()}})}
-function openLedger(){openOv(`<div class="lockbox ledgerbox"><h2>調查員名冊</h2>${LEDGER()}</div>`)}
+function signLedger(done){let fired=false;const fin=()=>{if(fired)return;fired=true;if(!SAVE.pname)setTimeout(()=>hubTip('名冊最後一行還空著。<br>想好了，再回來簽。'),400);done&&done()};openOv(`<div class="lockbox sign"><h2>調查員名冊</h2><p>名冊最後一行是空的。<br>你拿起桌上的鋼筆，在「姓名」那一格寫下——</p><input id="pn" maxlength="8" placeholder="你的名字" autocomplete="off"><div class="chopts"><button class="tal" id="pok">簽名</button></div><div class="hintline" id="lh"></div></div>`,p=>{const i=p.querySelector('#pn');i.focus();
+  p.querySelector('#pok').onclick=()=>{const v=i.value.trim();if(!v){p.querySelector('#lh').textContent='名冊上不能是空白。';return}SAVE.pname=v.slice(0,8);save();AU.paper&&AU.paper();closeOv()}});OVCLOSE.push(fin)}
+function openLedger(){if(storyCh()>=2&&!SAVE.pname&&!SAVE.nameLost)return signLedger();openOv(`<div class="lockbox ledgerbox"><h2>調查員名冊</h2>${LEDGER()}</div>`)}
 function openPhoto94(){paper('<div class="date">一九九四年六月一日</div><img src="assets/story_photo1994.jpg" alt="" style="width:100%;border-radius:2px;margin:6px 0 10px;filter:sepia(.2)"><br>照片背面，原子筆：「開張　柯、鳳」。<br><small style="color:#6a4b30">所長說：照片收好，不要放在燈照不到的地方。</small>')}
 function openBook4(){paper('<div class="date">紅布包</div>紅線一圈一圈纏得很緊，線上夾著一張黃符，符上寫著「陰陽司」三個字。<br>符的背面是一行毛筆字：<br><b>「柯先生寄放　民國八十八年九月十九日　林萬枝收」</b><br><br>隔著紅布，摸得出是一本很厚的線裝簿子。<br>你把手放上去——簿子裡面，好像有什麼東西，正在一頁一頁地翻。<br><small style="color:#6a4b30">所長說：紅線不要剪。</small>')}
 function openTel(){say('窗邊的老電話，電話線早就剪斷了。<br>你拿起話筒——沙沙聲裡，好像有人在很遠的地方說：「……不要讓他查第五十一案。」')}
@@ -2222,18 +2254,20 @@ function openTel(){say('窗邊的老電話，電話線早就剪斷了。<br>你�
 function hubFocus(id){const o=HUB_HS.find(x=>x.id===id);if(!o){hubLayout();return}const W=innerWidth,H=innerHeight,sc=Math.max(W/1600,H/900);HP=W/2-((W-1600*sc)/2+(o.f[0]+o.f[2]/2)*sc);hubLayout();hubTip(o.name+'……剛才還不在這裡。')}
 let storyBusy=false;
 function storyCheck(){if(storyBusy||G||playing||phoneOpen||$('#ov').classList.contains('on')||$('#story').classList.contains('on')||!$('#screen-hub').classList.contains('on'))return;
- const n=Object.keys(SAVE.solved).length,next=STORY.find(s=>s.n===storyCh()+1);if(!next||n<next.at)return;
+ const n=Object.keys(SAVE.solved).length,next=STORY.find(s=>s.n===storyCh()+1);
+ if(n>=1&&!SAVE.hook1&&storyCh()===0){SAVE.hook1=1;save();hook1();return}
+ if(!next||n<next.at)return;
  const pv=STORY.find(s=>s.n===storyCh());if(pv&&((pv.special&&!(SAVE.sp||{})[pv.special])||(pv.gate&&!pv.gate())))return;
  storyBusy=true;AU.whisper&&AU.whisper();
  showStory([`第${'一二三四五六七八九十'[next.n-1]}章　${next.title}`,...next.lines],2600,()=>{SAVE.ch=next.n;save();if(next.special){storyBusy=false;setTimeout(()=>startCase(next.special,false),400);return}if(next.n===7){storyBusy=false;setTimeout(judge7,900);return}if(next.n===8){SAVE.nameLost=1;save()}fill($('#hubImg'),hubImgSrc(),ART.hub());hubFocus(['photo94','ledger','tel','book4','card5','fax','mirror','ledger','board','board'][next.n-1]);
-  const go=()=>{storyBusy=false;setTimeout(()=>bossSay(next.chat),1500);setTimeout(()=>{if(!phoneOpen){notif(next.mail.from,next.mail.body.split('\n')[0],()=>{openPhone('mail');openMail(next.mail.id)})}$('#phoneBtn').classList.add('new')},next.chat.length*2600+6000)};
+  const go=()=>{storyBusy=false;setTimeout(()=>bossSay(next.chat),1500);setTimeout(()=>{if(!phoneOpen){notif(next.mail.from,next.mail.body.split('\n')[0],()=>{openPhone('mail');openMail(next.mail.id)},null)}$('#phoneBtn').classList.add('new')},next.chat.length*2600+6000)};
   if(next.n===2&&!SAVE.pname)setTimeout(()=>signLedger(go),600);else go()})}
 setInterval(storyCheck,2000);
 
 /* 信箱裡不重要的信：催繳、垃圾信、同事提醒。打開案件時，委託信在最上面，下面夾著幾封這種信。 */
 const FILLERS=[
  {id:'f1',from:'電費帳務中心',time:'昨天',subj:'【第二次催繳】都市傳說調查會所　十一月份電費',body:'貴用戶您好：\n\n您十一月份的電費尚未繳納，若於期限內仍未繳費，將依規定辦理停電。\n\n用電地址：大稻埕迪化街老街屋二樓\n本期用電：夜間用電量異常偏高，請留意。'},
- {id:'f2',from:'房東 林伯',time:'昨天',subj:'樓梯燈',body:'樓梯的燈我換過了，你們半夜進出不要再開著門。\n\n還有，所長這個月的房租還沒給，你幫我問一下。他電話一直打不通。'},
+ {id:'f2',from:'房東 林伯',time:'昨天',subj:'房租',body:'所長這個月的房租還沒給，你幫我問一下。他電話一直打不通。\n\n還有，你們半夜進出，不要再開著門。'},
  {id:'f3',from:'物流配送通知',time:'週一',subj:'【重要】您的包裹配送失敗，請於 24 小時內重新預約',body:'親愛的客戶：\n\n您的包裹因地址不完整無法投遞。\n請點擊以下連結補填資料並支付重新配送費用 NT$25。\n\n（寄件地址看起來很可疑。）'},
  {id:'f4',from:'會計 小周',time:'週一',subj:'計程車收據還沒交',body:'上個月出差的計程車收據還差三張，月底前要報帳。\n\n另外，所長說「辛亥隧道那趟不用報」，你知道為什麼嗎？'},
  {id:'f5',from:'民俗研究通訊',time:'上週',subj:'第 112 期：台灣的「叫魂」與「收驚」',body:'本期專題：從宜蘭到屏東，各地收驚儀式的異同。\n\n讀者投書：「我阿嬤說，晚上有人叫你的名字，不要應。」'},
@@ -2241,12 +2275,23 @@ const FILLERS=[
  {id:'f7',from:'隔壁印刷行 陳老闆',time:'上週',subj:'你們樓上半夜在搬東西嗎？',body:'昨天半夜三點多，樓上一直有人走來走去，還有電話在響。\n\n我上去敲門，沒有人應。早上看你們的燈還亮著。\n\n沒事就好。'},
  {id:'f8',from:'健身房會員中心',time:'兩週前',subj:'好久不見！回來運動享首月半價',body:'親愛的會員，您已 47 天沒有到館。\n\n冬季限定：深夜時段會員，首月半價。'},
  {id:'f9',from:'大學同學 阿凱',time:'兩週前',subj:'同學會你到底要不要來？',body:'大家都在問你最近在幹嘛。\n\n你說你在什麼「調查會所」上班，大家都以為你在開玩笑。'},
- {id:'f10',from:'系統管理員',time:'三週前',subj:'您的信箱容量即將額滿（98%）',body:'請刪除不需要的郵件，以免無法收到新的委託。\n\n（最舊的一封信，寄件日期是 1999/09/20。系統無法刪除。）'},
- {id:'f11',from:'廟方管理委員會',time:'上週',subj:'中元普度捐款收據',body:'調查會所 敬啟：\n\n今年中元普度的捐款收據已開立，隨信寄上。\n\n另外，廟公交代：貴會所長在民國八十八年寄放在本廟「陰陽司」神案底下的那本簿子，放得實在太久了，請找時間來取回。廟公說，那本簿子最近一直變重。'},
- {id:'f12',from:'電信客服中心',time:'兩週前',subj:'市內電話異常通話紀錄通知',body:'您好：\n\n您名下的市內電話 (02) 2553-▒▒▒▒，已於民國八十八年九月辦理停話。\n但系統本月仍偵測到 31 筆撥入紀錄，時間多在凌晨三點半前後。\n\n若非本人使用，請盡速與我們聯絡。'},
- {id:'f13',from:'中華郵政',time:'三週前',subj:'掛號郵件招領通知（逾期）',body:'收件人：鄭秀▒（字跡模糊）\n收件地址：大稻埕迪化街老街屋二樓\n交寄日期：1999/09/20\n\n本郵件已逾招領期限 9,935 天，將依規定退回寄件人。\n寄件人欄空白。'},
- {id:'f14',from:'勞保局',time:'上個月',subj:'投保資料異動通知',body:'貴單位以下人員的投保資料無法辨識，請協助更正：\n\n陳▒宇、黃▒玲、張▒華、劉▒君、蘇▒妤\n\n以上人員姓名欄均無法正常顯示，退保日期亦為空白。'}];
-function fillersFor(cid){let h=0;for(const c of String(cid||'hub'))h=(h*31+c.charCodeAt(0))%9973;const out=[],n=3+(h%2);for(let i=0;out.length<n&&i<40;i++){const f=FILLERS[(h+i*7)%FILLERS.length];if(!out.includes(f))out.push(f)}return out.map(f=>({...f,filler:true}))}
+ {id:'f10',ch:5,from:'系統管理員',time:'三週前',subj:'您的信箱容量即將額滿（98%）',body:'請刪除不需要的郵件，以免無法收到新的委託。\n\n（最舊的一封信，寄件日期是 1999/09/20。系統無法刪除。）'},
+ {id:'f11',ch:4,from:'廟方管理委員會',time:'上週',subj:'中元普度捐款收據',body:'調查會所 敬啟：\n\n今年中元普度的捐款收據已開立，隨信寄上。\n\n另外，廟公交代：貴會所長在民國八十八年寄放在本廟「陰陽司」神案底下的那本簿子，放得實在太久了，請找時間來取回。廟公說，那本簿子最近一直變重。'},
+ {id:'f12',ch:5,from:'電信客服中心',time:'兩週前',subj:'市內電話異常通話紀錄通知',body:'您好：\n\n您名下的市內電話 (02) 2553-▒▒▒▒，已於民國八十八年九月辦理停話。\n但系統本月仍偵測到 31 筆撥入紀錄，時間多在凌晨三點半前後。\n\n若非本人使用，請盡速與我們聯絡。'},
+ {id:'f13',ch:6,from:'中華郵政',time:'三週前',subj:'掛號郵件招領通知（逾期）',body:'收件人：鄭秀▒（字跡模糊）\n收件地址：大稻埕迪化街老街屋二樓\n交寄日期：1999/09/20\n\n本郵件已逾招領期限 9,935 天，將依規定退回寄件人。\n寄件人欄空白。'},
+ {id:'f14',ch:3,from:'勞保局',time:'上個月',subj:'投保資料異動通知',body:'貴單位以下人員的投保資料無法辨識，請協助更正：\n\n陳▒宇、黃▒玲、張▒華、劉▒君、蘇▒妤\n\n以上人員姓名欄均無法正常顯示，退保日期亦為空白。'},
+ {id:'f15',from:'外送平台',time:'昨天',subj:'您的訂單已送達',body:'您的訂單已送達：鹹粥一碗。\n送達時間：03:12\n\n外送員備註：門沒鎖，裡面有位先生說他幫你收。'},
+ {id:'f16',from:'媽媽',time:'週日',subj:'有沒有好好吃飯',body:'有沒有好好吃飯？\n\n你那個工作到底在做什麼，怎麼晚上都不睡覺。過年要回來喔。'},
+ {id:'f17',from:'二手書店 書蟲窩',time:'週一',subj:'預訂書籍到貨通知',body:'您預訂的《台灣民間信仰小百科》（1987 年初版）已到貨，保留七天。\n\n書裡夾著前一位主人的書籤，上面寫著「調查會所」，要幫您留著嗎？'},
+ {id:'f18',from:'節目企劃 小方',time:'上週',subj:'邀請上節目：深夜靈異檔案',body:'您好，我們是電視節目《深夜靈異檔案》的企劃。\n\n想邀請會所來分享辦過的案子，車馬費三千元。\n不方便露臉的話，我們可以打馬賽克。'},
+ {id:'f19',from:'城隍廟 服務處',time:'兩週前',subj:'光明燈續點通知',body:'貴會所名下光明燈一盞，已連續點燈二十多年。\n\n點燈人姓名欄是空白的，本年度是否續點，請來電告知。'},
+ {id:'f20',from:'超商取貨通知',time:'週一',subj:'您的包裹已到店',body:'您的包裹已送達大稻埕門市，請於七日內取件。\n\n取件人：都市傳說調查會所\n寄件人：（空白）'},
+ {id:'f21',ch:1,from:'光華照相館',time:'上週',subj:'結束營業，請取回寄放底片',body:'本店將於月底結束營業。\n\n民國八十三年六月寄放沖洗、未取件的底片一捲，署名「柯」。\n請於月底前取回，逾期將一併銷毀。'},
+ {id:'f22',ch:2,from:'林記文具行',time:'上週',subj:'名冊內頁到了',body:'你們訂的調查員名冊內頁（八格）到了。\n\n老闆說：你們那本名冊用了快三十年了。前面那幾個人的名字，還寫得清楚嗎？'}];
+/* 雜信依章節開放：一般雜信從頭就有；跟主線有關的，玩家走到那一章才會出現。每案固定種子洗牌，取 3～4 封；剛解鎖的那封排在最前面 */
+function fillersFor(cid){let h=0;for(const c of String(cid||'hub'))h=(h*31+c.charCodeAt(0))%9973;const ch=storyCh(),pool=FILLERS.filter(f=>(f.ch||0)<=ch);
+ let x=h+17;const rnd=()=>{x=(x*16807+11)%2147483647;return x/2147483647};const sh=pool.slice();for(let i=sh.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[sh[i],sh[j]]=[sh[j],sh[i]]}
+ const nw=sh.filter(f=>f.ch&&f.ch===ch).slice(0,1),out=[...nw,...sh.filter(f=>!nw.includes(f))].slice(0,3+(h%2));return out.map(f=>({...f,filler:true}))}
 let MAILFOCUS=null,LASTDOS=null;
 /* 收件匣只放「目前這個案子」的委託信：從案件板點進某個案子、再打開手機，才看得到那一案的委託；其他案子的委託不出現 */
 function mailCid(){return MAILFOCUS||(G&&G.cid&&document.querySelector('#screen-case.on')?G.cid:null)||(!G?LASTDOS:null)}
@@ -2255,13 +2300,15 @@ function inboxList(){const all=MAILS(),cid=mailCid();const f=cid&&all.find(m=>m.
 
 /* ===== 主線第六～九章的玩法 ===== */
 const myName=()=>SAVE.nameLost?'▒▒':(SAVE.pname||'');
-/* 第六章：傳真紙——第二十六到三十案裡，哪一封是阿鳳寫的（寄件時間 03:03＝她打電話來的時間） */
-function fax6(){if(SAVE.k2)return paper('<div class="date">傳真紙</div>「我打電話給你的那個時間，我寫信也在那個時間。」<br>「第二十六到三十案裡，有一封信是我寫的。」——鳳<br><br>郭雅雯那封信，寄件時間是凌晨三點零三分。信紙最下面的鉛筆字：<b>秉</b>，燈不要關。');
- const L=['c26','c27','c28','c29','c30'].map(id=>({id,m:CASEDEF[id]&&CASEDEF[id].mail})).filter(x=>x.m);
- choiceBox({title:'傳真紙',desc:'「我打電話給你的那個時間，我寫信也在那個時間。」<br>「第二十六到三十案裡，有一封信是我寫的。找到它。——鳳」<br><small>（委託信可以從案件板打開該案，再看手機信箱。）</small>',opts:L.map(x=>({t:`${x.m.from}：${x.m.subj}`,fn(){closeOv();
-  if(x.id!=='c27'){AU.paper&&AU.paper();return hubTip('你把那封信又看了一次。寄件時間對不上。<br>阿鳳打電話來，是凌晨三點零三分。')}
-  SAVE.k2=1;save();AU.bell&&AU.bell();paper('<div class="date">郭雅雯的委託信　凌晨三點零三分</div>寄件時間：<b>03:03</b>。<br>你把信紙翻過來對著檯燈，背面慢慢浮出一行很淡的鉛筆字：<br><br>「<b>秉</b>，燈不要關。——鳳」<br><br>郭雅雯說過，那封信不是她寄的。她只是在王爺廟門口，接到了一通電話。');
-  setTimeout(()=>bossSay([{f:'b',t:'……她都叫我「秉」。'},{f:'b',t:'二十七年了，只有她這樣叫。'},{f:'b',t:'第二個字，找到了。'}]),5000)}}))})}
+/* 第六章：傳真紙只給線索；要到案件板打開編號 26～30 的卷宗讀原信，找到寄件時間 03:03 的那封，翻到背面 */
+const FAX6=['c26','c27','c28','c29','c30'];
+function fax6(){if(SAVE.k2)return paper('<div class="date">傳真紙</div>「我打電話給你的那個時間，我寫信也在那個時間。」<br>「編號二十六到三十的卷宗裡，有一封信是我寫的。」——鳳<br><br>郭雅雯那封信，寄件時間是凌晨三點零三分。信紙背面的鉛筆字：<b>秉</b>，燈不要關。');
+ paper('<div class="date">傳真紙　熱感紙</div>「我打電話給你的那個時間，我寫信也在那個時間。」<br>「編號二十六到三十的卷宗裡，有一封信是我寫的。找到它。——鳳」<br><br><small style="color:#6a4b30">（到案件板，打開這五本卷宗，讀原委託信。<br>找到那一封，把信紙翻過來，對著檯燈看。）</small>')}
+/* 信件畫面上的「翻過來對著檯燈」：只在第六章、編號 26～30 的原信出現 */
+function flip6Btn(m){return(!SAVE.k2&&storyCh()>=6&&m&&FAX6.includes(m.cid))?'<button class="tal small" id="mflip">把信紙翻過來，對著檯燈</button><div class="hintline" id="mflh"></div>':''}
+function flip6(m){if(m.cid!=='c27'){AU.paper&&AU.paper();const h=$('#mflh');if(h)h.innerHTML='背面是空白的。<br>你看了一眼寄件時間——不是她打電話來的那個時間。';return}
+ SAVE.k2=1;save();AU.bell&&AU.bell();closePhone();paper('<div class="date">郭雅雯的委託信　凌晨三點零三分</div>寄件時間：<b>03:03</b>。<br>你把信紙翻過來對著檯燈，背面慢慢浮出一行很淡的鉛筆字：<br><br>「<b>秉</b>，燈不要關。——鳳」<br><br>郭雅雯說過，那封信不是她寄的。她只是在王爺廟門口，接到了一通電話。');
+ setTimeout(()=>bossSay([{f:'b',t:'……她都叫我「秉」。'},{f:'b',t:'二十七年了，只有她這樣叫。'},{f:'b',t:'第二個字，找到了。'}]),5000)}
 /* 第七章：分辨真假所長。真的所長：不在 03:33 出現、不問你的名字、只叫你查眼前的案子、燈查完才關 */
 const J7=[{t:'03:33',m:'你叫什麼名字？我想把你寫進名冊裡。',real:0,why:'所長從來不問你的名字。'},
  {t:'01:12',m:'今天的委託信看了嗎？先把眼前那一案查完。',real:1},
@@ -2275,15 +2322,20 @@ async function judge7(k){k=k||0;if(SAVE.k7)return hubTip('鏡子上蓋著布。�
     jumpscare('assets/jumpscare_wumian.jpg').then(()=>{hubTip(`你回覆了它。<br>${q.why}<br>手機裡的訊息全部不見了，從頭再來。`);setTimeout(()=>judge7(0),3200)})}},
   {t:'不是所長，不要回',fn(){closeOv();if(!q.real){AU.paper&&AU.paper();return setTimeout(()=>judge7(k+1),400)}
     hubTip('那則訊息停在那裡很久，然後慢慢變灰了。<br>……那是真的所長。他只是叫你做該做的事。<br>從頭再來。');setTimeout(()=>judge7(0),3200)}}]})}
-/* 第八章：名冊重新簽名（必須和原本的名字一字不差） */
+/* 第八章：名冊重新簽名。要先在「接的第一案」原委託信上看到鉛筆字（別人還記得你），簽名才算數；有原名的玩家必須一字不差 */
 function resign8(){if(!SAVE.nameLost)return openLedger();
  openOv(`<div class="lockbox sign"><h2>調查員名冊</h2><p>最後一行，你的簽名變成了「▒▒」。<br>所長說：一個字都不能錯。</p><input id="pnm" maxlength="8" autocomplete="off" placeholder="重新簽上你的名字"><br><button class="tal" id="pok">簽名</button><div class="hintline" id="lh"></div></div>`,p=>{const i=p.querySelector('#pnm');setTimeout(()=>i.focus(),200);
-  p.querySelector('#pok').onclick=()=>{const v=i.value.trim();if(!v)return;if(v!==SAVE.pname){AU.paper&&AU.paper();p.querySelector('#lh').innerHTML='墨水一碰到紙就暈開了。<br>不是這個名字。去找第一案的委託信，信的最下面有你的名字。';return}
+  p.querySelector('#pok').onclick=()=>{const v=i.value.trim();if(!v)return;
+   if(!SAVE.psRead){AU.paper&&AU.paper();p.querySelector('#lh').innerHTML='墨水一碰到紙就暈開了。<br>名冊不認得你。它要先在別人的記憶裡看到你的名字——<br>去案件板，打開你接的第一案，讀那封原委託信。';return}
+   if(SAVE.pname&&v!==SAVE.pname){AU.paper&&AU.paper();p.querySelector('#lh').innerHTML='墨水一碰到紙就暈開了。<br>不是這個名字。第一案的委託信最下面，寫著你的名字。';return}
+   if(!SAVE.pname)SAVE.pname=v.slice(0,8);
    SAVE.nameLost=0;SAVE.k3=1;save();closeOv();AU.bell&&AU.bell();paper(`<div class="date">調查員名冊</div>你一筆一筆寫下：<b>${esc(SAVE.pname)}</b>。<br>墨水沒有暈開。<br>名冊最後一行，你的名字回來了。<br><br>夾在名冊裡的剪報滑了出來。背面有一行所長的字：<br>「查完這一案，<b>燈</b>就可以關了。」`);
    setTimeout(()=>bossSay([{f:'b',t:'名字回來了？'},{f:'b',t:'……燈。'},{f:'b',t:'我叫柯秉燈。'},{f:'b',t:'謝謝你，三個字都找回來了。剩下的，等第五十案。'}]),6000)}})}
-/* 第一案的委託信：名字被拿走時，信末出現鉛筆字 */
-function firstCase(){const e=Object.entries(SAVE.solved).sort((a,b)=>a[1]-b[1])[0];return e&&e[0]}
-function namePS(m){if(!SAVE.nameLost||!m||m.cid!==firstCase()||!SAVE.pname)return '';return `<p class="hand" style="margin-top:14px;color:#555">（信紙最下面，有一行鉛筆小字：謝謝你接下這一案，${esc(SAVE.pname)}。）</p>`}
+/* 「你接的第一案」：第一次正式接下一般委託時記下，之後重玩、撤退換案都不改。舊存檔載入時用最早結案的一案推定一次並固定 */
+function firstCase(){if(SAVE.first)return SAVE.first;const e=Object.entries(SAVE.solved).sort((a,b)=>a[1]-b[1])[0];return e&&e[0]}
+function markFirst(cid){if(!SAVE.first&&/^c\d+$/.test(cid)){SAVE.first=cid;save()}}
+function namePS(m){if(!SAVE.nameLost||!m||m.cid!==firstCase())return '';if(!SAVE.psRead){SAVE.psRead=1;save()}
+ return SAVE.pname?`<p class="hand" style="margin-top:14px;color:#555">（信紙最下面，有一行鉛筆小字：謝謝你接下這一案，${esc(SAVE.pname)}。）</p>`:`<p class="hand" style="margin-top:14px;color:#555">（信紙最下面，有一行鉛筆小字：謝謝你接下這一案。你在名冊上簽的名字，我一直記得。）</p>`}
 /* 名字碎片 */
 function nameBits(){return [(SAVE.sp||{}).s05?'柯':'□',SAVE.k2?'秉':'□',SAVE.k3?'燈':'□'].join('　')}
 
@@ -2341,15 +2393,15 @@ CASEDEF.c01={id:'c01',name:'民雄鬼屋',start:'courtyard',ambience:'night',jum
  voices:['一……','二……','三……','有人嗎……'],
  mail:{id:'m1',order:1,from:'林小姐（星澄娛樂經紀）',av:'assets/av_lin.jpg',time:'00:31',subj:'【急】夜探三人組失聯，懇請協助',
   body:'柯所長您好：\n\n我是直播團體「夜探三人組」的經紀人，冒昧來信。\n\n三天前（週五）晚上，他們三個人去嘉義民雄的劉家古樓做夜探直播。凌晨一點十三分，直播畫面突然全黑，之後就再也聯絡不上了。警方已經搜過古樓周邊，什麼都沒找到。\n\n附件是觀眾錄下來的最後畫面。觀眾說，聊天室有人看到二樓窗戶裡站著一個人。\n\n最後那段聲音……一直在數數。\n\n我知道這聽起來很荒唐，但我已經沒有別的辦法了。拜託您。\n\n星澄娛樂　林',att:'assets/phone_frame2.jpg',attName:'直播最後畫面.jpg'},
- accept:[{f:'b',t:'民雄劉家古樓。'},{f:'b',t:'那棟樓現在是危樓，裡面的地板會塌。進去之後，一切聽我的。'},{f:'b',t:'有幾件事，千萬不要做：'},{f:'b',t:'一、鎖和機關不要亂試。'},{f:'b',t:'二、井邊的事照順序來：先點香，再還她的東西，最後才喊名字。'},{f:'b',t:'三、線香燒完就撤，不要硬撐。'},{f:'b',t:'壞了任何一條……她會知道。到時候會發生什麼，我也保不了你。'},{r:['出發']}],
+ accept:[{f:'b',t:'民雄劉家古樓。'},{f:'b',t:'那棟樓現在是危樓，裡面的地板會塌。進去之後，一切聽我的。'},{f:'b',t:'有幾件事，千萬不要做：'},{f:'b',t:'一、鎖和機關不要亂試。'},{f:'b',t:'二、井邊的事，沒弄清楚她是誰、她要什麼、先做哪一步之前，不要動。'},{f:'b',t:'三、線香燒完就撤，不要硬撐。'},{f:'b',t:'壞了任何一條……她會知道。到時候會發生什麼，我也保不了你。'},{r:['出發']}],
  intro:['嘉義・民雄，凌晨一點。','你推開生鏽的鐵門，走進劉家古樓的前庭。','手電筒的光，只照得到眼前三步。'],
  items:{phone:'直播手機',doorkey:'銅鑰匙',crowbar:'鐵撬',diary1:'日記・殘頁一',diary2:'日記・殘頁二',diary3:'日記・殘頁三',contract:'賣身契殘片',hairpin:'半截銀簪',incense:'線香與火柴'},
  idesc:{diary1:'一頁從簿子上撕下來的日記，字跡被水泡過。',diary2:'又一頁日記，紙角發黃捲曲。',diary3:'被水泡皺的日記，墨跡暈開。',phone:'失聯直播主的手機，螢幕裂成蜘蛛網，還剩 3% 的電。相簿裡存著最後一場直播的畫面。',doorkey:'沉甸甸的老式銅鑰匙，上面還黏著石獅嘴裡的濕爛枯葉。',crowbar:'沾滿乾泥的鐵撬，尖端磨得發亮——有人用它撬過什麼，又放棄了。',contract:'邊緣被火燒焦的舊契約，蓋著暗紅色的印。',hairpin:'半截銀簪，簪頭是一朵小小的銀花。斷口很新，像被硬生生拗斷。另外半截……應該在井裡。',incense:'一束受潮的紅腳線香，和半盒老式火柴。'},
  diary:{
-  diary1:{d:'某年十月　夜',img:'assets/doc_diary1.webp',t:'少奶奶的病又重了。太太交代，藥一定要在<b>丑時三刻</b>熬好，早一刻、晚一刻都要挨打。<br>灶腳的水缸空了，我得去井邊打水。<br>大鐘走得很慢，敲幾下，我常常聽不清楚。'},
-  diary2:{d:'昭和己巳年',img:'assets/doc_diary2.webp',t:'<b>新厝落成那年</b>，阿爸用一張紙把我換成兩斗米。<br>在這裡，沒有人叫我的名字，大家都叫我「查某嫺仔」。<br>只有鏡子裡的我，還記得我是誰。'},
+  diary1:{d:'某年十月　夜',img:'assets/doc_diary1.webp',t:'少奶奶的病又重了。太太交代，藥一定要在丑時三刻熬好，早一刻、晚一刻都要挨打。<br>灶腳的水缸空了，我得去井邊打水。<br>大鐘走得很慢，敲幾下，我常常聽不清楚。'},
+  diary2:{d:'昭和己巳年',img:'assets/doc_diary2.webp',t:'新厝落成那年，阿爸用一張紙把我換成兩斗米。<br>在這裡，沒有人叫我的名字，大家都叫我「查某嫺仔」。<br>只有鏡子裡的我，還記得我是誰。'},
   contract:{d:'賣身契殘片',img:'assets/doc_contract.webp',t:'立賣身契字人 ▒▒，因家貧無以度日，<br>今將親生女 ▒▒，年十四，<br>賣與劉家為婢，任從使喚……<br>昭和己巳年　（印：劉記）<br><br><small style="color:#6a4b30">（寫名字的地方，正好被燒穿了一個洞）</small>'},
-  diary3:{d:'（字跡被水泡糊了）',img:'assets/doc_diary3.webp',t:'阿母說過，人若是走失了，要<b>先點香引路</b>，<b>再拿伊身上的物件</b>，<b>最後喊伊的名</b>，魂才找得到路轉來。<br>……那天晚上我掉下去，喊了很久很久。<br>沒有人來找我。'}},
+  diary3:{d:'（字跡被水泡糊了）',img:'assets/doc_diary3.webp',t:'阿母說過，人若是走失了，要先點香引路，再拿伊身上的物件，最後喊伊的名，魂才找得到路轉來。<br>……那天晚上我掉下去，喊了很久很久。<br>沒有人來找我。'}},
  inspect:{phone:openVPhone},
  scenes:{
  courtyard:{name:'前庭',patch:[{when:()=>F().contract,img:'assets/pt_x01fount.webp',x:0,y:455}],pano:'assets/pano_courtyard.jpg',img:'assets/scene_courtyard.jpg',alt:[{when:()=>F().wellOpen,pano:'assets/pano_courtyard_open.jpg'}],art:()=>ART.courtyard(),start:[.5,.52],shadow:[985,280,55,65],shadowF:[888,300,48,70],hs:[
@@ -2386,6 +2438,10 @@ CASEDEF.c01={id:'c01',name:'民雄鬼屋',start:'courtyard',ambience:'night',jum
   {id:'mouth',f:[400,60,870,760],name:'井口',direct:true,act(){ritualUse()}}
  ]}},
  enter(id){
+  /* 不扣分的異常：回頭時，東西變了 */
+  if(id==='courtyard'&&F().roomIn&&!F().u1){F().u1=1;setTimeout(()=>{AU.voice('一……二……三……',0.08);say('你走回前庭。<br>二樓最右邊那扇窗，剛才是關著的。')},700)}
+  if(id==='hall'&&F().clockOpen&&F().d2&&!F().u2){F().u2=1;setTimeout(()=>{AU.bell&&AU.bell();say('大鐘又敲了一下。<br>指針停回你撥過的那個時刻——你沒有再碰過它。')},700)}
+  if(id==='room'&&F().mirror&&!F().u3){F().u3=1;setTimeout(()=>say('竹椅轉了一個方向，椅面朝著門口。<br>像是有人一直坐在這裡，等人進來。'),700)}
   if(id==='hall'&&!F().hallIn){F().hallIn=1;setTimeout(()=>{AU.bell();say('你一踏進大廳，牆邊那座停了幾十年的大鐘，敲了一下。')},600)}
   if(id==='room'&&!F().roomIn){F().roomIn=1;setTimeout(()=>{say('房間小到只放得下一張床、一張竹椅和一口衣箱。<br>這裡是婢女睡的地方。');AU.voice('一……二……三……',0.1)},600)}
   if(id==='well'&&!F().wellIn){F().wellIn=1;setTimeout(()=>say('井很深。水面浮著一層油亮的黑——那不是水草，是頭髮。'),700)}},
@@ -2418,7 +2474,24 @@ CASEDEF.c01={id:'c01',name:'民雄鬼屋',start:'courtyard',ambience:'night',jum
 };
 }
 
-CASEDEF.c01.pin='千萬不要：亂試鎖和機關；在井邊亂了順序（點香→還物→喊名）；線香燒完還硬撐。壞了規矩，她會知道。';
+CASEDEF.c01.pin='千萬不要：亂試鎖和機關；在井邊亂了順序；線香燒完還硬撐。順序，寫在她留下的東西裡。壞了規矩，她會知道。';
+
+CASEDEF.c01.hint1=f=>{
+ if(!f.phone)return'前庭那棵老榕樹的氣根裡，好像有東西在發光。';
+ if(!f.phoneSeen)return'那支手機裡存著最後一場直播。看完它。';
+ if(!f.doorKey)return'直播的聊天室裡，有觀眾看到了你沒注意到的東西。';
+ if(!f.doorOpen)return'大門鎖著。你手上有能開它的東西嗎？';
+ if(!f.d1)return'大廳裡的家具，翻過了嗎？';
+ if(!f.clockOpen)return'日記裡提到一個時辰。大廳裡有什麼跟時間有關？';
+ if(!f.upOpen)return'樓梯口的鎖要四個字。這棟樓的主人，把家訓放在很高的地方。';
+ if(!f.d2)return'樓上那個小房間，床底下。';
+ if(!f.chestOpen)return'衣箱的數字跟她被賣進來的那一年有關。那一年，這棟樓留下了什麼？';
+ if(!f.mirror)return'日記說，只有一樣東西還記得她是誰。';
+ if(!f.incense)return'去井邊見她之前，總要帶點什麼。大廳的神明桌看過了嗎？';
+ if(!f.wellOpen)return'井被封住了。你身上有能撬開它的東西。';
+ if(G.r===0)return'井邊的規矩，寫在她最後那一頁日記裡。';
+ if(G.r===1)return'香點了，她在等。她要的，是被人拿走的那一樣東西。';
+ return'叫她。用她自己的名字，不是別人給她的稱呼。'};
 
 /* ======================= CASE 02 紅衣小女孩 ======================= */
 {
@@ -2431,15 +2504,20 @@ function openVHS(){let t=0,playT=null,noiseT=null;const GIRL=47,END=90;
   const img=p.querySelector('#vf'),tv=p.querySelector('#tv'),cv=p.querySelector('#vn'),cx=cv.getContext('2d');
   const noise=on=>{cv.style.opacity=on?.85:0;if(on&&!noiseT){noiseT=setInterval(()=>{const im=cx.createImageData(160,120);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}cx.putImageData(im,0,0)},70)}if(!on&&noiseT){clearInterval(noiseT);noiseT=null}};
   const draw=()=>{p.querySelector('#vt').textContent='00:'+String(t).padStart(2,'0');p.querySelector('#vcnt').textContent='0:00:'+String(t).padStart(2,'0');tv.classList.remove('glitch');noise(false);
-   if(t===GIRL){img.src='assets/vhs_c02_2.jpg';img.style.transform='none';if(!F().v47){F().v47=1;persist();AU.whisper();p.querySelector('#vc').innerHTML='<b>00:47</b>——隊伍最後面，多了一個穿紅衣服的小孩。'}else p.querySelector('#vc').innerHTML='<b>00:47</b>。她還在那裡。'}
+   if(t===GIRL){img.src='assets/vhs_c02_2.jpg';img.style.transform='none';if(!F().v47){AU.whisper();p.querySelector('#vc').innerHTML='<b>00:47</b>……這一格，跟前後的畫面好像不太一樣。<br><small>（哪裡多了什麼？直接點出來。）</small>'}else p.querySelector('#vc').innerHTML='<b>00:47</b>。她還站在右邊那條小路上。'}
    else if(t===GIRL-1||t===GIRL+1){img.src='assets/vhs_c02_2.jpg';tv.classList.add('glitch');p.querySelector('#vc').textContent='畫面在跳……'}
    else if(t>=80){noise(true);p.querySelector('#vc').textContent='（帶子到這裡就斷了）'}
-   else{img.src='assets/vhs_c02_1.jpg';img.style.transform=`scale(1.08) translate(${Math.sin(t/7)*2}%,${Math.cos(t/5)*1.2}%)`;p.querySelector('#vc').textContent=F().v47?'隊伍最後面空空的。':'老林的 V8 攝影機，帶子翻拍。'}
+   else{img.src='assets/vhs_c02_1.jpg';img.style.transform=`scale(1.08) translate(${Math.sin(t/7)*2}%,${Math.cos(t/5)*1.2}%)`;p.querySelector('#vc').textContent=F().v47?'右邊的小路上空空的。':'老林的 V8 攝影機，帶子翻拍。'}
    F().vhsSeen=1;AU.tick&&AU.tick()};
   const press=b=>{b.classList.add('dn');setTimeout(()=>b.classList.remove('dn'),140);AU.tick&&AU.tick()};const stop=()=>{clearInterval(playT);playT=null;p.querySelector('#vpl').classList.remove('on');p.querySelector('#vp').textContent='❚❚ PAUSE'};
   p.querySelector('#vb').onclick=e=>{press(e.currentTarget);stop();t=Math.max(0,t-1);draw()};p.querySelector('#vn2').onclick=e=>{press(e.currentTarget);stop();t=Math.min(END,t+1);draw()};
   p.querySelector('#vst').onclick=e=>{press(e.currentTarget);stop()};
   p.querySelector('#vpl').onclick=e=>{press(e.currentTarget);if(playT)return stop();p.querySelector('#vpl').classList.add('on');p.querySelector('#vp').textContent='▶ PLAY';playT=setInterval(()=>{t=Math.min(END,t+2);draw();if(t>=END)stop()},260)};
+  /* 畫面比對：停在 00:47，點出多出來的人（右邊小路上） */
+  tv.addEventListener('click',e=>{if(t!==GIRL)return;const b=tv.getBoundingClientRect(),sc=Math.max(b.width/960,b.height/720),x=((e.clientX-b.left)-(b.width-960*sc)/2)/(960*sc),y=((e.clientY-b.top)-(b.height-720*sc)/2)/(720*sc);
+   if(x>.72&&x<.9&&y>.5&&y<.8){if(!F().v47){F().v47=1;persist();AU.sting&&AU.sting();p.querySelector('#vc').innerHTML='<b>00:47</b>——右邊那條小路上，多了一個穿紅衣服的小孩。<br>她站在路中間，面向鏡頭。下一格，她就不見了。'}}
+   else if(!F().v47){AU.tick&&AU.tick();p.querySelector('#vc').innerHTML='那裡跟前後兩格一樣。<br><small>倒帶、快轉各一格，比一比。</small>'}});
+  tv.style.cursor='crosshair';
   OVCLOSE.push(()=>{clearInterval(playT);clearInterval(noiseT)});draw()})}
 
 /* 右邊的小路通往風動石：該準備的沒準備好，霧不會讓你過去 */
@@ -2463,7 +2541,7 @@ CASEDEF.c02={id:'c02',refill:{c02thread:'thread',c02fire:'fire'},name:'紅衣小
  voices:['爸爸……','來玩……','嘻嘻……','你在找誰？'],
  memo:'魔神仔的案子。山上的東西請你吃，不要吃。——柯',
  mail:{id:'m2',order:2,from:'林雨晴',av:'assets/av_c02.jpg',time:'00:52',subj:'我爸爸在大坑步道失蹤四天了',
-  body:'柯所長您好：\n\n我爸爸（大家都叫他老林）上週日一個人去爬台中大坑的風動石步道，到現在還沒回家。搜救隊找了四天，什麼都沒找到。他的車還停在登山口。\n\n爸爸這兩年一直在追「紅衣小女孩」的傳說，說要親手拍到「她」。失蹤前一晚他打電話給我，很興奮地說：「上次的帶子裡，我看到她了。」\n\n爸爸習慣把 V8 拍的帶子翻拷成錄影帶。最後那一捲，他說要帶上山再看一次。\n昨晚我夢見有人在敲我房間的門，敲三下。\n\n拜託您。\n\n林雨晴'},
+  body:'柯所長您好：\n\n我爸爸（大家都叫他老林）上週六一個人去爬台中大坑的風動石步道，到現在還沒回家。搜救隊找了四天，什麼都沒找到。他的車還停在登山口。\n\n爸爸這兩年一直在追「紅衣小女孩」的傳說，說要親手拍到「她」。失蹤前一晚他打電話給我，很興奮地說：「上次的帶子裡，我看到她了。」\n\n爸爸習慣把 V8 拍的帶子翻拷成錄影帶。最後那一捲，他說要帶上山再看一次。\n昨晚我夢見有人在敲我房間的門，敲三下。\n\n拜託您。\n\n林雨晴'},
  accept:[{f:'b',t:'大坑，風動石步道。'},{f:'b',t:'1998 年那捲家庭錄影帶，我看過不下一百次。民俗學者說，她是山裡的魔神仔。'},{f:'b',t:'魔神仔通常不殺人。牠會把人帶走，讓人吃草、吃蟲，還以為是大餐。\n人找回來的時候，常常是在樹上、在山洞裡。'},{f:'b',t:'有幾件事，千萬不要做：'},{f:'b',t:'一、山上有人請你吃東西，不要吃。'},{f:'b',t:'二、岔路不要亂走。帶紅線，標出回去的路。'},{f:'b',t:'三、找到人，要喊他的全名。小名沒有用。'},{f:'b',t:'這三條，壞了任何一條，牠就會注意到你。被魔神仔注意到的人……我不想再去樹上找人。'},{r:['出發']}],
  intro:['台中・北屯，大坑。凌晨兩點。','登山口的路燈壞了一半。','老林的車還停在這裡，擋風玻璃上積了四天的落葉。'],
  onStart(){},
@@ -2474,9 +2552,9 @@ CASEDEF.c02={id:'c02',refill:{c02thread:'thread',c02fire:'fire'},name:'紅衣小
  scenes:{
  trail:{name:'登山口',pano:'assets/pano_c02_trail.jpg',alt:[{when:()=>F().locker,pano:'assets/pano_c02_trail_open.jpg'}],start:[.5,.52],shadow:[1000,440,50,120],hs:[
   {id:'trail',p:[880,420,240,360],f:[700,300,200,400],name:'步道入口',act(){if(!F().vhsSeen){say('步道的石階往上沒入黑暗。<br>老林說他在帶子裡看見了「她」。上山之前，最好先知道自己要找的是什麼。');return}go('fork')}},
-  {id:'board',p:[1205,380,250,380],f:[1100,300,250,300],name:'公告欄',act(){if(!F().thread){F().thread=1;give('c02thread');say('一張協尋單用紅線綁在公告欄上：<br>「協尋　<b>林</b>＿<b>中</b>　52 歲　深藍色外套　攜帶木製登山杖」<br>名字被雨水泡糊了。第二個字整個化開，第三個字看起來是「中」——可是底下那一塊也暈成一團，說不定還有筆畫。<br>你解下綁著協尋單的那段紅線。')}else say('協尋單上的照片也泡爛了，只剩一個笑著的嘴角。')}},
-  {id:'locker',p:[1530,460,150,170],f:[1350,350,240,400],name:'寄物櫃',direct:true,act(){if(F().locker)return say('7 號櫃已經空了。');digitLock({title:'寄物櫃・7 號',desc:'登山口雜貨店門口的老寄物櫃。7 號櫃鎖著，櫃門縫裡夾著一張便利貼，是老林的字：<br>「<b>密碼＝她出現的那一刻</b>」',answer:'0047',
-   ok(){F().locker=1;give('c02cane');say('「喀」。櫃子裡只有一支杖頭斷掉的木頭登山杖。<br>杖身刻著一個字：<b>「建」</b>。')},fail:t=>t>=2?'四位數：分、分、秒、秒。帶子裡，她出現在第幾秒？':'鎖沒有開。櫃子裡傳出三下敲擊聲。'})}},
+  {id:'board',p:[1205,380,250,380],f:[1100,300,250,300],name:'公告欄',act(){if(!F().thread){F().thread=1;give('c02thread');say('一張協尋單用紅線綁在公告欄上：<br>「協尋　<b>林</b>＿<b>中</b>　52 歲　深藍色外套　攜帶木製登山杖　<small>3/24 張貼</small>」<br>名字被雨水泡糊了。第二個字整個化開，第三個字看起來是「中」——可是底下那一塊也暈成一團，說不定還有筆畫。<br>你解下綁著協尋單的那段紅線。')}else say('協尋單上的照片也泡爛了，只剩一個笑著的嘴角。')}},
+  {id:'locker',p:[1530,460,150,170],f:[1350,350,240,400],name:'寄物櫃',direct:true,act(){if(F().locker)return say('7 號櫃已經空了。');digitLock({title:'寄物櫃・7 號',desc:'登山口雜貨店門口的老寄物櫃。7 號櫃鎖著，櫃門縫裡夾著一張便利貼，是老林的字：<br>「如果我沒回來：密碼是我上山那天。」',answer:'0321',
+   ok(){F().locker=1;give('c02cane');say('「喀」。櫃子裡只有一支杖頭斷掉的木頭登山杖。<br>杖身刻著一個字：<b>「建」</b>。')},fail:t=>t>=2?'四位數：月、月、日、日。他是哪一天上山的？他車上那捲錄影帶有寫。':'鎖沒有開。櫃子裡傳出三下敲擊聲。'})}},
   {id:'shrine',p:[515,360,235,360],f:[300,350,200,250],name:'土地公小廟',act(){if(!F().fire){F().fire=1;give('c02fire');say('你對著小廟拜了三拜。<br>供桌上壓著一串小鞭炮，紅紙上寫著「入山平安」；香爐旁邊擺著一個點香用的打火機。')}else say('香爐裡的香只燒了一半，煙往山上飄。')}},
   {id:'car',p:[150,480,270,130],f:[0,450,260,250],name:'老林的車',act(){AU.whisper();if(!F().tape){F().tape=1;give('c02vhs');say('車門沒鎖。副駕駛座上丟著一捲錄影帶，標籤是老林的字：「<b>3/21 大坑</b>」。<br>後座擺著一疊列印出來的舊新聞，最上面那張的標題是「大坑登山錄影帶　驚見紅衣女童」。');return}say('車窗上，有一個小小的手印，印在<b>車子裡面</b>。')}},
   {id:'shop',p:[1665,400,250,230],f:[1350,300,250,300],name:'雜貨店',act(){if(!has('c02vhs')&&!F().vhsSeen){say('雜貨店的鐵捲門沒鎖，你往上推了半截，鑽進店裡。<br>櫃台上有一台老電視，下面接著一台錄放影機，插帶口開著。');return}if(!F().vhsSeen)say('你把錄影帶推進錄放影機。機器「喀」地吃了進去，電視閃了兩下，亮了。');openVHS()}},
@@ -2509,14 +2587,14 @@ CASEDEF.c02={id:'c02',refill:{c02thread:'thread',c02fire:'fire'},name:'紅衣小
   callTitle:'喊出他的全名',callDesc:'小女孩的手搭在老林肩上。你只有一次機會——',opts:['林建忠','阿忠','林忠建','林建中'],right:'林建忠',
   wrong:{'阿忠':'「阿忠……阿忠……」整座樹林都學著你喊，一百個聲音，一百個方向。老林站起來，往懸崖那邊走了一步。','林忠建':'老林沒有反應。小女孩歪著頭：「那是誰？」','林建中':'「中？」小女孩笑了，「不是這個字。」'}},
  win:{voice:'林建忠',lines:['「林建忠——」','你的聲音撞上山壁，彈了回來。這一次，沒有別的聲音學你。','老林猛地回過頭，像剛從很長的夢裡醒來。','紅衣小女孩也轉過頭——那張臉，是一張老婦人的臉。她看了你一眼，鬆開手，退進霧裡。','你扶著老林，沿著紅線，一步一步走回登山口。'],
-  after:'老林說，他只是跟著一個小女孩走了一段路。她說要帶他去吃好吃的。<br>他後來又看了一次自己的帶子。00:47 那一格，隊伍最後面空空的，什麼也沒有。',
+  after:'老林說，他只是跟著一個小女孩走了一段路。她說要帶他去吃好吃的。<br>他後來又看了一次自己的帶子。00:47 那一格，右邊的小路上空空的，什麼也沒有。',
   boss:[{f:'b',t:'人找回來就好。'},{f:'b',t:'魔神仔的事，沒有人說得清楚。我們能做的，就是記得喊他的名字。'}]},
  hint(f){
   if(!f.tape)return'老林的車還停在登山口。車子裡，也許留著什麼。';
   if(!f.vhsSeen)return'那捲是錄影帶，要有錄放影機才看得了。登山口那間雜貨店，鐵捲門好像沒鎖。';
-  if(!f.v47)return'帶子裡有一格不對勁。慢慢倒、慢慢放，盯著隊伍最後面。';
+  if(!f.v47)return'帶子裡有一格不對勁。用倒帶、快轉一格一格看，停在 00:47，把多出來的那個人點出來——在畫面右邊的小路上。';
   if(!f.thread)return'登山口的公告欄上，協尋單是用什麼綁著的？';
-  if(!f.locker)return'寄物櫃的密碼是「她出現的那一刻」。帶子裡她出現在 00:47，四位數就是分分秒秒。';
+  if(!f.locker)return'便利貼說密碼是老林上山那天。錄影帶的標籤寫著「3/21」，畫面角落的日期也是 MAR.21——四位數是 0321。協尋單上的 3/24 是張貼的日子，不是上山那天。';
   if(!f.fire)return'上山前先跟土地公打聲招呼。小廟的供桌上有東西用得到。';
   if(!f.forkOK)return'岔路的四面牌子只有一面說真話。假設風動石在左、在中、在右，數一數各有幾面牌子說真話——剛好一面的那個就對了。';
   if(!f.head)return'涼亭的柱子旁邊卡著什麼？';
@@ -2528,6 +2606,19 @@ CASEDEF.c02={id:'c02',refill:{c02thread:'thread',c02fire:'fire'},name:'紅衣小
 }
 
 CASEDEF.c02.pin='千萬不要：吃山上別人請的東西；在岔路亂走；喊錯名字。壞了任何一條，牠就會注意到你。';
+
+CASEDEF.c02.hint1=f=>{
+ if(!f.tape)return'老林的車還停在這裡。';
+ if(!f.vhsSeen)return'錄影帶要用錄放影機才看得了。附近有店嗎？';
+ if(!f.v47)return'帶子裡有一格不一樣。前後的畫面比一比，多了什麼？把它點出來。';
+ if(!f.thread)return'公告欄上的協尋單，是用什麼綁著的？';
+ if(!f.locker)return'寄物櫃的便利貼寫著密碼的提示。老林是哪一天上山的？';
+ if(!f.fire)return'入山之前，先跟這座山的主人打聲招呼。';
+ if(!f.forkOK)return'四面牌子只有一面說真話。帶子裡，她站在哪一條路上？';
+ if(!f.head)return'涼亭附近，卡著什麼東西？';
+ if(G.r===0)return'老人家說，魔神仔怕吵。';
+ if(G.r===1)return'回去的路，要先做好記號。';
+ return'喊他的全名。名字散在三個地方。'};
 
 /* ======================= CASE 03 林投姐 ======================= */
 {
@@ -2602,6 +2693,17 @@ CASEDEF.c03={id:'c03',refill:{c03iou:'chest'},name:'林投姐',start:'stall',amb
 }
 
 CASEDEF.c03.pin='千萬不要：亂了渡頭的順序（撐傘→燒借據→訴冤）；把不是她的東西往傘下塞；亂試帳箱的鎖。不要讓她以為你也是來騙她的。';
+
+CASEDEF.c03.hint1=f=>{
+ if(!f.money)return'攤子上有個裝錢的東西。';
+ if(!f.lamp)return'這一路會很暗，帶一點火走。';
+ if(!f.houseIn)return'冥紙背面寫了一個名字和一個字。順著它去找。';
+ if(!f.chest)return f.wall?'牆上的欠條，每一張都有數字。':'帳房裡的帳桌和牆，都看過了嗎？';
+ if(!f.altar)return'神龕上的牌位被布罩著。她是誰，府城老一輩都知道。';
+ if(!f.dockIn)return'牌位後面有東西。帶上它，從後門出去。';
+ if(G.r===0)return'她站在雨裡。';
+ if(G.r===1)return'欠她的那張紙，不該再留在世上。';
+ return'替她把冤屈說出來：誰欠誰、欠多少。';};
 
 /* ======================= CASE 04 陳守娘 ======================= */
 {
@@ -2708,12 +2810,25 @@ CASEDEF.c04={id:'c04',refill:{c04lot:'lot',c04pin:'pin'},name:'陳守娘',start:
 
 CASEDEF.c04.pin='千萬不要：請尊王收她；拿錯她的簪子（金簪、銀簪都別碰）；在牌位上寫林家給她的稱呼。她要的是自己的名字。';
 
+CASEDEF.c04.hint1=f=>{
+ if(!f.page)return'廳堂裡有一本攤開的簿子。';
+ if(!f.roomOpen)return f.key?'鑰匙在你手上了。':f.pole?'你手上有長長的東西了。':'廂房的鑰匙掛得很高。';
+ if(!f.hanky)return'廂房裡的嫁妝箱，看看裡面。';
+ if(!f.pin)return'三根簪子只能拿一根。她自己選過了——在她繡的東西上。';
+ if(!f.templeIn)return'出了廳堂，往廟那邊去。';
+ if(!f.lit)return'求神之前，要先做什麼？';
+ if(!f.lot)return'香上好了，求一支籤。';
+ if(!f.cab)return'牌位牆中間的空格鎖著。兩個數字，一個在告示上，一個在籤詩上。';
+ if(G.r===0)return'把觀音給她的話供上去。';
+ if(G.r===1)return'再放上她自己選的那樣東西。';
+ return'寫她自己的名字，不是夫家給的稱呼。';};
+
 /* ======================= CASE 05 辛亥隧道 ======================= */
 {
 /* 收音機：拖曳調頻，只有 88.0 收得清楚 */
 const RX={x0:20.9,x1:80.3}; /* 刻度 88 與 108 在收音機圖上的左右位置（%） */
 const STATIONS=[
- {f:88.0,t:'（女聲，平平的，沒有起伏）<br>「第二殯儀館，治喪公告。林府，林秀琴女士，靈堂設在<b>第十二廳</b>。<b>明天早上七點</b>公祭，請家屬準時……」<br><small style="opacity:.7">同一段話，一遍又一遍地重播。</small>',key:1},
+ {f:88.0,t:'（女聲，平平的，沒有起伏）<br>「第二殯儀館，治喪公告。林府，林秀琴女士，靈堂設在第十……<i>（沙沙沙）</i>……廳。明天早上七點公祭，請家屬準時……」<br><small style="opacity:.7">同一段話，一遍又一遍地重播。每一遍，廳號那裡都剛好被雜訊蓋掉。</small>',key:1},
  {f:94.3,t:'（路況報導）……辛亥隧道往木柵方向，一輛計程車停在隧道口……請用路人……小心……'},
  {f:101.7,t:'（一首很老的台語歌，歌詞聽不清楚，一直在同一句跳針）'}];
 function openRadio(){let f=F().freq||96.5,src=null,g=null;
@@ -2744,7 +2859,7 @@ CASEDEF.c05={id:'c05',refill:{c05shoes:'shoes'},name:'辛亥隧道',start:'mouth
  idesc:{c05note:'一張濕透的冥紙。背面好像有字。',c05shoes:'一雙沒穿過的白布鞋，鞋底很乾淨。',c05log:'王師傅的行車日誌。'},
  docs:['c05note','c05log'],
  diary:{
-  c05note:{bimg:'assets/docb_c05note.webp',d:'冥紙（背面）',t:'一張濕透的冥紙，背面有人用原子筆寫了字：<br><br>「靈堂　第 <b>1▒</b> 廳」<br><br><small style="color:#6a4b30">第二個數字被水暈開了，看不出來。</small>'},
+  c05note:{bimg:'assets/docb_c05note.webp',d:'冥紙（背面）',t:'一張濕透的冥紙，背面有人用原子筆寫了字：<br><br>「靈堂　第 1▒ 廳」<br><br><small style="color:#6a4b30">第二個數字被水暈開了，看不出來。</small>'},
   c05log:{img:'assets/doc_c05log.webp',d:'行車日誌',t:'十一月廿九日<br>00:48　公館 → 景美　一位　$185<br>01:20　景美 → 木柵　一位　$160<br>01:52　<b>辛亥隧道北口　白衣小姐一位</b><br>　　　「到辛亥路……那裡。」<br>　　　問她哪裡，她只說「那裡」。<br><small style="color:#6a4b30">（後面幾行被水暈開了。最後一行歪歪的：「她說鞋子忘在裡面」）</small>'}},
  inspect:{},
  scenes:{
@@ -2760,11 +2875,11 @@ CASEDEF.c05={id:'c05',refill:{c05shoes:'shoes'},name:'辛亥隧道',start:'mouth
   {id:'back',p:[0,420,70,200],f:[0,0,1,1],name:'回隧道口',nav:'mouth'},
   {id:'back2',p:[1930,420,70,200],f:[0,0,1,1],name:'回隧道口',nav:'mouth'},
   {id:'ahead',p:[900,420,170,160],f:[600,250,400,400],name:'隧道深處',act(){say('你往前走了幾步。前面的燈一盞一盞熄掉，又一盞一盞亮回來。<br>不管走多久，出口都一樣遠。')}},
-  {id:'tally',p:[1300,410,230,220],f:[1000,250,300,350],name:'磁磚上的刻痕',act(){F().tally=1;say('一片白磁磚上，被人用鑰匙刻滿了計數：<br><b>正　正　丅</b><br>一共 <b>十二</b> 道。最後一道刻得特別深，旁邊畫了一個箭頭，指向側門。')}},
+  {id:'tally',p:[1300,410,230,220],f:[1000,250,300,350],name:'磁磚上的刻痕',act(){F().tally=1;say('一片白磁磚上，被人用鑰匙刻了計數：<br>正　正　丅<br>最後一道刻得特別深，旁邊畫了一個箭頭，指向側門。')}},
   {id:'phone',p:[1540,385,230,205],f:[900,300,200,300],name:'緊急電話',act(){if(!F().phone){F().phone=1;AU.whisper();AU.voice('司機先生，我的鞋，還在裡面',.2);say('你拿起緊急電話。話筒裡很安靜，然後有一個很輕的女聲：<br>「司機先生……我的鞋……還在裡面。」<br>電話斷了。');return}say('話筒裡只剩下滴水的聲音。')}},
   {id:'door',p:[270,400,190,265],f:[300,250,300,400],name:'側門（殯儀館通道）',direct:true,act(){if(F().hall)return go('hall');digitLock({title:'側門・夜間門禁',desc:'<i style="color:#b9a98c">……隧道的牆上，怎麼會有一扇門？殯儀館明明在隧道出口外面，這扇門後面應該是山壁才對。</i><br>鐵門上鎖著，旁邊有一個數字按鍵盒，貼著一張護貝的告示：<br>「第二殯儀館　夜間通道　家屬請輸入：<b>廳號＋公祭時刻</b>（四碼）」<br><small style="opacity:.75">告示下面有人用原子筆補了一行：例：第 3 廳、晚上九點公祭 → 0321</small>',answer:'1207',
    ok(){F().hall=1;persist();say('「嗶」的一聲，鐵門開了。門後是一條很長的走廊，盡頭亮著冷白色的燈。<br><i>……怎麼可能？這裡是隧道的正中間，門後面明明是山。空間扭曲了嗎？</i>');setTimeout(()=>go('hall'),1200)},
-   fail:t=>t>=2?'廳號和公祭時刻，計程車收音機裡的治喪公告都念過。兩位數廳號接兩位數鐘點。':'按鍵盒閃了兩下紅燈。'})}}
+   fail:t=>t>=2?'兩位數廳號接兩位數鐘點。收音機只念到「第十……」；冥紙和避車彎的刻痕，各補得上一點。':'按鍵盒閃了兩下紅燈。'})}}
  ]},
  hall:{name:'第十二廳',patch:[{when:()=>true,img:'assets/pt_x05photo.webp',x:880,y:266},{when:()=>F().shoes,img:'assets/pt_c05shoes.webp',x:970,y:705}],pano:'assets/pano_c05_hall.jpg',start:[.5,.48],shadow:[494,450,25,70],hs:[
   {id:'back',p:[375,312,250,313],name:'回隧道',nav:'tunnel'},
@@ -2779,7 +2894,7 @@ CASEDEF.c05={id:'c05',refill:{c05shoes:'shoes'},name:'辛亥隧道',start:'mouth
   {id:'meter',p:[855,490,125,75],f:[0,0,1,1],name:'跳錶',act(){if(G.r===1){ritStep(2,'你按下跳錶。紅色的數字一格一格往回跳——<br>0.8……0.5……0.0。<br>後座一沉，又輕了一點。',AU.tick);return}say(G.r>=2?'跳錶停在 0.0。':'跳錶的紅字停在 <b>0.8</b> 公里，車資卻一直往上加，已經加到你看不懂的數字。')}},
   {id:'radio',p:[905,620,230,110],f:[0,0,1,1],name:'收音機',act(){openRadio()}},
   {id:'glove',p:[1150,545,180,110],f:[0,0,1,1],name:'置物箱',act(){if(!F().log){F().log=1;give('c05log');say('置物箱裡有一本被翻得很爛的行車日誌。')}else say('置物箱裡只剩幾張發票和一包檳榔。')}},
-  {id:'mirror',p:[985,255,245,110],f:[0,0,1,1],name:'後照鏡',act(){say(G.r===1?'後照鏡裡，後座坐著一個人。她低著頭，長頭髮濕濕地貼在臉上。':G.r>=2?'後照鏡裡，她抬起頭，嘴唇在動。':'後照鏡歪著，往下對準後座。<br>鏡子裡的後座空空的，椅套濕成深紅色。')}},
+  {id:'mirror',p:[985,255,245,110],f:[0,0,1,1],name:'後照鏡',act(){if(!F().deduced&&(F().shoes||F().name))return deduce05();say(G.r===1?'後照鏡裡，後座坐著一個人。她低著頭，長頭髮濕濕地貼在臉上。':G.r>=2?'後照鏡裡，她抬起頭，嘴唇在動。':'後照鏡歪著，往下對準後座。<br>鏡子裡的後座空空的，椅套濕成深紅色。')}},
   {id:'graves',p:[180,290,360,240],f:[0,0,1,1],name:'車窗外的山坡',act(){say('駕駛座窗外，山坡上的墓碑一層一層往上疊。<br>雨刷沒動，可是窗上的雨痕，有一道是從外面往下抹的手印。')}},
   {id:'stop',p:[1410,340,210,180],f:[0,0,1,1],name:'窗外的公車站',act(){say('副駕駛座窗外是公車站，站牌的燈一閃一閃。<br>長椅上沒有人。')}},
   {id:'door',p:[1760,380,130,330],f:[0,0,1,1],name:'開著的後車門',act(){say('後車門開著，雨絲斜斜地打進來。<br>你伸手想關，門把是冰的，像剛有人握過。你還是讓它開著。')}}
@@ -2788,7 +2903,7 @@ CASEDEF.c05={id:'c05',refill:{c05shoes:'shoes'},name:'辛亥隧道',start:'mouth
   if(id==='tunnel'&&!F().tunIn){F().tunIn=1;setTimeout(()=>{AU.drip();say('隧道裡的磁磚在滴水。橘色的燈一盞接一盞，延伸到看不見的地方。<br>遠處，好像有人光著腳在走。')},600)}
   if(id==='hall'&&!F().hallIn){F().hallIn=1;setTimeout(()=>{AU.whisper();say('靈堂裡沒有人，白燭卻點著。空氣裡有雨的味道。<br><i>你回頭看，身後只有一扇門，門外是殯儀館的走廊——隧道不見了。剛剛走過的那一段路，到底是哪裡？</i>')},700)}
   if(id==='cab'&&!F().cabIn){F().cabIn=1;setTimeout(()=>{AU.drip();say('你坐進駕駛座。後照鏡歪著，對準後座。<br>儀表板上，跳錶的紅字還在跳；中控台的收音機沙沙地響。')},600)}},
- ritual:{scene:'cab',ready:()=>has('c05shoes'),notReady:'後座空空的，椅套還是濕的。<br>她在等什麼——你還沒找到。',steps:['壹・放鞋','貳・停錶','參・送客'],call:'告訴她：到了',ghost:'assets/ghost_c05.webp',ghostPos:{mode:'pano',p:[2000,670],hdeg:78,ar:.326},
+ ritual:{scene:'cab',ready:()=>has('c05shoes')&&F().deduced,get notReady(){return has('c05shoes')?'白布鞋在你手上。可是她是誰、要去哪裡——你還沒理清楚。<br>（看著後照鏡，把你知道的事整理一次。）':'後座空空的，椅套還是濕的。<br>她在等什麼——你還沒找到。'},steps:['壹・放鞋','貳・停錶','參・送客'],call:'告訴她：到了',ghost:'assets/ghost_c05.webp',ghostPos:{mode:'pano',p:[2000,670],hdeg:78,ar:.326},
   use(){
    if(sel('c05shoes')){if(G.r===0){take('c05shoes');ritStep(1,'你把白布鞋擺在後座的腳踏墊上，鞋尖朝外。<br>後座的椅套，慢慢陷下去一個人的重量。');return}return say('鞋已經放好了。')}
    if(sel('c05note')){ritWrong('你把冥紙塞回椅縫——後座的人突然抓住你的手腕，冰的。',18);return}
@@ -2804,9 +2919,10 @@ CASEDEF.c05={id:'c05',refill:{c05shoes:'shoes'},name:'辛亥隧道',start:'mouth
   if(!f.radio)return'駕駛座正前方的中控台上，收音機的刻度盤亮著橘光。它一直跳台，慢慢轉，找到講話清楚的那一台。';
   if(!f.tunIn)return'走進隧道看看。';
   if(!f.tally)return'隧道的避車彎，牆上的磁磚刻了東西。數一數。';
-  if(!f.hall)return'側門門禁是「廳號＋公祭時刻」。計程車收音機 88.0 的治喪公告裡，兩個都念過。';
+  if(!f.hall)return'側門門禁是「廳號＋公祭時刻」。收音機 88.0 念到「第十……廳」、早上七點；冥紙寫「第 1▒ 廳」；避車彎的刻痕「正正丅」是十二道。所以是 1207。';
   if(!f.shoes)return'電話裡的人說「我的鞋還在裡面」。在靈堂裡找找。';
   if(!f.name)return'看看遺照前的名牌。';
+  if(!f.deduced)return'回到計程車，點後照鏡整理推理：她是林秀琴（名牌、收音機），要去第二殯儀館第十二廳（收音機、冥紙、刻痕），回來拿白布鞋（電話、靈堂）。';
   if(G.r===0)return'回到計程車，把白布鞋放在後座。';
   if(G.r===1)return'跳錶還在跳。按下它，車錢不算了。';
   return'她的地址說不完。叫她的名字，告訴她到了。'},
@@ -2815,6 +2931,34 @@ CASEDEF.c05={id:'c05',refill:{c05shoes:'shoes'},name:'辛亥隧道',start:'mouth
 }
 
 CASEDEF.c05.pin='千萬不要：丟掉或塞回車上的東西；亂按側門門禁；替她說錯地址。後座坐的是什麼，你不會想知道。';
+
+/* 推理頁（試作）：她是誰、要去哪裡、回來拿什麼 */
+function deduce05(){deduceBox({title:'後照鏡',intro:'後照鏡裡的後座空空的。你把今晚看到的東西，一樣一樣在心裡排好。',qs:[
+ {q:'她是誰？',opts:[
+  {t:'林秀琴女士',ok:1,need:()=>F().name||F().radio,ev:'收音機的治喪公告、靈堂遺照下的名牌'},
+  {t:'王筱涵',why:'王筱涵是寫信來的委託人，王師傅的女兒。她好好的。'},
+  {t:'在隧道裡出車禍的人',why:'今晚沒有任何東西提到車禍。你只是在猜。'}]},
+ {q:'她要去哪裡？',opts:[
+  {t:'辛亥路上的某個住址',why:'她一直說「辛亥路……那裡」，卻從來說不出門牌。行車日誌也只寫了「那裡」。'},
+  {t:'第二殯儀館，第十二廳',ok:1,need:()=>F().hall,ev:'收音機「第十……廳」、冥紙「第 1▒ 廳」、避車彎的刻痕「正正丅」十二道'},
+  {t:'回到隧道北口',why:'她就是在隧道北口上車的。她要離開那裡，不是回去。'}]},
+ {q:'她回來拿什麼？',opts:[
+  {t:'車錢',why:'她付的是冥紙。她不在乎錢。'},
+  {t:'她的遺照',why:'遺照好好地擺在靈堂裡，沒有人動過。'},
+  {t:'一雙白布鞋',ok:1,need:()=>F().shoes,ev:'緊急電話裡的「我的鞋還在裡面」、祭壇前那雙沒穿過的白布鞋'}]}],
+ done(){F().deduced=1;persist();updateRitual&&updateRitual();setTimeout(()=>{AU.drip&&AU.drip();say('後照鏡裡，後座的椅套慢慢陷下去一點。<br>她在聽。')},1600)}})}
+CASEDEF.c05.hint1=f=>{
+ if(!f.note)return'計程車的後座濕濕的。';
+ if(!f.radio)return'車裡的收音機一直在跳台。慢慢轉。';
+ if(!f.tunIn)return'王師傅最後載客的地方，就是那條隧道。';
+ if(!f.tally)return'隧道的避車彎，牆上有人留了記號。';
+ if(!f.hall)return'側門要廳號和時刻。收音機只念了一半；另一半，冥紙和牆上的記號補得起來。';
+ if(!f.shoes)return'電話裡的人說，她的東西還在裡面。';
+ if(!f.name)return'靈堂的遺照下面有名牌。';
+ if(!f.deduced)return'她是誰、要去哪裡、回來拿什麼——對著後照鏡，把你知道的理清楚。';
+ if(G.r===0)return'把她要的東西，放回她坐的地方。';
+ if(G.r===1)return'車錢還在跳。';
+ return'她的地址說不完。替她說完。'};
 
 /* ======================= CASE 06 東海女鬼橋 ======================= */
 {
@@ -8056,6 +8200,8 @@ CASES.forEach(c=>{const d=CASEDEF[c.id];if(d){c.playable=true;c.monster=d.monste
 ART.generic=name=>`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="gg" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#1c2226"/><stop offset="1" stop-color="#030405"/></radialGradient></defs><rect width="1600" height="900" fill="url(#gg)"/><text x="800" y="470" text-anchor="middle" font-size="42" fill="#3a4348" font-family="serif" letter-spacing="12">${name||''}</text></svg>`;
 /* 下架案件（C10 杏林醫院、C13 送肉粽、C14 卡多里樂園）：舊存檔的結案紀錄清掉，同編號改放新案 */
 if(!SAVE.rep1){['c10','c13','c14'].forEach(k=>{if(SAVE.solved)delete SAVE.solved[k]});SAVE.rep1=1;save()}
+/* 2026-12-20：「你接的第一案」固定下來（舊存檔用最早結案的一案推定一次） */
+if(!SAVE.first&&SAVE.solved){const e=Object.entries(SAVE.solved).sort((a,b)=>a[1]-b[1])[0];if(e){SAVE.first=e[0];save()}}
 
 /* ======================= FX ======================= */
 {const c=$('#rain'),x=c.getContext('2d');let drops=[];const rs=()=>{c.width=innerWidth;c.height=innerHeight;drops=Array.from({length:Math.floor(innerWidth/5)},()=>({x:Math.random()*c.width,y:Math.random()*c.height,l:10+Math.random()*24,v:10+Math.random()*10}))};rs();addEventListener('resize',rs);
@@ -8068,6 +8214,7 @@ tryImg('assets/ui_talisman.webp').then(ok=>{if(ok){document.documentElement.styl
 tryImg('assets/ui_paper.jpg').then(ok=>{if(ok)document.documentElement.style.setProperty('--paperimg','url(assets/ui_paper.jpg)')});
 tryImg('assets/ui_incense.png').then(ok=>{if(ok){document.documentElement.style.setProperty('--incimg','url(assets/ui_incense.png)');$('#rod').classList.add('img')}});
 window.__T={get G(){return G},get SC_SRC(){return SC_SRC},sceneStateCheck,get SAVE(){return SAVE},get CD(){return CD},get SCENES(){return SCENES},F,give,go,startCase,toHub,openNotebook,openBoard,openDossier,CASES,openPhone,ritualUse,win,PANO,renderScene,hit,inspectItem,acceptFlow,closeOv,unfocus,focusOn,renderInv,inspectItem,closePhone,setLight,fear,say,bossSay,phoneHome,CASEDEF,yinSet,lampFill,abilGive,renderAbil,storyCheck,get STORY(){return STORY},get playing(){return playing},get storyBusy(){return storyBusy},get phoneOpen(){return phoneOpen},openPhone,judge7,fax6,resign8,open51,openBoard};
+window.__T2={openLedger,signLedger,firstCase,openMail,setMF:v=>{MAILFOCUS=v},bakParse,bakExport,bakImport,fillersFor,inboxList,get G(){return G}};
 
 }
 </script>
